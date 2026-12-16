@@ -9,7 +9,7 @@ import com.kopinusa.pos.domain.enums.OrderStatus;
 import com.kopinusa.pos.domain.enums.OrderType;
 import com.kopinusa.pos.domain.enums.PaymentMethod;
 import com.kopinusa.pos.domain.enums.TableStatus;
-import com.kopinusa.pos.domain.enums.UserRole;
+import com.kopinusa.pos.usecase.security.SupervisorPinVerifier;
 import com.kopinusa.pos.domain.exception.BusinessRuleException;
 import com.kopinusa.pos.domain.exception.ForbiddenException;
 import com.kopinusa.pos.domain.exception.ResourceNotFoundException;
@@ -32,8 +32,6 @@ import com.kopinusa.pos.domain.repository.DiningTableRepository;
 import com.kopinusa.pos.domain.repository.OrderRepository;
 import com.kopinusa.pos.domain.repository.ProductRepository;
 import com.kopinusa.pos.domain.repository.ShiftRepository;
-import com.kopinusa.pos.domain.repository.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,9 +57,8 @@ public class PosOrderUseCase {
     private final DiningTableRepository diningTableRepository;
     private final ProductRepository productRepository;
     private final BranchStockRepository branchStockRepository;
-    private final UserRepository userRepository;
     private final AuditLogRepository auditLogRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final SupervisorPinVerifier supervisorPinVerifier;
     private final PosSettlementHelper settlementHelper;
 
     public PosOrderUseCase(
@@ -71,9 +68,8 @@ public class PosOrderUseCase {
             DiningTableRepository diningTableRepository,
             ProductRepository productRepository,
             BranchStockRepository branchStockRepository,
-            UserRepository userRepository,
             AuditLogRepository auditLogRepository,
-            PasswordEncoder passwordEncoder,
+            SupervisorPinVerifier supervisorPinVerifier,
             PosSettlementHelper settlementHelper
     ) {
         this.orderRepository = orderRepository;
@@ -82,9 +78,8 @@ public class PosOrderUseCase {
         this.diningTableRepository = diningTableRepository;
         this.productRepository = productRepository;
         this.branchStockRepository = branchStockRepository;
-        this.userRepository = userRepository;
         this.auditLogRepository = auditLogRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.supervisorPinVerifier = supervisorPinVerifier;
         this.settlementHelper = settlementHelper;
     }
 
@@ -153,7 +148,10 @@ public class PosOrderUseCase {
         UUID discountApproverId = null;
         boolean approvedByPin = false;
         if (PricingCalculator.requiresSupervisorPin(cmd.discountPercent())) {
-            discountApproverId = verifySupervisorPin(cmd.supervisorPin());
+            discountApproverId = supervisorPinVerifier.verify(
+                    cmd.supervisorPin(),
+                    "Supervisor PIN is required for discounts above 15%"
+            );
             approvedByPin = true;
         }
 
@@ -505,21 +503,6 @@ public class PosOrderUseCase {
                 table.createdAt(),
                 table.updatedAt()
         ));
-    }
-
-    private UUID verifySupervisorPin(String rawPin) {
-        if (rawPin == null || rawPin.isBlank()) {
-            throw new BusinessRuleException(
-                    "SUPERVISOR_PIN_REQUIRED",
-                    "Supervisor PIN is required for discounts above 15%"
-            );
-        }
-        User owner = userRepository.findFirstByRoleAndActiveTrue(UserRole.OWNER)
-                .orElseThrow(() -> new ForbiddenException("SUPERVISOR_NOT_FOUND", "No active supervisor found"));
-        if (owner.supervisorPinHash() == null || !passwordEncoder.matches(rawPin.trim(), owner.supervisorPinHash())) {
-            throw new ForbiddenException("INVALID_SUPERVISOR_PIN", "Invalid Supervisor PIN");
-        }
-        return owner.id();
     }
 
     private List<OrderItemModifier> resolveModifiers(Product product, List<UUID> requestedModifierIds) {

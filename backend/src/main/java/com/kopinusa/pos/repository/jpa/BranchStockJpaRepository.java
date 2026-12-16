@@ -31,4 +31,19 @@ public interface BranchStockJpaRepository extends JpaRepository<BranchStockEntit
             @Param("qty") int qty,
             @Param("now") java.time.Instant now
     );
+
+    @Modifying
+    @Query("""
+            UPDATE BranchStockEntity b
+            SET b.stockQty = b.stockQty + :qty,
+                b.updatedAt = :now
+            WHERE b.branchId = :branchId
+              AND b.productId = :productId
+            """)
+    int addStock(
+            @Param("branchId") UUID branchId,
+            @Param("productId") UUID productId,
+            @Param("qty") int qty,
+            @Param("now") java.time.Instant now
+    );
 }

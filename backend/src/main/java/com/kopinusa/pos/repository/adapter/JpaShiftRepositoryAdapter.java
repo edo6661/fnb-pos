@@ -7,6 +7,7 @@ import com.kopinusa.pos.repository.jpa.ShiftJpaRepository;
 import com.kopinusa.pos.repository.jpa.entity.ShiftEntity;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,6 +28,14 @@ public class JpaShiftRepositoryAdapter implements ShiftRepository {
     @Override
     public Optional<Shift> findById(UUID id) {
         return jpaRepository.findById(id).map(this::toDomain);
+    }
+
+    @Override
+    public List<Shift> findAllOrdered(UUID branchId) {
+        List<ShiftEntity> entities = branchId == null
+                ? jpaRepository.findAllByOrderByOpenedAtDesc()
+                : jpaRepository.findAllByBranchIdOrderByOpenedAtDesc(branchId);
+        return entities.stream().map(this::toDomain).toList();
     }
 
     @Override

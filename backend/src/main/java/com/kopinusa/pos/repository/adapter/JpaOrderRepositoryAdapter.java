@@ -1,6 +1,7 @@
 package com.kopinusa.pos.repository.adapter;
 
 import com.kopinusa.pos.domain.enums.OrderStatus;
+import com.kopinusa.pos.domain.enums.PaymentMethod;
 import com.kopinusa.pos.domain.model.CrossSellSuggestion;
 import com.kopinusa.pos.domain.model.Order;
 import com.kopinusa.pos.domain.model.OrderItem;
@@ -10,8 +11,16 @@ import com.kopinusa.pos.repository.jpa.OrderJpaRepository;
 import com.kopinusa.pos.repository.jpa.entity.OrderEntity;
 import com.kopinusa.pos.repository.jpa.entity.OrderItemEntity;
 import com.kopinusa.pos.repository.jpa.entity.OrderItemModifierEntity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,9 +29,11 @@ import java.util.UUID;
 public class JpaOrderRepositoryAdapter implements OrderRepository {
 
     private final OrderJpaRepository jpaRepository;
+    private final EntityManager entityManager;
 
-    public JpaOrderRepositoryAdapter(OrderJpaRepository jpaRepository) {
+    public JpaOrderRepositoryAdapter(OrderJpaRepository jpaRepository, EntityManager entityManager) {
         this.jpaRepository = jpaRepository;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -102,6 +113,56 @@ public class JpaOrderRepositoryAdapter implements OrderRepository {
     @Override
     public List<Order> findByBranchIdAndStatusOrdered(UUID branchId, OrderStatus status) {
         return jpaRepository.findByBranchIdAndStatusOrdered(branchId, status).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Order> findByShiftId(UUID shiftId) {
+        return jpaRepository.findByShiftId(shiftId).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Order> findOrdersFiltered(
+            UUID branchId,
+            OrderStatus status,
+            PaymentMethod paymentMethod,
+            Instant from,
+            Instant to,
+            String search
+    ) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<OrderEntity> cq = cb.createQuery(OrderEntity.class);
+        Root<OrderEntity> root = cq.from(OrderEntity.class);
+        root.fetch("items", JoinType.LEFT);
+        cq.distinct(true);
+
+        List<Predicate> predicates = new ArrayList<>();
+        if (branchId != null) {
+            predicates.add(cb.equal(root.get("branchId"), branchId));
+        }
+        if (status != null) {
+            predicates.add(cb.equal(root.get("status"), status));
+        }
+        if (paymentMethod != null) {
+            predicates.add(cb.equal(root.get("paymentMethod"), paymentMethod));
+        }
+        if (from != null) {
+            predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), from));
+        }
+        if (to != null) {
+            predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), to));
+        }
+        if (search != null && !search.isBlank()) {
+            predicates.add(cb.like(cb.lower(root.get("orderNumber")), "%" + search.trim().toLowerCase() + "%"));
+        }
+
+        cq.where(predicates.toArray(new Predicate[0]));
+        cq.orderBy(cb.desc(root.get("createdAt")));
+
+        return entityManager.createQuery(cq).getResultList().stream()
                 .map(this::toDomain)
                 .toList();
     }

@@ -31,8 +31,10 @@ public record OrderResponse(
         Long amountTendered,
         Long changeAmount,
         boolean approvedByPin,
+        String voidReason,
         Instant createdAt,
         Instant paidAt,
+        Instant voidedAt,
         Instant cancelledAt,
         List<OrderItemResponse> items
 ) {
@@ -101,8 +103,10 @@ public record OrderResponse(
                 o.amountTendered(),
                 o.changeAmount(),
                 o.approvedByPin(),
+                o.voidReason(),
                 o.createdAt(),
                 o.paidAt(),
+                o.voidedAt(),
                 o.cancelledAt(),
                 o.items() == null ? List.of() : o.items().stream().map(OrderItemResponse::from).toList()
         );

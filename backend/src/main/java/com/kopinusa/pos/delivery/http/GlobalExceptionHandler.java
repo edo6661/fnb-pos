@@ -7,6 +7,8 @@ import com.kopinusa.pos.domain.exception.ConflictException;
 import com.kopinusa.pos.domain.exception.ForbiddenException;
 import com.kopinusa.pos.domain.exception.ResourceNotFoundException;
 import com.kopinusa.pos.domain.exception.UnauthorizedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,6 +23,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
@@ -53,7 +57,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiResponse<Void>> handleConflict(ConflictException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.fail(ex.getMessage(), ErrorDetail.of(ex.getCode(), ex.getMessage())));
+                .body(ApiResponse.fail(ex.getMessage(), ErrorDetail.of(ex.getCode(), ex.getMessage(), ex.getDetails())));
     }
 
     @ExceptionHandler(UnauthorizedException.class)
@@ -85,6 +89,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneric(Exception ex) {
+        log.error("Unhandled exception in HTTP handler", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.fail(
                         "Internal server error",

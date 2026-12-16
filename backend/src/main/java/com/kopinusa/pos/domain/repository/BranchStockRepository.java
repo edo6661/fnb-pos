@@ -10,5 +10,6 @@ public interface BranchStockRepository {
     Map<UUID, Integer> findTotalStockQtyByProductIds(List<UUID> productIds);
     Optional<Integer> findStockQty(UUID branchId, UUID productId);
     int deductStockIfSufficient(UUID branchId, UUID productId, int qty);
+    int addStock(UUID branchId, UUID productId, int qty);
     void ensureStockRow(UUID branchId, UUID productId, int initialQty);
 }

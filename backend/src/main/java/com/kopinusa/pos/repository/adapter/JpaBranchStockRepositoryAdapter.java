@@ -59,6 +59,12 @@ public class JpaBranchStockRepositoryAdapter implements BranchStockRepository {
 
     @Override
     @Transactional
+    public int addStock(UUID branchId, UUID productId, int qty) {
+        return jpaRepository.addStock(branchId, productId, qty, java.time.Instant.now());
+    }
+
+    @Override
+    @Transactional
     public void ensureStockRow(UUID branchId, UUID productId, int initialQty) {
         if (jpaRepository.findByBranchIdAndProductId(branchId, productId).isEmpty()) {
             BranchStockEntity entity = new BranchStockEntity();

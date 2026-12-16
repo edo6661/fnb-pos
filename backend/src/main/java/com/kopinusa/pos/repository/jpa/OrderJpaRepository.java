@@ -1,11 +1,13 @@
 package com.kopinusa.pos.repository.jpa;
 
 import com.kopinusa.pos.domain.enums.OrderStatus;
+import com.kopinusa.pos.domain.enums.PaymentMethod;
 import com.kopinusa.pos.repository.jpa.entity.OrderEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +36,34 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             ORDER BY o.createdAt DESC
             """)
     List<OrderEntity> findByBranchIdAndStatusOrdered(@Param("branchId") UUID branchId, @Param("status") OrderStatus status);
+
+    @Query("""
+            SELECT DISTINCT o FROM OrderEntity o
+            LEFT JOIN FETCH o.items i
+            WHERE o.shiftId = :shiftId
+            ORDER BY o.createdAt DESC
+            """)
+    List<OrderEntity> findByShiftId(@Param("shiftId") UUID shiftId);
+
+    @Query("""
+            SELECT DISTINCT o FROM OrderEntity o
+            LEFT JOIN FETCH o.items i
+            WHERE (:branchId IS NULL OR o.branchId = :branchId)
+              AND (:status IS NULL OR o.status = :status)
+              AND (:paymentMethod IS NULL OR o.paymentMethod = :paymentMethod)
+              AND o.createdAt >= :fromInstant
+              AND o.createdAt <= :toInstant
+              AND LOWER(o.orderNumber) LIKE :searchPattern
+            ORDER BY o.createdAt DESC
+            """)
+    List<OrderEntity> findOrdersFiltered(
+            @Param("branchId") UUID branchId,
+            @Param("status") OrderStatus status,
+            @Param("paymentMethod") PaymentMethod paymentMethod,
+            @Param("fromInstant") Instant fromInstant,
+            @Param("toInstant") Instant toInstant,
+            @Param("searchPattern") String searchPattern
+    );
 
     long countByOrderNumberStartingWith(String prefix);
 
