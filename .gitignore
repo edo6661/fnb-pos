@@ -1,0 +1,50 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Java / Maven (Spring Boot)
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+
+# Node / Vite / Vue (Frontend)
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+coverage/
+
+# Python / uv (AI Service)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.uv/
+
+# Uploads, Exports & Logs
+uploads/
+logs/
+*.log
+*.tmp
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
