@@ -148,6 +148,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* composite-only cart line-item motion */
+.pos-cart-item-enter-active,
+.pos-cart-item-leave-active,
+.pos-cart-item-move {
+  transition:
+    transform var(--pos-duration-base) var(--pos-ease-out),
+    opacity var(--pos-duration-fast) var(--pos-ease-out);
+}
+
+.pos-cart-item-enter-from,
+.pos-cart-item-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-cart-item-enter-active,
+  .pos-cart-item-leave-active,
+  .pos-cart-item-move {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* composite-only restrained motion utilities */
 .motion-press {
   transition: transform var(--pos-duration-fast) var(--pos-ease-out),

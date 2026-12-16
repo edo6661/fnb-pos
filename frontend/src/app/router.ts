@@ -5,6 +5,8 @@ import AppShell from '@/components/layout/AppShell.vue'
 import LoginView from '@/features/auth/views/LoginView.vue'
 import MenuMasterView from '@/features/master/views/MenuMasterView.vue'
 import TableMasterView from '@/features/master/views/TableMasterView.vue'
+import PosView from '@/features/pos/views/PosView.vue'
+import TablesView from '@/features/tables/views/TablesView.vue'
 import ComingSoonView from './ComingSoonView.vue'
 
 declare module 'vue-router' {
@@ -40,7 +42,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'pos',
         name: 'pos',
-        component: ComingSoonView,
+        component: PosView,
         meta: {
           roles: ['CASHIER', 'OWNER'],
           requiresOperationalBranch: true,
@@ -50,7 +52,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'tables',
         name: 'tables',
-        component: ComingSoonView,
+        component: TablesView,
         meta: {
           roles: ['CASHIER', 'OWNER'],
           requiresOperationalBranch: true,

@@ -1,0 +1,33 @@
+{
+  "tables": {
+    "title": "Peta Meja Visual",
+    "subtitle": "Pantau status meja real-time, lanjutkan Open Bill, atau pindahkan meja pelanggan.",
+    "summary": {
+      "total": "{count} Total Meja",
+      "available": "{count} Tersedia",
+      "occupied": "{count} Terisi"
+    },
+    "filter": {
+      "ALL": "Semua",
+      "AVAILABLE": "Tersedia",
+      "OCCUPIED": "Terisi"
+    },
+    "capacity": "{count} Kursi",
+    "tapToStart": "Ketuk untuk pesanan baru",
+    "tapToResume": "Ketuk untuk buka Open Bill",
+    "resumeOrder": "Buka Pesanan",
+    "moveTable": "Pindah Meja",
+    "newDineIn": "Pesan Dine-In",
+    "emptyTitle": "Belum ada meja aktif",
+    "emptyDesc": "Tambahkan meja pada menu Master Meja untuk cabang ini.",
+    "moveModal": {
+      "title": "Pindah Meja",
+      "description": "Pindahkan Open Bill dari {fromName} ({fromCode}) ke meja yang tersedia.",
+      "targetLabel": "Pilih Meja Tujuan",
+      "noAvailable": "Tidak ada meja tersedia saat ini.",
+      "confirm": "Pindahkan Meja",
+      "moving": "Memindahkan...",
+      "success": "Pesanan berhasil dipindahkan ke {targetName}."
+    }
+  }
+}

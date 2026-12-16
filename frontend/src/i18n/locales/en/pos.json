@@ -1,0 +1,79 @@
+{
+  "pos": {
+    "title": "POS Counter",
+    "subtitle": "Fast ordering, modifier selection, and table Open Bill management.",
+    "shiftBannerTitle": "No Open Cashier Shift",
+    "shiftBannerDesc": "This branch has no active shift yet. Open a cashier shift before holding or settling bills.",
+    "goToShifts": "Open Cashier Shift",
+    "searchPlaceholder": "Search menu name or SKU...",
+    "allCategories": "All Menu",
+    "stockLeft": "{qty} left",
+    "lowStock": "Low stock",
+    "outOfStock": "Out of Stock",
+    "promoBadge": "-{percent}%",
+    "hasModifiers": "Variants & Add-ons",
+    "emptyMenuTitle": "No menu items found",
+    "emptyMenuDesc": "Try another search keyword or switch category.",
+    "orderType": {
+      "label": "Order Type",
+      "DINE_IN": "Dine-In",
+      "TAKE_AWAY": "Take Away"
+    },
+    "selectTable": "Select Table",
+    "changeTable": "Change Table",
+    "noTableSelected": "No table selected",
+    "tablePickerTitle": "Select Available Table",
+    "tablePickerDesc": "Choose an available table for this Dine-In order.",
+    "activeOpenBill": "Active Open Bill",
+    "newOrder": "New Order",
+    "openBillsTab": "Open Bills ({count})",
+    "noOpenBills": "No active Open Bills",
+    "cart": {
+      "title": "Order Ticket",
+      "itemsCount": "{count} items",
+      "emptyTitle": "Cart is empty",
+      "emptyDesc": "Tap any menu item on the left to start building an order.",
+      "clearCart": "Clear",
+      "notePrefix": "Note: {note}",
+      "subtotal": "Subtotal",
+      "serviceCharge": "Service Charge (5%)",
+      "pb1Tax": "PB1 Tax (10%)",
+      "grandTotal": "Grand Total",
+      "holdBill": "Hold Bill",
+      "holding": "Saving...",
+      "cancelOrder": "Cancel Order",
+      "cancelling": "Cancelling...",
+      "checkoutStub": "Pay / Checkout",
+      "checkoutSoonHint": "Cash & QRIS checkout will be enabled in S08."
+    },
+    "modifierModal": {
+      "title": "Select Variants & Add-ons",
+      "required": "Required",
+      "optional": "Optional",
+      "singleHint": "Pick 1",
+      "multiHint": "Pick any",
+      "notesLabel": "Barista / Kitchen Notes",
+      "notesPlaceholder": "e.g. less ice, sugar on side...",
+      "qtyLabel": "Quantity",
+      "unitPrice": "Unit Price",
+      "addToCart": "Add to Cart",
+      "requiredError": "Please select a required option for: {group}"
+    },
+    "crossSell": {
+      "title": "Frequently Bought Together",
+      "add": "+ Add",
+      "addedToast": "{name} added to cart"
+    },
+    "confirmCancel": {
+      "title": "Cancel Open Bill?",
+      "description": "Order {orderNumber} will be cancelled and its occupied table will become available again."
+    },
+    "messages": {
+      "holdSuccess": "Open Bill {orderNumber} saved.",
+      "cancelSuccess": "Order {orderNumber} cancelled.",
+      "stockLimitReached": "Quantity exceeds available stock ({qty}).",
+      "resumedOrder": "Resumed Open Bill {orderNumber}.",
+      "needTableFirst": "Please select an available table first for Dine-In orders."
+    }
+  }
+}

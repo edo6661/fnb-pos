@@ -1,0 +1,33 @@
+{
+  "tables": {
+    "title": "Visual Table Map",
+    "subtitle": "Monitor real-time table status, resume Open Bills, or move guests between tables.",
+    "summary": {
+      "total": "{count} Total Tables",
+      "available": "{count} Available",
+      "occupied": "{count} Occupied"
+    },
+    "filter": {
+      "ALL": "All",
+      "AVAILABLE": "Available",
+      "OCCUPIED": "Occupied"
+    },
+    "capacity": "{count} Seats",
+    "tapToStart": "Tap to start new order",
+    "tapToResume": "Tap to resume Open Bill",
+    "resumeOrder": "Resume Order",
+    "moveTable": "Move Table",
+    "newDineIn": "Start Dine-In",
+    "emptyTitle": "No active tables",
+    "emptyDesc": "Add tables in Table Master for this branch.",
+    "moveModal": {
+      "title": "Move Table",
+      "description": "Move the active Open Bill from {fromName} ({fromCode}) to an available table.",
+      "targetLabel": "Select Target Table",
+      "noAvailable": "No available tables at the moment.",
+      "confirm": "Move Table",
+      "moving": "Moving...",
+      "success": "Order moved to {targetName}."
+    }
+  }
+}

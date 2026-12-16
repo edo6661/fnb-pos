@@ -1,0 +1,79 @@
+{
+  "pos": {
+    "title": "Kasir POS",
+    "subtitle": "Pesan cepat, pilih varian, dan kelola Open Bill meja.",
+    "shiftBannerTitle": "Shift Kasir Belum Dibuka",
+    "shiftBannerDesc": "Cabang ini belum memiliki shift aktif. Buka shift kasir terlebih dahulu sebelum menahan atau menyelesaikan tagihan.",
+    "goToShifts": "Buka Shift Kasir",
+    "searchPlaceholder": "Cari nama menu atau SKU...",
+    "allCategories": "Semua Menu",
+    "stockLeft": "Stok {qty}",
+    "lowStock": "Stok menipis",
+    "outOfStock": "Habis",
+    "promoBadge": "-{percent}%",
+    "hasModifiers": "Varian & Tambahan",
+    "emptyMenuTitle": "Menu tidak ditemukan",
+    "emptyMenuDesc": "Coba kata kunci lain atau pilih kategori berbeda.",
+    "orderType": {
+      "label": "Tipe Pesanan",
+      "DINE_IN": "Makan di Tempat",
+      "TAKE_AWAY": "Bawa Pulang"
+    },
+    "selectTable": "Pilih Meja",
+    "changeTable": "Ganti Meja",
+    "noTableSelected": "Belum ada meja dipilih",
+    "tablePickerTitle": "Pilih Meja Tersedia",
+    "tablePickerDesc": "Pilih meja yang tersedia untuk pesanan Dine-In ini.",
+    "activeOpenBill": "Open Bill Aktif",
+    "newOrder": "Pesanan Baru",
+    "openBillsTab": "Open Bill ({count})",
+    "noOpenBills": "Belum ada Open Bill aktif",
+    "cart": {
+      "title": "Keranjang Pesanan",
+      "itemsCount": "{count} item",
+      "emptyTitle": "Keranjang masih kosong",
+      "emptyDesc": "Ketuk menu di sebelah kiri untuk mulai mencatat pesanan.",
+      "clearCart": "Kosongkan",
+      "notePrefix": "Catatan: {note}",
+      "subtotal": "Subtotal",
+      "serviceCharge": "Service Charge (5%)",
+      "pb1Tax": "PB1 (10%)",
+      "grandTotal": "Total Tagihan",
+      "holdBill": "Hold Bill (Simpan)",
+      "holding": "Menyimpan...",
+      "cancelOrder": "Batalkan Pesanan",
+      "cancelling": "Membatalkan...",
+      "checkoutStub": "Bayar / Checkout",
+      "checkoutSoonHint": "Pembayaran Tunai & QRIS tersedia di tahap S08."
+    },
+    "modifierModal": {
+      "title": "Pilih Varian & Tambahan",
+      "required": "Wajib",
+      "optional": "Opsional",
+      "singleHint": "Pilih 1",
+      "multiHint": "Pilih beberapa",
+      "notesLabel": "Catatan Barista / Dapur",
+      "notesPlaceholder": "Contoh: less ice, gula terpisah...",
+      "qtyLabel": "Jumlah",
+      "unitPrice": "Harga Satuan",
+      "addToCart": "Tambah ke Keranjang",
+      "requiredError": "Pilih opsi wajib untuk: {group}"
+    },
+    "crossSell": {
+      "title": "Sering Dibeli Bersama",
+      "add": "+ Tambah",
+      "addedToast": "{name} ditambahkan ke keranjang"
+    },
+    "confirmCancel": {
+      "title": "Batalkan Open Bill?",
+      "description": "Pesanan {orderNumber} akan dibatalkan dan meja yang terhubung akan kembali tersedia."
+    },
+    "messages": {
+      "holdSuccess": "Open Bill {orderNumber} berhasil disimpan.",
+      "cancelSuccess": "Pesanan {orderNumber} dibatalkan.",
+      "stockLimitReached": "Jumlah melebihi stok tersedia ({qty}).",
+      "resumedOrder": "Melanjutkan Open Bill {orderNumber}.",
+      "needTableFirst": "Pilih meja tersedia terlebih dahulu untuk pesanan Dine-In."
+    }
+  }
+}
