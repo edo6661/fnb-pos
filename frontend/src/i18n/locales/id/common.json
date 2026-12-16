@@ -1,0 +1,97 @@
+{
+  "app": {
+    "brand": "KopiNusa",
+    "tagline": "Smart F&B POS & AI Back-Office",
+    "foundationTitle": "Fondasi Frontend Siap",
+    "foundationSubtitle": "Verifikasi token tema Light/Dark, i18n dwibahasa (ID/EN), dan komponen primitif UI."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Terang",
+    "dark": "Gelap",
+    "switchToLight": "Ganti ke mode terang",
+    "switchToDark": "Ganti ke mode gelap"
+  },
+  "locale": {
+    "label": "Bahasa",
+    "id": "ID",
+    "en": "EN",
+    "idName": "Bahasa Indonesia",
+    "enName": "English"
+  },
+  "actions": {
+    "confirm": "Konfirmasi",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "retry": "Coba Lagi",
+    "save": "Simpan",
+    "submit": "Kirim",
+    "clear": "Hapus",
+    "loading": "Memuat..."
+  },
+  "status": {
+    "AVAILABLE": "Tersedia",
+    "OCCUPIED": "Terisi",
+    "OPEN_BILL": "Tagihan Terbuka",
+    "PENDING_PAYMENT": "Menunggu Pembayaran",
+    "PAID": "Lunas",
+    "VOIDED": "Dibatalkan (Void)",
+    "CANCELLED": "Dibatalkan",
+    "OPEN": "Buka",
+    "CLOSED": "Tutup",
+    "VERIFIED": "Terverifikasi",
+    "OUT_OF_STOCK": "Habis"
+  },
+  "errors": {
+    "UNAUTHORIZED": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+    "FORBIDDEN": "Anda tidak memiliki izin untuk aksi ini.",
+    "BRANCH_REQUIRED": "Pilih cabang spesifik terlebih dahulu sebelum melakukan transaksi atau perubahan stok.",
+    "NOT_FOUND": "Data yang diminta tidak ditemukan.",
+    "VALIDATION_ERROR": "Periksa kembali isian formulir Anda.",
+    "INSUFFICIENT_STOCK": "Stok item tidak mencukupi.",
+    "SHIFT_NOT_OPEN": "Buka shift kasir terlebih dahulu sebelum memproses transaksi.",
+    "OPEN_BILLS_EXIST": "Masih ada Open Bill yang belum diselesaikan di shift ini.",
+    "INVALID_PIN": "PIN Supervisor tidak valid.",
+    "IDEMPOTENCY_CONFLICT": "Permintaan duplikat terdeteksi dan diabaikan dengan aman.",
+    "RATE_LIMITED": "Terlalu banyak permintaan. Coba lagi beberapa saat lagi.",
+    "INTERNAL_ERROR": "Terjadi kesalahan pada server. Silakan coba lagi.",
+    "NETWORK_ERROR": "Koneksi ke server terputus. Periksa jaringan Anda.",
+    "UNKNOWN": "Terjadi kesalahan yang tidak diketahui."
+  },
+  "table": {
+    "noData": "Belum ada data untuk ditampilkan",
+    "loading": "Memuat data..."
+  },
+  "pinModal": {
+    "title": "Verifikasi PIN Supervisor",
+    "description": "Masukkan PIN Supervisor 4 digit untuk melanjutkan aksi sensitif ini.",
+    "hint": "PIN Demo: 1234",
+    "pinLabel": "PIN Supervisor",
+    "pinPlaceholder": "••••",
+    "invalidLength": "PIN harus terdiri dari 4 digit.",
+    "submit": "Verifikasi PIN"
+  },
+  "confirmDialog": {
+    "defaultTitle": "Konfirmasi Aksi",
+    "defaultDescription": "Apakah Anda yakin ingin melanjutkan tindakan ini?"
+  },
+  "empty": {
+    "defaultTitle": "Belum ada data",
+    "defaultDescription": "Data akan muncul di sini setelah tersedia."
+  },
+  "queryError": {
+    "title": "Gagal memuat data",
+    "retry": "Muat Ulang"
+  },
+  "demo": {
+    "previewCardTitle": "Pratinjau Primitif & Utilitas",
+    "samplePriceLabel": "Contoh Format IDR",
+    "sampleTimeLabel": "Waktu WIB Sekarang",
+    "testToastBtn": "Uji Notifikasi",
+    "testToastMsg": "Tema dan bahasa berhasil diperbarui.",
+    "testPinBtn": "Uji Modal PIN",
+    "testConfirmBtn": "Uji Dialog Konfirmasi",
+    "pinSuccess": "PIN terverifikasi: {pin}",
+    "confirmSuccess": "Aksi dikonfirmasi!"
+  }
+}

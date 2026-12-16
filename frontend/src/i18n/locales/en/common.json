@@ -1,0 +1,97 @@
+{
+  "app": {
+    "brand": "KopiNusa",
+    "tagline": "Smart F&B POS & AI Back-Office",
+    "foundationTitle": "Frontend Foundation Ready",
+    "foundationSubtitle": "Verify Light/Dark theme tokens, bilingual i18n (ID/EN), and atomic UI primitives."
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "locale": {
+    "label": "Language",
+    "id": "ID",
+    "en": "EN",
+    "idName": "Bahasa Indonesia",
+    "enName": "English"
+  },
+  "actions": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Retry",
+    "save": "Save",
+    "submit": "Submit",
+    "clear": "Clear",
+    "loading": "Loading..."
+  },
+  "status": {
+    "AVAILABLE": "Available",
+    "OCCUPIED": "Occupied",
+    "OPEN_BILL": "Open Bill",
+    "PENDING_PAYMENT": "Pending Payment",
+    "PAID": "Paid",
+    "VOIDED": "Voided",
+    "CANCELLED": "Cancelled",
+    "OPEN": "Open",
+    "CLOSED": "Closed",
+    "VERIFIED": "Verified",
+    "OUT_OF_STOCK": "Out of Stock"
+  },
+  "errors": {
+    "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+    "FORBIDDEN": "You do not have permission to perform this action.",
+    "BRANCH_REQUIRED": "Select a specific branch before performing transactions or stock changes.",
+    "NOT_FOUND": "The requested record was not found.",
+    "VALIDATION_ERROR": "Please review your form inputs.",
+    "INSUFFICIENT_STOCK": "Insufficient item stock.",
+    "SHIFT_NOT_OPEN": "Open a cashier shift before processing transactions.",
+    "OPEN_BILLS_EXIST": "There are still unresolved Open Bills in this shift.",
+    "INVALID_PIN": "Invalid Supervisor PIN.",
+    "IDEMPOTENCY_CONFLICT": "Duplicate request detected and safely ignored.",
+    "RATE_LIMITED": "Too many requests. Please try again shortly.",
+    "INTERNAL_ERROR": "A server error occurred. Please try again.",
+    "NETWORK_ERROR": "Unable to reach the server. Check your connection.",
+    "UNKNOWN": "An unexpected error occurred."
+  },
+  "table": {
+    "noData": "No records to display",
+    "loading": "Loading data..."
+  },
+  "pinModal": {
+    "title": "Supervisor PIN Verification",
+    "description": "Enter the 4-digit Supervisor PIN to authorize this sensitive action.",
+    "hint": "Demo PIN: 1234",
+    "pinLabel": "Supervisor PIN",
+    "pinPlaceholder": "••••",
+    "invalidLength": "PIN must be 4 digits.",
+    "submit": "Verify PIN"
+  },
+  "confirmDialog": {
+    "defaultTitle": "Confirm Action",
+    "defaultDescription": "Are you sure you want to proceed with this action?"
+  },
+  "empty": {
+    "defaultTitle": "No data yet",
+    "defaultDescription": "Items will appear here once available."
+  },
+  "queryError": {
+    "title": "Failed to load data",
+    "retry": "Reload"
+  },
+  "demo": {
+    "previewCardTitle": "Primitives & Utilities Preview",
+    "samplePriceLabel": "Sample IDR Format",
+    "sampleTimeLabel": "Current WIB Time",
+    "testToastBtn": "Test Toast",
+    "testToastMsg": "Theme and language updated successfully.",
+    "testPinBtn": "Test PIN Modal",
+    "testConfirmBtn": "Test Confirm Dialog",
+    "pinSuccess": "PIN verified: {pin}",
+    "confirmSuccess": "Action confirmed!"
+  }
+}

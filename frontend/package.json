@@ -1,0 +1,45 @@
+{
+  "name": "kopinusa-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint .",
+    "i18n:check": "node scripts/check-i18n.mjs"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.93.0",
+    "@tanstack/vue-query": "^5.108.7",
+    "@vee-validate/zod": "^4.15.1",
+    "@vue/devtools-api": "^8.2.1",
+    "@vueuse/core": "^15.1.0",
+    "axios": "^1.22.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "pinia": "^4.1.1",
+    "reka-ui": "^2.12.0",
+    "tailwind-merge": "^3.3.1",
+    "vee-validate": "^4.15.1",
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.5.2",
+    "vue-router": "^5.7.2",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.15.3",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-vue": "^10.5.1",
+    "globals": "^26.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.46.2",
+    "vue-tsc": "^3.4.2"
+  }
+}
