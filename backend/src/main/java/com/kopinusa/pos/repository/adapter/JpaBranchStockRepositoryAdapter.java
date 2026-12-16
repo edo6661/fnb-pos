@@ -1,0 +1,58 @@
+package com.kopinusa.pos.repository.adapter;
+
+import com.kopinusa.pos.domain.repository.BranchStockRepository;
+import com.kopinusa.pos.repository.jpa.BranchStockJpaRepository;
+import com.kopinusa.pos.repository.jpa.entity.BranchStockEntity;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@Repository
+public class JpaBranchStockRepositoryAdapter implements BranchStockRepository {
+
+    private final BranchStockJpaRepository jpaRepository;
+
+    public JpaBranchStockRepositoryAdapter(BranchStockJpaRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    public Map<UUID, Integer> findStockQtyByBranchIdAndProductIds(UUID branchId, List<UUID> productIds) {
+        if (productIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, Integer> result = new HashMap<>();
+        for (BranchStockEntity entity : jpaRepository.findAllByBranchIdAndProductIdIn(branchId, productIds)) {
+            result.put(entity.getProductId(), entity.getStockQty());
+        }
+        return result;
+    }
+
+    @Override
+    public Map<UUID, Integer> findTotalStockQtyByProductIds(List<UUID> productIds) {
+        if (productIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, Integer> result = new HashMap<>();
+        for (BranchStockEntity entity : jpaRepository.findAllByProductIdIn(productIds)) {
+            result.merge(entity.getProductId(), entity.getStockQty(), Integer::sum);
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public void ensureStockRow(UUID branchId, UUID productId, int initialQty) {
+        if (jpaRepository.findByBranchIdAndProductId(branchId, productId).isEmpty()) {
+            BranchStockEntity entity = new BranchStockEntity();
+            entity.setBranchId(branchId);
+            entity.setProductId(productId);
+            entity.setStockQty(Math.max(0, initialQty));
+            jpaRepository.save(entity);
+        }
+    }
+}
