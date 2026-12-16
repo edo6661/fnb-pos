@@ -231,16 +231,32 @@
   }
 
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
   }
 
+  #app,
   .no-print {
     display: none !important;
   }
 
+  .thermal-receipt-dialog {
+    position: static !important;
+    transform: none !important;
+    inset: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
   .thermal-receipt-paper {
-    width: 80mm;
+    width: var(--receipt-width, 80mm);
     margin: 0 auto;
     padding: 4mm;
     background: #ffffff !important;

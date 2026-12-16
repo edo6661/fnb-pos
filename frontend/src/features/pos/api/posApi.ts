@@ -4,7 +4,14 @@ import type {
   CrossSellSuggestion,
   Order,
   OrderStatus,
+  QrisInitResponse,
+  QrisWebhookPayload,
+  QrisWebhookResponse,
 } from '../types/pos.types'
+
+const QRIS_WEBHOOK_SECRET =
+  (import.meta.env.VITE_QRIS_WEBHOOK_SECRET as string | undefined) ||
+  'dev-qris-webhook-secret'
 
 export const posApi = {
   listOrders(status?: OrderStatus): Promise<Order[]> {
@@ -19,6 +26,29 @@ export const posApi = {
 
   createOrder(payload: CreateOrderPayload): Promise<Order> {
     return apiPost<Order, CreateOrderPayload>('/pos/orders', payload)
+  },
+
+  checkoutCash(orderId: string, amountTendered: number): Promise<Order> {
+    return apiPost<Order, { amountTendered: number }>(
+      `/pos/orders/${orderId}/checkout/cash`,
+      { amountTendered },
+    )
+  },
+
+  initiateQris(orderId: string): Promise<QrisInitResponse> {
+    return apiPost<QrisInitResponse>(`/pos/orders/${orderId}/qris`)
+  },
+
+  simulateQrisWebhook(payload: QrisWebhookPayload): Promise<QrisWebhookResponse> {
+    return apiPost<QrisWebhookResponse, QrisWebhookPayload>(
+      '/webhooks/qris',
+      payload,
+      {
+        headers: {
+          'X-QRIS-Signature': QRIS_WEBHOOK_SECRET,
+        },
+      },
+    )
   },
 
   moveTable(orderId: string, targetTableId: string): Promise<Order> {

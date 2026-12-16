@@ -100,3 +100,28 @@ export interface CartLineItem {
   notes: string
   modifiers: CartModifierSelection[]
 }
+
+export interface QrisInitResponse {
+  orderId: string
+  orderNumber: string
+  grandTotal: number
+  status: OrderStatus
+  idempotencyKey: string
+  qrContent: string
+}
+
+export interface QrisWebhookPayload {
+  orderId: string
+  idempotencyKey: string
+  eventType: string
+  amount?: number
+}
+
+export interface QrisWebhookResponse {
+  orderId: string
+  idempotencyKey: string
+  orderStatus: OrderStatus
+  duplicate: boolean
+  signatureStatus: 'VERIFIED' | 'INVALID' | 'MISSING'
+  message: string
+}

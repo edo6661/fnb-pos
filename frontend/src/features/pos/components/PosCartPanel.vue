@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   Armchair,
   BookmarkCheck,
+  CreditCard,
   Minus,
+  Percent,
   Plus,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Trash2,
@@ -28,6 +31,8 @@ interface Props {
   selectedTable: DiningTable | null
   activeOrder: Order | null
   items: CartLineItem[]
+  discountPercent: number
+  discountPinApproved?: boolean
   crossSellItems: CrossSellSuggestion[]
   crossSellLoading?: boolean
   holdingOrder?: boolean
@@ -36,6 +41,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  discountPinApproved: false,
   crossSellLoading: false,
   holdingOrder: false,
   cancellingOrder: false,
@@ -50,19 +56,27 @@ const emit = defineEmits<{
   removeItem: [lineKey: string]
   clearCart: []
   addCrossSell: [item: CrossSellSuggestion]
+  applyDiscount: [percent: number]
   holdBill: []
   cancelOrder: []
+  checkout: []
   newOrder: []
 }>()
 
 const { t } = useI18n()
+const discountMode = ref<'percent' | 'amount'>('percent')
+const customDiscountInput = ref('')
 
 const totalItemCount = computed(() =>
   props.items.reduce((sum, item) => sum + item.qty, 0),
 )
 
+const effectiveDiscountPercent = computed(() =>
+  props.activeOrder ? props.activeOrder.discountPercent : props.discountPercent,
+)
+
 const pricing = computed(() =>
-  calculatePosPricing(props.items, props.orderType, 0),
+  calculatePosPricing(props.items, props.orderType, effectiveDiscountPercent.value),
 )
 
 const canHoldBill = computed(() => {
@@ -74,6 +88,32 @@ const canHoldBill = computed(() => {
   }
   return true
 })
+
+const canCheckout = computed(() => {
+  if (props.disabled || props.items.length === 0) {
+    return false
+  }
+  if (props.orderType === 'DINE_IN' && !props.selectedTable) {
+    return false
+  }
+  return true
+})
+
+const discountPresets = [0, 5, 10, 15, 20]
+
+function applyCustomDiscount(): void {
+  const raw = Number(customDiscountInput.value.replace(/[^\d]/g, ''))
+  if (Number.isNaN(raw) || raw < 0) return
+
+  let targetPercent = 0
+  if (discountMode.value === 'percent') {
+    targetPercent = Math.min(100, Math.round(raw))
+  } else if (pricing.value.subtotal > 0) {
+    targetPercent = Math.min(100, Math.round((raw / pricing.value.subtotal) * 100))
+  }
+  emit('applyDiscount', targetPercent)
+  customDiscountInput.value = ''
+}
 </script>
 
 <template>
@@ -343,12 +383,106 @@ const canHoldBill = computed(() => {
       </div>
     </div>
 
+    <!-- Manual Discount Control (new orders only) -->
+    <div
+      v-if="!activeOrder && items.length > 0"
+      class="space-y-2 border-t border-border bg-surface-muted/30 px-4 py-3"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
+          <Percent class="h-3.5 w-3.5 text-accent" />
+          {{ t('pos.discount.label') }}
+        </span>
+        <span
+          v-if="discountPercent > 15 && discountPinApproved"
+          class="inline-flex items-center gap-1 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success-ink"
+        >
+          <ShieldCheck class="h-3 w-3" />
+          {{ t('pos.discount.pinApproved') }}
+        </span>
+        <span
+          v-else
+          class="text-[11px] text-ink-subtle"
+        >
+          {{ t('pos.discount.pinThresholdHint') }}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button
+          v-for="pct in discountPresets"
+          :key="pct"
+          type="button"
+          class="motion-press min-h-8 rounded-lg border px-2.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer"
+          :class="
+            discountPercent === pct
+              ? 'border-primary bg-primary text-primary-fg'
+              : 'border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink'
+          "
+          @click="emit('applyDiscount', pct)"
+        >
+          {{ pct === 0 ? t('pos.discount.none') : `${pct}%` }}
+        </button>
+      </div>
+
+      <form
+        class="flex items-center gap-1.5"
+        @submit.prevent="applyCustomDiscount"
+      >
+        <div class="inline-flex rounded-lg border border-border bg-surface p-0.5 text-xs">
+          <button
+            type="button"
+            class="rounded-md px-2 py-1 font-semibold transition-colors cursor-pointer"
+            :class="discountMode === 'percent' ? 'bg-primary text-primary-fg' : 'text-ink-muted'"
+            @click="discountMode = 'percent'"
+          >
+            %
+          </button>
+          <button
+            type="button"
+            class="rounded-md px-2 py-1 font-semibold transition-colors cursor-pointer"
+            :class="discountMode === 'amount' ? 'bg-primary text-primary-fg' : 'text-ink-muted'"
+            @click="discountMode = 'amount'"
+          >
+            Rp
+          </button>
+        </div>
+
+        <input
+          v-model="customDiscountInput"
+          type="text"
+          inputmode="numeric"
+          :placeholder="
+            discountMode === 'percent'
+              ? t('pos.discount.percentPlaceholder')
+              : t('pos.discount.amountPlaceholder')
+          "
+          class="h-8 min-w-0 flex-1 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink tabular-nums focus:border-accent focus:outline-none"
+        >
+        <Button
+          type="submit"
+          variant="secondary"
+          size="sm"
+          :disabled="!customDiscountInput.trim()"
+        >
+          {{ t('pos.discount.apply') }}
+        </Button>
+      </form>
+    </div>
+
     <!-- Totals & Actions -->
     <div class="space-y-3 border-t border-border p-4">
       <div class="space-y-1.5 text-sm">
         <div class="flex items-center justify-between text-ink-muted">
           <span>{{ t('pos.cart.subtotal') }}</span>
           <span class="font-mono tabular-nums">{{ formatIDR(pricing.subtotal) }}</span>
+        </div>
+        <div
+          v-if="pricing.discountPercent > 0"
+          class="flex items-center justify-between text-accent"
+        >
+          <span>{{ t('pos.cart.discount', { percent: pricing.discountPercent }) }}</span>
+          <span class="font-mono tabular-nums">-{{ formatIDR(pricing.discountAmount) }}</span>
         </div>
         <div
           v-if="orderType === 'DINE_IN'"
@@ -390,19 +524,15 @@ const canHoldBill = computed(() => {
           {{ holdingOrder ? t('pos.cart.holding') : t('pos.cart.holdBill') }}
         </Button>
 
-        <!-- Stubbed Checkout CTA — wired to Cash/QRIS modal in S08 -->
         <Button
           variant="primary"
-          disabled
-          :title="t('pos.cart.checkoutSoonHint')"
+          :disabled="!canCheckout"
+          @click="emit('checkout')"
         >
-          {{ t('pos.cart.checkoutStub') }}
+          <CreditCard class="h-4 w-4" />
+          {{ t('pos.cart.checkoutCta') }}
         </Button>
       </div>
-
-      <p class="text-center text-[11px] text-ink-subtle">
-        {{ t('pos.cart.checkoutSoonHint') }}
-      </p>
     </div>
   </aside>
 </template>

@@ -36,6 +36,7 @@
       "clearCart": "Kosongkan",
       "notePrefix": "Catatan: {note}",
       "subtotal": "Subtotal",
+      "discount": "Diskon ({percent}%)",
       "serviceCharge": "Service Charge (5%)",
       "pb1Tax": "PB1 (10%)",
       "grandTotal": "Total Tagihan",
@@ -43,8 +44,54 @@
       "holding": "Menyimpan...",
       "cancelOrder": "Batalkan Pesanan",
       "cancelling": "Membatalkan...",
-      "checkoutStub": "Bayar / Checkout",
-      "checkoutSoonHint": "Pembayaran Tunai & QRIS tersedia di tahap S08."
+      "checkoutCta": "Bayar / Checkout"
+    },
+    "discount": {
+      "label": "Diskon Manual",
+      "none": "0%",
+      "pinApproved": "PIN Disetujui",
+      "pinThresholdHint": ">15% perlu PIN Supervisor (1234)",
+      "percentPlaceholder": "Contoh: 10 (%)",
+      "amountPlaceholder": "Contoh: 5000 (Rp)",
+      "apply": "Terapkan",
+      "pinTitle": "Persetujuan Diskon Besar",
+      "pinDesc": "Diskon {percent}% melebihi batas 15%. Masukkan PIN Supervisor untuk melanjutkan."
+    },
+    "checkout": {
+      "title": "Pembayaran",
+      "subtitle": "Pilih metode pembayaran Tunai atau simulasi QRIS.",
+      "cashTab": "Tunai",
+      "qrisTab": "QRIS",
+      "quickDenominations": "Nominal Cepat",
+      "exactAmount": "Pas",
+      "amountTendered": "Uang Diterima",
+      "changeLabel": "Kembalian",
+      "shortfallLabel": "Kurang Bayar",
+      "insufficientCash": "Uang diterima minimal {total}.",
+      "confirmCash": "Selesaikan Pembayaran",
+      "processing": "Memproses...",
+      "paidToast": "Pembayaran {orderNumber} berhasil."
+    },
+    "qris": {
+      "generating": "Menyiapkan kode QRIS...",
+      "qrAlt": "Kode QRIS Simulasi",
+      "scanHint": "Pindai QRIS atau klik tombol simulasi di bawah untuk menguji webhook.",
+      "retryHint": "Sesi QRIS belum dimulai.",
+      "cancelOrSwitch": "Batal / Ubah Metode",
+      "simulateSuccess": "Simulasikan Pembayaran Sukses",
+      "confirming": "Mengonfirmasi..."
+    },
+    "receipt": {
+      "title": "Struk Thermal",
+      "orderNo": "No. Order",
+      "date": "Waktu",
+      "type": "Tipe",
+      "cashier": "Kasir",
+      "paymentMethod": "Metode",
+      "paid": "Tunai",
+      "change": "Kembali",
+      "thankYou": "Terima kasih telah berkunjung ke KopiNusa!",
+      "print": "Cetak Struk"
     },
     "modifierModal": {
       "title": "Pilih Varian & Tambahan",

@@ -10,6 +10,7 @@ import {
   Button,
   ConfirmDialog,
   Dialog,
+  PinPromptModal,
   QueryErrorState,
 } from '@/components/ui'
 import { getApiErrorMessage } from '@/lib/errorMapper'
@@ -20,15 +21,19 @@ import { masterApi } from '@/features/master/api/masterApi'
 import type { DiningTable, MenuItem } from '@/features/master/types/master.types'
 import TableMapGrid from '@/features/tables/components/TableMapGrid.vue'
 import { posApi } from '../api/posApi'
+import CheckoutModal from '../components/CheckoutModal.vue'
 import ModifierModal from '../components/ModifierModal.vue'
 import PosCartPanel from '../components/PosCartPanel.vue'
 import PosMenuGrid from '../components/PosMenuGrid.vue'
+import ThermalReceiptModal from '../components/ThermalReceiptModal.vue'
+import { calculatePosPricing } from '../utils/pricing'
 import type {
   CartLineItem,
   CartModifierSelection,
   CrossSellSuggestion,
   Order,
   OrderType,
+  QrisInitResponse,
 } from '../types/pos.types'
 
 const { t } = useI18n()
@@ -42,6 +47,20 @@ const selectedTableId = ref<string | null>(null)
 const activeOrder = ref<Order | null>(null)
 const cartItems = ref<CartLineItem[]>([])
 const shiftMissingBanner = ref(false)
+
+const discountPercent = ref(0)
+const supervisorPin = ref<string | null>(null)
+const pendingDiscountPercent = ref<number | null>(null)
+const pinModalOpen = ref(false)
+const pinError = ref<string | null>(null)
+
+const checkoutModalOpen = ref(false)
+const checkoutError = ref<string | null>(null)
+const qrisInit = ref<QrisInitResponse | null>(null)
+
+const receiptModalOpen = ref(false)
+const completedOrder = ref<Order | null>(null)
+const completedTableName = ref<string | null>(null)
 
 const modifierModalOpen = ref(false)
 const pendingMenuItem = ref<MenuItem | null>(null)
@@ -238,6 +257,11 @@ function resetToNewOrder(): void {
   activeOrder.value = null
   cartItems.value = []
   selectedTableId.value = null
+  discountPercent.value = 0
+  supervisorPin.value = null
+  pendingDiscountPercent.value = null
+  qrisInit.value = null
+  checkoutError.value = null
   if (route.query.orderId || route.query.tableId) {
     void router.replace({ name: 'pos' })
   }
@@ -267,10 +291,80 @@ function loadOpenBillIntoCart(order: Order): void {
   }))
 }
 
+function extractErrorCode(err: unknown): string | undefined {
+  if (!axios.isAxiosError(err)) return undefined
+  return (err.response?.data as { error?: { code?: string } } | undefined)?.error?.code
+}
+
 function isShiftNotOpenError(err: unknown): boolean {
-  if (!axios.isAxiosError(err)) return false
-  const code = (err.response?.data as { error?: { code?: string } } | undefined)?.error?.code
+  const code = extractErrorCode(err)
   return code === 'NO_OPEN_SHIFT' || code === 'SHIFT_NOT_OPEN'
+}
+
+function isPinError(err: unknown): boolean {
+  const code = extractErrorCode(err)
+  return code === 'INVALID_SUPERVISOR_PIN' || code === 'SUPERVISOR_PIN_REQUIRED'
+}
+
+const checkoutGrandTotal = computed(() => {
+  if (activeOrder.value) return activeOrder.value.grandTotal
+  return calculatePosPricing(cartItems.value, orderType.value, discountPercent.value).grandTotal
+})
+
+const currentBranchName = computed(() => {
+  const branch = authStore.branches.find((b) => b.id === authStore.activeBranchId)
+  return branch?.name ?? 'KopiNusa'
+})
+
+function handleApplyDiscount(targetPercent: number): void {
+  const clamped = Math.max(0, Math.min(100, Math.round(targetPercent)))
+  if (clamped <= 15) {
+    discountPercent.value = clamped
+    supervisorPin.value = null
+    pendingDiscountPercent.value = null
+    return
+  }
+  if (supervisorPin.value) {
+    discountPercent.value = clamped
+    return
+  }
+  pendingDiscountPercent.value = clamped
+  pinError.value = null
+  pinModalOpen.value = true
+}
+
+function handlePinSubmit(pin: string): void {
+  supervisorPin.value = pin
+  if (pendingDiscountPercent.value !== null) {
+    discountPercent.value = pendingDiscountPercent.value
+    pendingDiscountPercent.value = null
+  }
+  pinError.value = null
+  pinModalOpen.value = false
+}
+
+function buildCreateOrderItems() {
+  return cartItems.value.map((i) => ({
+    productId: i.productId,
+    qty: i.qty,
+    modifierIds: i.modifiers.map((m) => m.id),
+    notes: i.notes || null,
+  }))
+}
+
+async function handleOrderSettled(paidOrder: Order): Promise<void> {
+  shiftMissingBanner.value = false
+  completedOrder.value = paidOrder
+  completedTableName.value = selectedTable.value?.name ?? null
+  checkoutModalOpen.value = false
+  receiptModalOpen.value = true
+  resetToNewOrder()
+  notify.success(t('pos.checkout.paidToast', { orderNumber: paidOrder.orderNumber }))
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['tables'] }),
+    queryClient.invalidateQueries({ queryKey: ['pos-orders'] }),
+    queryClient.invalidateQueries({ queryKey: ['menus'] }),
+  ])
 }
 
 const holdBillMutation = useMutation({
@@ -278,14 +372,10 @@ const holdBillMutation = useMutation({
     posApi.createOrder({
       orderType: orderType.value,
       tableId: orderType.value === 'DINE_IN' ? selectedTableId.value : null,
-      discountPercent: 0,
+      discountPercent: discountPercent.value,
+      supervisorPin: discountPercent.value > 15 ? supervisorPin.value : null,
       paymentMethod: null,
-      items: cartItems.value.map((i) => ({
-        productId: i.productId,
-        qty: i.qty,
-        modifierIds: i.modifiers.map((m) => m.id),
-        notes: i.notes || null,
-      })),
+      items: buildCreateOrderItems(),
     }),
   onSuccess: async (created) => {
     shiftMissingBanner.value = false
@@ -299,10 +389,108 @@ const holdBillMutation = useMutation({
   onError: (err) => {
     if (isShiftNotOpenError(err)) {
       shiftMissingBanner.value = true
+    } else if (isPinError(err)) {
+      supervisorPin.value = null
+      pendingDiscountPercent.value = discountPercent.value
+      pinError.value = getApiErrorMessage(err)
+      pinModalOpen.value = true
     }
     notify.error(getApiErrorMessage(err))
   },
 })
+
+const cashCheckoutMutation = useMutation({
+  mutationFn: async (amountTendered: number) => {
+    if (activeOrder.value) {
+      return posApi.checkoutCash(activeOrder.value.id, amountTendered)
+    }
+    return posApi.createOrder({
+      orderType: orderType.value,
+      tableId: orderType.value === 'DINE_IN' ? selectedTableId.value : null,
+      discountPercent: discountPercent.value,
+      supervisorPin: discountPercent.value > 15 ? supervisorPin.value : null,
+      paymentMethod: 'CASH',
+      amountTendered,
+      items: buildCreateOrderItems(),
+    })
+  },
+  onSuccess: handleOrderSettled,
+  onError: (err) => {
+    const message = getApiErrorMessage(err)
+    checkoutError.value = message
+    if (isShiftNotOpenError(err)) {
+      shiftMissingBanner.value = true
+    } else if (isPinError(err)) {
+      supervisorPin.value = null
+      pendingDiscountPercent.value = discountPercent.value
+      pinError.value = message
+      checkoutModalOpen.value = false
+      pinModalOpen.value = true
+    }
+  },
+})
+
+const qrisInitMutation = useMutation({
+  mutationFn: async () => {
+    let targetOrder = activeOrder.value
+    if (!targetOrder) {
+      targetOrder = await posApi.createOrder({
+        orderType: orderType.value,
+        tableId: orderType.value === 'DINE_IN' ? selectedTableId.value : null,
+        discountPercent: discountPercent.value,
+        supervisorPin: discountPercent.value > 15 ? supervisorPin.value : null,
+        paymentMethod: 'QRIS',
+        items: buildCreateOrderItems(),
+      })
+      activeOrder.value = targetOrder
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tables'] }),
+        queryClient.invalidateQueries({ queryKey: ['pos-orders'] }),
+      ])
+    }
+    return posApi.initiateQris(targetOrder.id)
+  },
+  onSuccess: (result) => {
+    checkoutError.value = null
+    qrisInit.value = result
+  },
+  onError: (err) => {
+    const message = getApiErrorMessage(err)
+    checkoutError.value = message
+    if (isShiftNotOpenError(err)) {
+      shiftMissingBanner.value = true
+    } else if (isPinError(err)) {
+      supervisorPin.value = null
+      pendingDiscountPercent.value = discountPercent.value
+      pinError.value = message
+      checkoutModalOpen.value = false
+      pinModalOpen.value = true
+    }
+  },
+})
+
+const qrisWebhookMutation = useMutation({
+  mutationFn: async () => {
+    if (!qrisInit.value) throw new Error('QRIS session not initialized')
+    await posApi.simulateQrisWebhook({
+      orderId: qrisInit.value.orderId,
+      idempotencyKey: qrisInit.value.idempotencyKey,
+      eventType: 'PAYMENT_SUCCESS',
+      amount: qrisInit.value.grandTotal,
+    })
+    return posApi.getOrder(qrisInit.value.orderId)
+  },
+  onSuccess: handleOrderSettled,
+  onError: (err) => {
+    checkoutError.value = getApiErrorMessage(err)
+  },
+})
+
+function openCheckoutModal(): void {
+  checkoutError.value = null
+  qrisInit.value = null
+  checkoutModalOpen.value = true
+}
 
 const cancelOrderMutation = useMutation({
   mutationFn: async () => {
@@ -467,6 +655,8 @@ watch(
             :selected-table="selectedTable"
             :active-order="activeOrder"
             :items="cartItems"
+            :discount-percent="discountPercent"
+            :discount-pin-approved="Boolean(supervisorPin)"
             :cross-sell-items="crossSellQuery.data.value ?? []"
             :cross-sell-loading="crossSellQuery.isFetching.value"
             :holding-order="holdBillMutation.isPending.value"
@@ -479,8 +669,10 @@ watch(
             @remove-item="removeCartItem"
             @clear-cart="clearCart"
             @add-cross-sell="handleAddCrossSell"
+            @apply-discount="handleApplyDiscount"
             @hold-bill="holdBillMutation.mutate()"
             @cancel-order="cancelConfirmOpen = true"
+            @checkout="openCheckoutModal"
             @new-order="resetToNewOrder"
           />
         </div>
@@ -523,6 +715,42 @@ watch(
       confirm-variant="danger"
       :loading="cancelOrderMutation.isPending.value"
       @confirm="cancelOrderMutation.mutate()"
+    />
+
+    <!-- Supervisor PIN Modal (>15% Discount) -->
+    <PinPromptModal
+      v-model:open="pinModalOpen"
+      :title="t('pos.discount.pinTitle')"
+      :description="t('pos.discount.pinDesc', { percent: pendingDiscountPercent ?? discountPercent })"
+      :error-message="pinError"
+      @submit="handlePinSubmit"
+    />
+
+    <!-- Cash & QRIS Checkout Modal -->
+    <CheckoutModal
+      v-model:open="checkoutModalOpen"
+      :order-type="orderType"
+      :table-label="selectedTable ? `${selectedTable.name} (${selectedTable.code})` : null"
+      :grand-total="checkoutGrandTotal"
+      :active-order="activeOrder"
+      :qris-init="qrisInit"
+      :cash-loading="cashCheckoutMutation.isPending.value"
+      :qris-init-loading="qrisInitMutation.isPending.value"
+      :qris-webhook-loading="qrisWebhookMutation.isPending.value"
+      :error-message="checkoutError"
+      @pay-cash="cashCheckoutMutation.mutate($event)"
+      @initiate-qris="qrisInitMutation.mutate()"
+      @simulate-qris-success="qrisWebhookMutation.mutate()"
+      @cancel-qris="qrisInit = null"
+    />
+
+    <!-- 58mm/80mm Thermal Receipt Preview -->
+    <ThermalReceiptModal
+      v-model:open="receiptModalOpen"
+      :order="completedOrder"
+      :branch-name="currentBranchName"
+      :table-name="completedTableName"
+      :cashier-name="authStore.user?.fullName ?? null"
     />
   </div>
 </template>

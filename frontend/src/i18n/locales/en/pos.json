@@ -36,6 +36,7 @@
       "clearCart": "Clear",
       "notePrefix": "Note: {note}",
       "subtotal": "Subtotal",
+      "discount": "Discount ({percent}%)",
       "serviceCharge": "Service Charge (5%)",
       "pb1Tax": "PB1 Tax (10%)",
       "grandTotal": "Grand Total",
@@ -43,8 +44,54 @@
       "holding": "Saving...",
       "cancelOrder": "Cancel Order",
       "cancelling": "Cancelling...",
-      "checkoutStub": "Pay / Checkout",
-      "checkoutSoonHint": "Cash & QRIS checkout will be enabled in S08."
+      "checkoutCta": "Pay / Checkout"
+    },
+    "discount": {
+      "label": "Manual Discount",
+      "none": "0%",
+      "pinApproved": "PIN Approved",
+      "pinThresholdHint": ">15% requires Supervisor PIN (1234)",
+      "percentPlaceholder": "e.g. 10 (%)",
+      "amountPlaceholder": "e.g. 5000 (Rp)",
+      "apply": "Apply",
+      "pinTitle": "Large Discount Approval",
+      "pinDesc": "Discount {percent}% exceeds the 15% limit. Enter Supervisor PIN to continue."
+    },
+    "checkout": {
+      "title": "Checkout",
+      "subtitle": "Choose Cash payment or simulated QRIS.",
+      "cashTab": "Cash",
+      "qrisTab": "QRIS",
+      "quickDenominations": "Quick Denominations",
+      "exactAmount": "Exact",
+      "amountTendered": "Amount Tendered",
+      "changeLabel": "Change",
+      "shortfallLabel": "Remaining Due",
+      "insufficientCash": "Amount tendered must be at least {total}.",
+      "confirmCash": "Complete Payment",
+      "processing": "Processing...",
+      "paidToast": "Payment for {orderNumber} completed."
+    },
+    "qris": {
+      "generating": "Generating QRIS code...",
+      "qrAlt": "Simulated QRIS Code",
+      "scanHint": "Scan QRIS or click the simulation button below to test the webhook.",
+      "retryHint": "QRIS session has not started yet.",
+      "cancelOrSwitch": "Cancel / Change Method",
+      "simulateSuccess": "Simulate Payment Success",
+      "confirming": "Confirming..."
+    },
+    "receipt": {
+      "title": "Thermal Receipt",
+      "orderNo": "Order No",
+      "date": "Time",
+      "type": "Type",
+      "cashier": "Cashier",
+      "paymentMethod": "Method",
+      "paid": "Tendered",
+      "change": "Change",
+      "thankYou": "Thank you for visiting KopiNusa!",
+      "print": "Print Receipt"
     },
     "modifierModal": {
       "title": "Select Variants & Add-ons",
