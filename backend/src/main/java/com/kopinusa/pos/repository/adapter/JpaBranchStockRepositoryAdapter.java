@@ -1,5 +1,6 @@
 package com.kopinusa.pos.repository.adapter;
 
+import com.kopinusa.pos.domain.model.BranchStock;
 import com.kopinusa.pos.domain.repository.BranchStockRepository;
 import com.kopinusa.pos.repository.jpa.BranchStockJpaRepository;
 import com.kopinusa.pos.repository.jpa.entity.BranchStockEntity;
@@ -46,6 +47,16 @@ public class JpaBranchStockRepositoryAdapter implements BranchStockRepository {
     }
 
     @Override
+    public List<BranchStock> findAllByBranchId(UUID branchId) {
+        return jpaRepository.findAllByBranchId(branchId).stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public List<BranchStock> findAll() {
+        return jpaRepository.findAll().stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public Optional<Integer> findStockQty(UUID branchId, UUID productId) {
         return jpaRepository.findByBranchIdAndProductId(branchId, productId)
                 .map(BranchStockEntity::getStockQty);
@@ -65,6 +76,12 @@ public class JpaBranchStockRepositoryAdapter implements BranchStockRepository {
 
     @Override
     @Transactional
+    public int setStockQty(UUID branchId, UUID productId, int qty) {
+        return jpaRepository.setStockQty(branchId, productId, qty, java.time.Instant.now());
+    }
+
+    @Override
+    @Transactional
     public void ensureStockRow(UUID branchId, UUID productId, int initialQty) {
         if (jpaRepository.findByBranchIdAndProductId(branchId, productId).isEmpty()) {
             BranchStockEntity entity = new BranchStockEntity();
@@ -73,5 +90,9 @@ public class JpaBranchStockRepositoryAdapter implements BranchStockRepository {
             entity.setStockQty(Math.max(0, initialQty));
             jpaRepository.save(entity);
         }
+    }
+
+    private BranchStock toDomain(BranchStockEntity e) {
+        return new BranchStock(e.getId(), e.getBranchId(), e.getProductId(), e.getStockQty(), e.getUpdatedAt());
     }
 }
