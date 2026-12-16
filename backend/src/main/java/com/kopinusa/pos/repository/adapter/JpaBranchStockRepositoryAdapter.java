@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -42,6 +43,18 @@ public class JpaBranchStockRepositoryAdapter implements BranchStockRepository {
             result.merge(entity.getProductId(), entity.getStockQty(), Integer::sum);
         }
         return result;
+    }
+
+    @Override
+    public Optional<Integer> findStockQty(UUID branchId, UUID productId) {
+        return jpaRepository.findByBranchIdAndProductId(branchId, productId)
+                .map(BranchStockEntity::getStockQty);
+    }
+
+    @Override
+    @Transactional
+    public int deductStockIfSufficient(UUID branchId, UUID productId, int qty) {
+        return jpaRepository.deductStockIfSufficient(branchId, productId, qty, java.time.Instant.now());
     }
 
     @Override

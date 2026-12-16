@@ -1,6 +1,7 @@
 package com.kopinusa.pos.usecase.seed;
 
 import com.kopinusa.pos.domain.enums.ModifierSelectionType;
+import com.kopinusa.pos.domain.enums.ShiftStatus;
 import com.kopinusa.pos.domain.enums.TableStatus;
 import com.kopinusa.pos.domain.enums.UserRole;
 import com.kopinusa.pos.domain.model.Branch;
@@ -9,12 +10,14 @@ import com.kopinusa.pos.domain.model.DiningTable;
 import com.kopinusa.pos.domain.model.ModifierGroup;
 import com.kopinusa.pos.domain.model.Product;
 import com.kopinusa.pos.domain.model.ProductModifier;
+import com.kopinusa.pos.domain.model.Shift;
 import com.kopinusa.pos.domain.model.User;
 import com.kopinusa.pos.domain.repository.BranchRepository;
 import com.kopinusa.pos.domain.repository.BranchStockRepository;
 import com.kopinusa.pos.domain.repository.CategoryRepository;
 import com.kopinusa.pos.domain.repository.DiningTableRepository;
 import com.kopinusa.pos.domain.repository.ProductRepository;
+import com.kopinusa.pos.domain.repository.ShiftRepository;
 import com.kopinusa.pos.domain.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
@@ -34,6 +37,7 @@ public class BootstrapSeedRunner implements ApplicationRunner {
     private final ProductRepository productRepository;
     private final BranchStockRepository branchStockRepository;
     private final DiningTableRepository diningTableRepository;
+    private final ShiftRepository shiftRepository;
     private final PasswordEncoder passwordEncoder;
     private final String supervisorDemoPin;
 
@@ -44,6 +48,7 @@ public class BootstrapSeedRunner implements ApplicationRunner {
             ProductRepository productRepository,
             BranchStockRepository branchStockRepository,
             DiningTableRepository diningTableRepository,
+            ShiftRepository shiftRepository,
             PasswordEncoder passwordEncoder,
             @Value("${app.security.supervisor-demo-pin:1234}") String supervisorDemoPin
     ) {
@@ -53,6 +58,7 @@ public class BootstrapSeedRunner implements ApplicationRunner {
         this.productRepository = productRepository;
         this.branchStockRepository = branchStockRepository;
         this.diningTableRepository = diningTableRepository;
+        this.shiftRepository = shiftRepository;
         this.passwordEncoder = passwordEncoder;
         this.supervisorDemoPin = supervisorDemoPin;
     }
@@ -60,10 +66,6 @@ public class BootstrapSeedRunner implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (branchRepository.count() > 0 && userRepository.count() > 0) {
-            return;
-        }
-
         Branch bsd = branchRepository.findByCode("BSD").orElseGet(() -> branchRepository.save(new Branch(
                 null, "BSD", "Cabang BSD",
                 "Jl. BSD Green Office Park No. 12, Tangerang", "021-555-0101",
@@ -155,6 +157,26 @@ public class BootstrapSeedRunner implements ApplicationRunner {
                     ));
                 }
             }
+        }
+
+        if (shiftRepository.count() == 0) {
+            userRepository.findByUsername("cashier_bsd").ifPresent(cashierBsd -> {
+                if (shiftRepository.findOpenByBranchId(bsd.id()).isEmpty()) {
+                    shiftRepository.save(new Shift(
+                            null,
+                            bsd.id(),
+                            cashierBsd.id(),
+                            ShiftStatus.OPEN,
+                            500_000L,
+                            500_000L,
+                            null,
+                            null,
+                            "Pre-seeded active shift for Cabang BSD",
+                            null,
+                            null
+                    ));
+                }
+            });
         }
     }
 }

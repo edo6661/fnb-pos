@@ -9,6 +9,7 @@ import java.util.UUID;
 public interface DiningTableRepository {
     List<DiningTable> findByBranchIdOrdered(UUID branchId, boolean activeOnly);
     Optional<DiningTable> findById(UUID id);
+    Optional<DiningTable> findByIdAndBranchId(UUID id, UUID branchId);
     boolean existsByBranchIdAndCode(UUID branchId, String code);
     boolean existsByBranchIdAndCodeAndIdNot(UUID branchId, String code, UUID id);
     DiningTable save(DiningTable table);

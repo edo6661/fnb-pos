@@ -33,6 +33,11 @@ public class JpaDiningTableRepositoryAdapter implements DiningTableRepository {
     }
 
     @Override
+    public Optional<DiningTable> findByIdAndBranchId(UUID id, UUID branchId) {
+        return jpaRepository.findByIdAndBranchId(id, branchId).map(this::toDomain);
+    }
+
+    @Override
     public boolean existsByBranchIdAndCode(UUID branchId, String code) {
         return jpaRepository.existsByBranchIdAndCode(branchId, code);
     }
