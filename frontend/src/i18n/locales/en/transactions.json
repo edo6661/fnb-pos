@@ -1,0 +1,63 @@
+{
+  "transactions": {
+    "title": "Transaction History & Void",
+    "subtitle": "Filter orders by branch, status, and WIB date, reprint thermal receipts, or execute PIN-gated voids.",
+    "status": {
+      "PAID": "Paid",
+      "VOIDED": "Voided",
+      "OPEN_BILL": "Open Bill",
+      "PENDING_PAYMENT": "Pending Payment",
+      "CANCELLED": "Cancelled"
+    },
+    "filters": {
+      "searchPlaceholder": "Search order number (e.g. KN-2026...)",
+      "statusLabel": "Filter Status",
+      "paymentLabel": "Filter Payment Method",
+      "allStatuses": "All Statuses",
+      "allPayments": "All Methods",
+      "fromDate": "From Date (WIB)",
+      "toDate": "To Date (WIB)",
+      "todayWib": "Today (WIB)",
+      "clear": "Clear Filters",
+      "resultCount": "{count} orders"
+    },
+    "table": {
+      "orderNumber": "Order #",
+      "createdAt": "Time (WIB)",
+      "branch": "Branch",
+      "payment": "Payment",
+      "total": "Total",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "actions": {
+      "receipt": "Receipt",
+      "reprint": "Reprint Receipt",
+      "void": "Void"
+    },
+    "empty": {
+      "title": "No Transactions Found",
+      "description": "No orders match the current filter criteria."
+    },
+    "voidModal": {
+      "title": "Void Transaction",
+      "description": "Provide a mandatory void reason before Supervisor PIN verification.",
+      "impactWarning": "Void is atomic: menu stock will be restored (VOID_RETURN) and shift expected cash will be reduced for Cash orders.",
+      "reasonLabel": "Void Reason (Required)",
+      "reasonPlaceholder": "Explain why this transaction is being voided...",
+      "reasonRequired": "Void reason must be at least 3 characters.",
+      "reasonTooLong": "Void reason cannot exceed 255 characters.",
+      "continueToPin": "Continue to Supervisor PIN",
+      "pinTitle": "Authorize Transaction Void",
+      "pinDescription": "Enter the 4-digit Supervisor PIN to finalize this void.",
+      "presets": {
+        "wrongInput": "Wrong order entry",
+        "customerCancelled": "Customer cancelled order",
+        "duplicateOrder": "Duplicate transaction"
+      }
+    },
+    "notifications": {
+      "voided": "Transaction voided and stock restored."
+    }
+  }
+}

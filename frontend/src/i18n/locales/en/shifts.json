@@ -1,0 +1,83 @@
+{
+  "shifts": {
+    "title": "Cashier Shift Management",
+    "subtitle": "Open shifts, monitor drawer totals, and run blind cash reconciliation at close.",
+    "historyTitle": "Shift History",
+    "actions": {
+      "openShift": "Open Shift",
+      "closeShift": "Close Shift"
+    },
+    "status": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "variance": {
+      "exact": "Exact",
+      "shortage": "Shortage",
+      "overage": "Overage"
+    },
+    "fields": {
+      "openingCash": "Opening Cash",
+      "paidCashSales": "Cash Sales",
+      "qrisSales": "QRIS Sales",
+      "voidedCashSales": "Voided Cash",
+      "expectedCash": "Expected Cash",
+      "actualCash": "Actual Cash",
+      "variance": "Variance"
+    },
+    "activeCard": {
+      "cashierLabel": "Cashier"
+    },
+    "emptyActive": {
+      "title": "No Active Shift",
+      "description": "Open a cashier shift with your starting drawer float before taking POS orders."
+    },
+    "emptyHistory": {
+      "title": "No Shift History",
+      "description": "Opened and closed shifts will appear here."
+    },
+    "table": {
+      "openedAt": "Opened At (WIB)",
+      "branch": "Branch",
+      "cashier": "Cashier",
+      "openingCash": "Opening Cash",
+      "expectedCash": "Expected Cash",
+      "actualCash": "Actual Cash",
+      "variance": "Variance",
+      "status": "Status"
+    },
+    "openModal": {
+      "title": "Open Cashier Shift",
+      "description": "Enter the starting cash drawer float in whole Rupiah.",
+      "openingCashLabel": "Opening Cash Float (Rp)",
+      "notesLabel": "Notes (Optional)",
+      "notesPlaceholder": "e.g. Morning counter shift",
+      "submit": "Start Shift"
+    },
+    "closeModal": {
+      "title": "Close Shift & Blind Reconciliation",
+      "description": "Count physical drawer cash before revealing expected system totals.",
+      "resultTitle": "Shift Reconciliation Summary",
+      "resultDescription": "Shift is now closed and variance has been recorded.",
+      "blindHintTitle": "Blind Cash Count",
+      "blindHintBody": "Enter the physical cash counted in the drawer. Expected cash and variance appear after closing.",
+      "actualCashLabel": "Actual Physical Cash (Rp)",
+      "notesLabel": "Closing Notes (Optional)",
+      "notesPlaceholder": "e.g. Verified by shift lead",
+      "submit": "Close & Reconcile",
+      "reconciliationStatus": "Reconciliation Status",
+      "openBillsTitle": "{count} unresolved Open Bill(s) block closing:",
+      "goToTables": "Resolve on Table Map"
+    },
+    "validation": {
+      "openingCashRequired": "Opening cash is required.",
+      "actualCashRequired": "Actual cash is required.",
+      "wholeRupiah": "Amount must be a whole Rupiah integer.",
+      "nonNegative": "Amount cannot be negative."
+    },
+    "notifications": {
+      "opened": "Cashier shift opened.",
+      "closed": "Cashier shift closed."
+    }
+  }
+}

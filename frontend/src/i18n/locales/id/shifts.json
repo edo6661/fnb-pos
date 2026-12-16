@@ -1,0 +1,83 @@
+{
+  "shifts": {
+    "title": "Manajemen Shift Kasir",
+    "subtitle": "Buka shift, pantau kas laci, dan lakukan rekonsiliasi buta saat tutup shift.",
+    "historyTitle": "Riwayat Shift",
+    "actions": {
+      "openShift": "Buka Shift",
+      "closeShift": "Tutup Shift"
+    },
+    "status": {
+      "OPEN": "Aktif",
+      "CLOSED": "Ditutup"
+    },
+    "variance": {
+      "exact": "Sesuai",
+      "shortage": "Kurang",
+      "overage": "Lebih"
+    },
+    "fields": {
+      "openingCash": "Kas Awal",
+      "paidCashSales": "Penjualan Tunai",
+      "qrisSales": "Penjualan QRIS",
+      "voidedCashSales": "Void Tunai",
+      "expectedCash": "Kas Seharusnya",
+      "actualCash": "Kas Aktual",
+      "variance": "Selisih"
+    },
+    "activeCard": {
+      "cashierLabel": "Kasir"
+    },
+    "emptyActive": {
+      "title": "Belum Ada Shift Aktif",
+      "description": "Buka shift kasir dengan mencatat modal awal laci sebelum memproses transaksi POS."
+    },
+    "emptyHistory": {
+      "title": "Belum Ada Riwayat Shift",
+      "description": "Riwayat shift yang pernah dibuka atau ditutup akan muncul di sini."
+    },
+    "table": {
+      "openedAt": "Waktu Buka (WIB)",
+      "branch": "Cabang",
+      "cashier": "Kasir",
+      "openingCash": "Kas Awal",
+      "expectedCash": "Kas Sistem",
+      "actualCash": "Kas Aktual",
+      "variance": "Selisih",
+      "status": "Status"
+    },
+    "openModal": {
+      "title": "Buka Shift Kasir",
+      "description": "Masukkan jumlah uang tunai modal awal di laci kasir.",
+      "openingCashLabel": "Modal Awal Laci (Rp)",
+      "notesLabel": "Catatan (Opsional)",
+      "notesPlaceholder": "Contoh: Shift pagi kasir utama",
+      "submit": "Mulai Shift"
+    },
+    "closeModal": {
+      "title": "Tutup Shift & Rekonsiliasi Buta",
+      "description": "Hitung fisik uang tunai di laci sebelum melihat angka sistem.",
+      "resultTitle": "Ringkasan Rekonsiliasi Shift",
+      "resultDescription": "Shift telah ditutup dan selisih kas telah dicatat.",
+      "blindHintTitle": "Rekonsiliasi Buta (Blind Count)",
+      "blindHintBody": "Masukkan total uang tunai fisik di laci. Angka sistem dan selisih akan ditampilkan setelah shift ditutup.",
+      "actualCashLabel": "Kas Fisik Aktual (Rp)",
+      "notesLabel": "Catatan Penutupan (Opsional)",
+      "notesPlaceholder": "Contoh: Selisih karena kembalian",
+      "submit": "Tutup & Hitung Selisih",
+      "reconciliationStatus": "Status Rekonsiliasi",
+      "openBillsTitle": "Terdapat {count} Open Bill yang belum diselesaikan:",
+      "goToTables": "Selesaikan di Peta Meja"
+    },
+    "validation": {
+      "openingCashRequired": "Modal awal wajib diisi.",
+      "actualCashRequired": "Kas aktual wajib diisi.",
+      "wholeRupiah": "Nominal harus berupa bilangan bulat Rupiah.",
+      "nonNegative": "Nominal tidak boleh kurang dari 0."
+    },
+    "notifications": {
+      "opened": "Shift kasir berhasil dibuka.",
+      "closed": "Shift kasir berhasil ditutup."
+    }
+  }
+}

@@ -47,8 +47,10 @@ export interface Order {
   amountTendered: number | null
   changeAmount: number | null
   approvedByPin: boolean
+  voidReason?: string | null
   createdAt: string
   paidAt: string | null
+  voidedAt?: string | null
   cancelledAt: string | null
   items: OrderItem[]
 }

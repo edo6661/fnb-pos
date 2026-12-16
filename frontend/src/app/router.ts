@@ -7,6 +7,8 @@ import MenuMasterView from '@/features/master/views/MenuMasterView.vue'
 import TableMasterView from '@/features/master/views/TableMasterView.vue'
 import PosView from '@/features/pos/views/PosView.vue'
 import TablesView from '@/features/tables/views/TablesView.vue'
+import ShiftsView from '@/features/shifts/views/ShiftsView.vue'
+import TransactionsView from '@/features/transactions/views/TransactionsView.vue'
 import ComingSoonView from './ComingSoonView.vue'
 
 declare module 'vue-router' {
@@ -62,7 +64,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'shifts',
         name: 'shifts',
-        component: ComingSoonView,
+        component: ShiftsView,
         meta: {
           roles: ['CASHIER', 'OWNER'],
           requiresOperationalBranch: true,
@@ -72,7 +74,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'transactions',
         name: 'transactions',
-        component: ComingSoonView,
+        component: TransactionsView,
         meta: {
           roles: ['CASHIER', 'OWNER'],
           titleKey: 'nav.items.transactions',

@@ -1,0 +1,63 @@
+{
+  "transactions": {
+    "title": "Riwayat Transaksi & Void",
+    "subtitle": "Telusuri pesanan berdasarkan cabang, status, dan tanggal WIB, cetak ulang struk, atau lakukan void berotorisasi PIN.",
+    "status": {
+      "PAID": "Lunas",
+      "VOIDED": "Void",
+      "OPEN_BILL": "Open Bill",
+      "PENDING_PAYMENT": "Menunggu Bayar",
+      "CANCELLED": "Dibatalkan"
+    },
+    "filters": {
+      "searchPlaceholder": "Cari nomor order (mis. KN-2026...)",
+      "statusLabel": "Filter Status",
+      "paymentLabel": "Filter Metode Bayar",
+      "allStatuses": "Semua Status",
+      "allPayments": "Semua Metode",
+      "fromDate": "Dari Tanggal (WIB)",
+      "toDate": "Sampai Tanggal (WIB)",
+      "todayWib": "Hari Ini (WIB)",
+      "clear": "Reset Filter",
+      "resultCount": "{count} transaksi"
+    },
+    "table": {
+      "orderNumber": "No. Order",
+      "createdAt": "Waktu (WIB)",
+      "branch": "Cabang",
+      "payment": "Bayar",
+      "total": "Total",
+      "status": "Status",
+      "actions": "Aksi"
+    },
+    "actions": {
+      "receipt": "Struk",
+      "reprint": "Cetak Ulang Struk",
+      "void": "Void"
+    },
+    "empty": {
+      "title": "Tidak Ada Transaksi",
+      "description": "Belum ada transaksi yang sesuai dengan filter yang dipilih."
+    },
+    "voidModal": {
+      "title": "Void Transaksi",
+      "description": "Masukkan alasan pembatalan sebelum verifikasi PIN Supervisor.",
+      "impactWarning": "Void bersifat atomik: stok menu akan dikembalikan (VOID_RETURN) dan kas laci shift akan disesuaikan untuk pembayaran tunai.",
+      "reasonLabel": "Alasan Void (Wajib)",
+      "reasonPlaceholder": "Jelaskan alasan pembatalan transaksi...",
+      "reasonRequired": "Alasan void minimal 3 karakter.",
+      "reasonTooLong": "Alasan void maksimal 255 karakter.",
+      "continueToPin": "Lanjut ke PIN Supervisor",
+      "pinTitle": "Otorisasi Void Transaksi",
+      "pinDescription": "Masukkan PIN Supervisor 4 digit untuk mengeksekusi void.",
+      "presets": {
+        "wrongInput": "Salah input pesanan",
+        "customerCancelled": "Pelanggan membatalkan pesanan",
+        "duplicateOrder": "Transaksi ganda"
+      }
+    },
+    "notifications": {
+      "voided": "Transaksi berhasil di-void dan stok telah dikembalikan."
+    }
+  }
+}

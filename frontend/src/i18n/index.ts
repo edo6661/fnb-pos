@@ -5,12 +5,16 @@ import idNav from './locales/id/nav.json'
 import idMaster from './locales/id/master.json'
 import idPos from './locales/id/pos.json'
 import idTables from './locales/id/tables.json'
+import idShifts from './locales/id/shifts.json'
+import idTransactions from './locales/id/transactions.json'
 import enCommon from './locales/en/common.json'
 import enAuth from './locales/en/auth.json'
 import enNav from './locales/en/nav.json'
 import enMaster from './locales/en/master.json'
 import enPos from './locales/en/pos.json'
 import enTables from './locales/en/tables.json'
+import enShifts from './locales/en/shifts.json'
+import enTransactions from './locales/en/transactions.json'
 
 export type SupportedLocale = 'id' | 'en'
 
@@ -31,8 +35,26 @@ export const i18n = createI18n({
   locale: resolveInitialLocale(),
   fallbackLocale: 'id',
   messages: {
-    id: { ...idCommon, ...idAuth, ...idNav, ...idMaster, ...idPos, ...idTables },
-    en: { ...enCommon, ...enAuth, ...enNav, ...enMaster, ...enPos, ...enTables },
+    id: {
+      ...idCommon,
+      ...idAuth,
+      ...idNav,
+      ...idMaster,
+      ...idPos,
+      ...idTables,
+      ...idShifts,
+      ...idTransactions,
+    },
+    en: {
+      ...enCommon,
+      ...enAuth,
+      ...enNav,
+      ...enMaster,
+      ...enPos,
+      ...enTables,
+      ...enShifts,
+      ...enTransactions,
+    },
   },
 })
 
