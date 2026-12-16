@@ -15,16 +15,20 @@ export interface ApiResponse<T> {
 }
 
 type TokenProvider = () => string | null
+type BranchProvider = () => string | null
 type UnauthorizedHandler = () => void
 
 let tokenProvider: TokenProvider = () => null
+let branchProvider: BranchProvider = () => null
 let unauthorizedHandler: UnauthorizedHandler | null = null
 
 export function configureApiAuth(options: {
   getToken: TokenProvider
+  getBranchId?: BranchProvider
   onUnauthorized?: UnauthorizedHandler
 }): void {
   tokenProvider = options.getToken
+  branchProvider = options.getBranchId ?? (() => null)
   unauthorizedHandler = options.onUnauthorized ?? null
 }
 
@@ -41,6 +45,10 @@ apiClient.interceptors.request.use((config) => {
   const token = tokenProvider()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+  }
+  const branchId = branchProvider()
+  if (branchId && !config.headers['X-Branch-Id']) {
+    config.headers['X-Branch-Id'] = branchId
   }
   return config
 })

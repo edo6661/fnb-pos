@@ -1,0 +1,113 @@
+{
+  "master": {
+    "common": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "archive": "Archive",
+      "searchPlaceholder": "Search name or SKU...",
+      "allCategories": "All Categories"
+    },
+    "menus": {
+      "title": "Menu & HPP Master",
+      "subtitle": "Manage menu catalog, selling prices, HPP (cost price), promos, and variant modifier groups.",
+      "addBtn": "Add Menu",
+      "editTitle": "Edit Menu Item",
+      "createTitle": "Create Menu Item",
+      "archiveTitle": "Archive Menu Item",
+      "archiveDesc": "Menu \"{name}\" will be deactivated from active POS listings. Historical transactions remain intact.",
+      "createdToast": "Menu item created.",
+      "updatedToast": "Menu item updated.",
+      "archivedToast": "Menu item archived.",
+      "emptyTitle": "No menu items yet",
+      "emptyDesc": "Add your first menu item or adjust the category filter.",
+      "columns": {
+        "sku": "SKU",
+        "name": "Menu",
+        "category": "Category",
+        "sellingPrice": "Selling Price",
+        "costPrice": "HPP",
+        "margin": "Margin",
+        "stock": "Stock",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "form": {
+        "category": "Category",
+        "categoryPlaceholder": "Select category",
+        "sku": "SKU",
+        "skuPlaceholder": "e.g. KN-COF-009",
+        "slug": "URL Slug",
+        "slugPlaceholder": "kopi-susu-gula-aren",
+        "name": "Menu Name",
+        "namePlaceholder": "Kopi Susu Gula Aren",
+        "description": "Description",
+        "descriptionPlaceholder": "Short menu note...",
+        "sellingPrice": "Selling Price (IDR)",
+        "costPrice": "HPP / Cost Price (IDR)",
+        "lowStockThreshold": "Low Stock Threshold",
+        "promoDiscountPercent": "Promo Discount (%)",
+        "active": "Active on POS",
+        "modifierGroupsTitle": "Modifier / Variant Groups",
+        "addGroup": "Add Group",
+        "removeGroup": "Remove Group",
+        "groupName": "Group Name",
+        "groupNamePlaceholder": "e.g. Size / Ice Level",
+        "selectionType": "Selection Type",
+        "single": "Single Choice (SINGLE)",
+        "multiple": "Multiple Choice (MULTIPLE)",
+        "required": "Required",
+        "addOption": "Add Option",
+        "optionName": "Option Name",
+        "optionPriceDelta": "Price Delta (IDR)",
+        "optionDefault": "Default"
+      },
+      "validation": {
+        "categoryRequired": "Category is required.",
+        "skuRequired": "SKU is required.",
+        "slugRequired": "Slug is required.",
+        "nameRequired": "Menu name is required.",
+        "priceMin": "Price must be at least 0.",
+        "promoRange": "Promo must be between 0 and 100%.",
+        "groupNameRequired": "Modifier group name is required.",
+        "optionNameRequired": "Modifier option name is required."
+      }
+    },
+    "tables": {
+      "title": "Branch Table Master",
+      "subtitle": "Configure dine-in tables (Meja 01–Meja 12) and seating capacities for the active branch.",
+      "addBtn": "Add Table",
+      "createTitle": "Create New Table",
+      "editTitle": "Edit Table",
+      "archiveTitle": "Archive Table",
+      "archiveDesc": "Table \"{name}\" will be deactivated from this branch's table map.",
+      "createdToast": "Table created.",
+      "updatedToast": "Table updated.",
+      "archivedToast": "Table archived.",
+      "emptyTitle": "No tables in this branch yet",
+      "emptyDesc": "Add the first dine-in table for this branch.",
+      "columns": {
+        "code": "Code",
+        "name": "Table Name",
+        "capacity": "Capacity",
+        "status": "Table Status",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "capacityUnit": "{count} seats",
+      "form": {
+        "code": "Table Code",
+        "codePlaceholder": "M-01",
+        "name": "Table Name",
+        "namePlaceholder": "Meja 01",
+        "capacity": "Seating Capacity",
+        "active": "Active on cashier map"
+      },
+      "validation": {
+        "codeRequired": "Table code is required.",
+        "nameRequired": "Table name is required.",
+        "capacityMin": "Capacity must be at least 1 seat."
+      }
+    }
+  }
+}

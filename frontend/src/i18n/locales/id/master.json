@@ -1,0 +1,113 @@
+{
+  "master": {
+    "common": {
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "edit": "Ubah",
+      "archive": "Arsipkan",
+      "searchPlaceholder": "Cari nama atau SKU...",
+      "allCategories": "Semua Kategori"
+    },
+    "menus": {
+      "title": "Master Menu & HPP",
+      "subtitle": "Kelola katalog menu, harga jual, HPP (cost price), promo, dan grup modifier varian.",
+      "addBtn": "Tambah Menu",
+      "editTitle": "Ubah Item Menu",
+      "createTitle": "Tambah Item Menu Baru",
+      "archiveTitle": "Arsipkan Item Menu",
+      "archiveDesc": "Menu \"{name}\" akan dinonaktifkan dari daftar POS aktif. Riwayat transaksi tetap terjaga.",
+      "createdToast": "Item menu berhasil ditambahkan.",
+      "updatedToast": "Item menu berhasil diperbarui.",
+      "archivedToast": "Item menu berhasil diarsipkan.",
+      "emptyTitle": "Belum ada item menu",
+      "emptyDesc": "Tambahkan menu pertama atau ubah filter kategori.",
+      "columns": {
+        "sku": "SKU",
+        "name": "Menu",
+        "category": "Kategori",
+        "sellingPrice": "Harga Jual",
+        "costPrice": "HPP",
+        "margin": "Margin",
+        "stock": "Stok",
+        "status": "Status",
+        "actions": "Aksi"
+      },
+      "form": {
+        "category": "Kategori",
+        "categoryPlaceholder": "Pilih kategori",
+        "sku": "SKU",
+        "skuPlaceholder": "cth. KN-COF-009",
+        "slug": "Slug URL",
+        "slugPlaceholder": "kopi-susu-gula-aren",
+        "name": "Nama Menu",
+        "namePlaceholder": "Kopi Susu Gula Aren",
+        "description": "Deskripsi",
+        "descriptionPlaceholder": "Catatan singkat menu...",
+        "sellingPrice": "Harga Jual (IDR)",
+        "costPrice": "HPP / Cost Price (IDR)",
+        "lowStockThreshold": "Batas Stok Rendah",
+        "promoDiscountPercent": "Diskon Promo (%)",
+        "active": "Menu aktif di POS",
+        "modifierGroupsTitle": "Grup Modifier / Varian",
+        "addGroup": "Tambah Grup",
+        "removeGroup": "Hapus Grup",
+        "groupName": "Nama Grup",
+        "groupNamePlaceholder": "cth. Ukuran / Level Es",
+        "selectionType": "Tipe Pilihan",
+        "single": "Pilih Satu (SINGLE)",
+        "multiple": "Pilih Banyak (MULTIPLE)",
+        "required": "Wajib dipilih",
+        "addOption": "Tambah Opsi",
+        "optionName": "Nama Opsi",
+        "optionPriceDelta": "Tambahan Harga (IDR)",
+        "optionDefault": "Default"
+      },
+      "validation": {
+        "categoryRequired": "Kategori wajib dipilih.",
+        "skuRequired": "SKU wajib diisi.",
+        "slugRequired": "Slug wajib diisi.",
+        "nameRequired": "Nama menu wajib diisi.",
+        "priceMin": "Harga minimal 0.",
+        "promoRange": "Promo harus antara 0 hingga 100%.",
+        "groupNameRequired": "Nama grup modifier wajib diisi.",
+        "optionNameRequired": "Nama opsi modifier wajib diisi."
+      }
+    },
+    "tables": {
+      "title": "Master Meja Cabang",
+      "subtitle": "Atur daftar meja dine-in (Meja 01–Meja 12) dan kapasitas kursi untuk cabang aktif.",
+      "addBtn": "Tambah Meja",
+      "createTitle": "Tambah Meja Baru",
+      "editTitle": "Ubah Meja",
+      "archiveTitle": "Arsipkan Meja",
+      "archiveDesc": "Meja \"{name}\" akan dinonaktifkan dari peta meja cabang ini.",
+      "createdToast": "Meja berhasil ditambahkan.",
+      "updatedToast": "Meja berhasil diperbarui.",
+      "archivedToast": "Meja berhasil diarsipkan.",
+      "emptyTitle": "Belum ada meja di cabang ini",
+      "emptyDesc": "Tambahkan meja dine-in pertama untuk cabang ini.",
+      "columns": {
+        "code": "Kode",
+        "name": "Nama Meja",
+        "capacity": "Kapasitas",
+        "status": "Status Meja",
+        "active": "Aktif",
+        "actions": "Aksi"
+      },
+      "capacityUnit": "{count} kursi",
+      "form": {
+        "code": "Kode Meja",
+        "codePlaceholder": "M-01",
+        "name": "Nama Meja",
+        "namePlaceholder": "Meja 01",
+        "capacity": "Kapasitas Kursi",
+        "active": "Meja aktif di peta kasir"
+      },
+      "validation": {
+        "codeRequired": "Kode meja wajib diisi.",
+        "nameRequired": "Nama meja wajib diisi.",
+        "capacityMin": "Kapasitas minimal 1 kursi."
+      }
+    }
+  }
+}

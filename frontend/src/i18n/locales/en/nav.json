@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "groups": {
+      "counter": "Counter Operations",
+      "backoffice": "Owner Back-Office"
+    },
+    "items": {
+      "pos": "POS Counter",
+      "tables": "Table Map",
+      "shifts": "Shifts & Close",
+      "transactions": "Transactions",
+      "dashboard": "Profit Dashboard",
+      "menus": "Menu Master",
+      "tableMaster": "Table Master",
+      "inventory": "Stock & Opname",
+      "auditLogs": "Audit Logs",
+      "webhooks": "QRIS Webhooks",
+      "aiCopilot": "AI Copilot"
+    },
+    "branch": {
+      "label": "Active Branch",
+      "allBranches": "All Branches (Monitoring)",
+      "lockedHint": "Locked to your assigned branch",
+      "guardTitle": "Select a Specific Branch for Operational Actions",
+      "guardDescription": "All Branches mode is read-only monitoring. Select Cabang BSD or Cabang Kemang before creating orders, opening shifts, or editing branch tables.",
+      "switchTo": "Switch to {name}"
+    },
+    "user": {
+      "roleCashier": "Cashier",
+      "roleOwner": "Owner / Manager",
+      "logout": "Sign Out",
+      "openMenu": "Open navigation menu",
+      "closeMenu": "Close navigation menu"
+    },
+    "comingSoon": {
+      "badge": "Scheduled Scope",
+      "title": "{module} Module Is Ready for Next Scope",
+      "description": "AppShell routing and branch guardrails are active. Full feature implementation arrives in the upcoming scope.",
+      "backToHome": "Back to Home"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "groups": {
+      "counter": "Operasional Kasir",
+      "backoffice": "Back-Office Owner"
+    },
+    "items": {
+      "pos": "Kasir POS",
+      "tables": "Peta Meja",
+      "shifts": "Shift & Rekonsiliasi",
+      "transactions": "Riwayat Transaksi",
+      "dashboard": "Dashboard Profit",
+      "menus": "Master Menu",
+      "tableMaster": "Master Meja",
+      "inventory": "Stok & Opname",
+      "auditLogs": "Log Audit",
+      "webhooks": "Log Webhook QRIS",
+      "aiCopilot": "Kopilot AI"
+    },
+    "branch": {
+      "label": "Cabang Aktif",
+      "allBranches": "Semua Cabang (Monitoring)",
+      "lockedHint": "Terkunci ke cabang akun Anda",
+      "guardTitle": "Pilih Cabang Spesifik untuk Aksi Operasional",
+      "guardDescription": "Mode Semua Cabang hanya untuk monitoring. Pilih Cabang BSD atau Cabang Kemang sebelum membuat pesanan, membuka shift, atau mengubah data meja.",
+      "switchTo": "Pilih {name}"
+    },
+    "user": {
+      "roleCashier": "Kasir",
+      "roleOwner": "Owner / Manager",
+      "logout": "Keluar",
+      "openMenu": "Buka menu navigasi",
+      "closeMenu": "Tutup menu navigasi"
+    },
+    "comingSoon": {
+      "badge": "Segera Hadir",
+      "title": "Modul {module} Sedang Disiapkan",
+      "description": "Rute dan tata letak AppShell sudah aktif. Implementasi fitur penuh akan hadir pada scope berikutnya.",
+      "backToHome": "Kembali ke Beranda"
+    }
+  }
+}

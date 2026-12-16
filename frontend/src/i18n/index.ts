@@ -1,6 +1,12 @@
 import { createI18n } from 'vue-i18n'
 import idCommon from './locales/id/common.json'
+import idAuth from './locales/id/auth.json'
+import idNav from './locales/id/nav.json'
+import idMaster from './locales/id/master.json'
 import enCommon from './locales/en/common.json'
+import enAuth from './locales/en/auth.json'
+import enNav from './locales/en/nav.json'
+import enMaster from './locales/en/master.json'
 
 export type SupportedLocale = 'id' | 'en'
 
@@ -21,8 +27,8 @@ export const i18n = createI18n({
   locale: resolveInitialLocale(),
   fallbackLocale: 'id',
   messages: {
-    id: { ...idCommon },
-    en: { ...enCommon },
+    id: { ...idCommon, ...idAuth, ...idNav, ...idMaster },
+    en: { ...enCommon, ...enAuth, ...enNav, ...enMaster },
   },
 })
 

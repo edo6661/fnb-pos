@@ -1,13 +1,178 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import FoundationView from './FoundationView.vue'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import type { UserRole } from '@/features/auth/types/auth.types'
+import AppShell from '@/components/layout/AppShell.vue'
+import LoginView from '@/features/auth/views/LoginView.vue'
+import MenuMasterView from '@/features/master/views/MenuMasterView.vue'
+import TableMasterView from '@/features/master/views/TableMasterView.vue'
+import ComingSoonView from './ComingSoonView.vue'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    guestOnly?: boolean
+    requiresAuth?: boolean
+    roles?: UserRole[]
+    requiresOperationalBranch?: boolean
+    titleKey?: string
+  }
+}
+
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginView,
+    meta: { guestOnly: true },
+  },
+  {
+    path: '/',
+    component: AppShell,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'home-redirect',
+        redirect: () => {
+          const authStore = useAuthStore()
+          return authStore.getDefaultHomeRoute()
+        },
+      },
+      {
+        path: 'pos',
+        name: 'pos',
+        component: ComingSoonView,
+        meta: {
+          roles: ['CASHIER', 'OWNER'],
+          requiresOperationalBranch: true,
+          titleKey: 'nav.items.pos',
+        },
+      },
+      {
+        path: 'tables',
+        name: 'tables',
+        component: ComingSoonView,
+        meta: {
+          roles: ['CASHIER', 'OWNER'],
+          requiresOperationalBranch: true,
+          titleKey: 'nav.items.tables',
+        },
+      },
+      {
+        path: 'shifts',
+        name: 'shifts',
+        component: ComingSoonView,
+        meta: {
+          roles: ['CASHIER', 'OWNER'],
+          requiresOperationalBranch: true,
+          titleKey: 'nav.items.shifts',
+        },
+      },
+      {
+        path: 'transactions',
+        name: 'transactions',
+        component: ComingSoonView,
+        meta: {
+          roles: ['CASHIER', 'OWNER'],
+          titleKey: 'nav.items.transactions',
+        },
+      },
+      {
+        path: 'dashboard',
+        name: 'dashboard',
+        component: ComingSoonView,
+        meta: {
+          roles: ['OWNER'],
+          titleKey: 'nav.items.dashboard',
+        },
+      },
+      {
+        path: 'master/menus',
+        name: 'master-menus',
+        component: MenuMasterView,
+        meta: {
+          roles: ['OWNER'],
+          titleKey: 'nav.items.menus',
+        },
+      },
+      {
+        path: 'master/tables',
+        name: 'master-tables',
+        component: TableMasterView,
+        meta: {
+          roles: ['OWNER'],
+          requiresOperationalBranch: true,
+          titleKey: 'nav.items.tableMaster',
+        },
+      },
+      {
+        path: 'inventory',
+        name: 'inventory',
+        component: ComingSoonView,
+        meta: {
+          roles: ['OWNER'],
+          requiresOperationalBranch: true,
+          titleKey: 'nav.items.inventory',
+        },
+      },
+      {
+        path: 'audit-logs',
+        name: 'audit-logs',
+        component: ComingSoonView,
+        meta: {
+          roles: ['OWNER'],
+          titleKey: 'nav.items.auditLogs',
+        },
+      },
+      {
+        path: 'webhooks',
+        name: 'webhooks',
+        component: ComingSoonView,
+        meta: {
+          roles: ['OWNER'],
+          titleKey: 'nav.items.webhooks',
+        },
+      },
+      {
+        path: 'ai-copilot',
+        name: 'ai-copilot',
+        component: ComingSoonView,
+        meta: {
+          roles: ['OWNER'],
+          titleKey: 'nav.items.aiCopilot',
+        },
+      },
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/',
+  },
+]
 
 export const router = createRouter({
   history: createWebHistory(),
-  routes: [
-    {
-      path: '/',
-      name: 'foundation',
-      component: FoundationView,
-    },
-  ],
+  routes,
+})
+
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore()
+  await authStore.hydrateSession()
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return {
+      name: 'login',
+      query: to.fullPath !== '/' ? { redirect: to.fullPath } : undefined,
+    }
+  }
+
+  if (to.meta.guestOnly && authStore.isAuthenticated) {
+    return authStore.getDefaultHomeRoute()
+  }
+
+  const allowedRoles = to.meta.roles
+  if (allowedRoles && authStore.user && !allowedRoles.includes(authStore.user.role)) {
+    return authStore.getDefaultHomeRoute()
+  }
+
+  return true
 })
