@@ -43,7 +43,7 @@ const ctaLabel = computed(() =>
 <template>
   <section
     id="workspace-preview"
-    class="border-b border-border bg-surface py-14 sm:py-20"
+    class="scroll-mt-16 border-b border-border bg-surface py-14 sm:py-20"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Section Header -->

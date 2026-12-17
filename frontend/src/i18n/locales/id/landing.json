@@ -15,7 +15,7 @@
     "hero": {
       "eyebrow": "Kasir Bistro & Back-Office AI",
       "headline": "Kasir cepat, stok HPP akurat, dan asisten data toko dalam satu layar.",
-      "subtitle": "Kelola POS multi-cabang KopiNusa dengan hitungan rupiah bulat (Servis 5% + PB1 10%), peta meja langsung, potong stok otomatis saat lunas, dan laporan laba WIB real-time.",
+      "subtitle": "POS multi-cabang dengan rupiah bulat (Servis 5% + PB1 10%), peta meja langsung, stok HPP otomatis, dan laporan laba WIB real-time.",
       "ctaPrimary": "Mulai Demo Langsung",
       "ctaWorkspace": "Buka Workspace",
       "ctaSecondary": "Lihat Alur Kasir",
@@ -47,7 +47,7 @@
       "serviceExempt": "Servis (0%)",
       "pb1Tax": "PB1 (10%)",
       "grandTotal": "Grand Total (IDR)",
-      "footerNote": "Pembulatan rupiah penuh · HPP otomatis saat PAID"
+      "footerNote": "Pembulatan rupiah penuh · HPP otomatis saat Lunas"
     },
     "workspacePreview": {
       "eyebrow": "TAMPILAN SISTEM LANGSUNG",
@@ -132,7 +132,7 @@
           "title": "Stok Otomatis & Tutup Shift",
           "description": "Stok bahan berkurang otomatis hanya saat transaksi lunas dan pulih kembali saat void. Tutup shift dicegah bila masih ada tagihan menggantung.",
           "metricLabel": "Kunci Audit",
-          "metricValue": "PAID · VOID"
+          "metricValue": "Lunas · Void"
         }
       }
     },
@@ -219,7 +219,7 @@
           "Buat pesanan Dine-In (Servis 5% + PB1 10%) dan Take-Away (0% Servis) dengan pembulatan IDR penuh.",
           "Verifikasi PIN Supervisor (1234) otomatis untuk diskon manual di atas 15% atau aksi void.",
           "Kelola open-bill meja Meja 01–12 serta pindah meja tanpa kehilangan item.",
-          "Rekonsiliasi expected cash shift akhir hari yang diblokir otomatis bila ada OPEN_BILL."
+          "Rekonsiliasi expected cash shift akhir hari yang diblokir otomatis bila ada tagihan terbuka (open bill)."
         ]
       },
       "owner": {
@@ -253,7 +253,7 @@
         },
         "math": {
           "question": "Bagaimana pembulatan Rupiah (IDR), Servis 5%, PB1 10%, dan zona waktu WIB dihitung?",
-          "answer": "Semua nominal IDR dihitung dan disimpan sebagai bilangan bulat penuh (Math.round per langkah). Pesanan Dine-In dikenakan Servis 5% lalu PB1 10% dari (Subtotal + Servis); Take-Away bebas Servis (0%). Seluruh tanggal shift dan grafik 30 hari memakai Asia/Jakarta (WIB)."
+          "answer": "Semua nominal IDR dihitung dan disimpan sebagai bilangan bulat penuh (pembulatan ke rupiah terdekat di setiap langkah). Pesanan Dine-In dikenakan Servis 5% lalu PB1 10% dari (Subtotal + Servis); Take-Away bebas Servis (0%). Seluruh tanggal shift dan grafik 30 hari memakai Asia/Jakarta (WIB)."
         },
         "sql": {
           "question": "Apakah AI Copilot aman terhadap modifikasi database atau kebocoran data antar cabang?",
@@ -265,11 +265,22 @@
         }
       }
     },
+    "preFooter": {
+      "eyebrow": "MULAI DEMO LANGSUNG",
+      "title": "Siap mencoba KopiNusa secara langsung?",
+      "subtitle": "Masuk dalam 1 klik sebagai Kasir atau Owner di halaman login. Gunakan PIN Supervisor 1234 untuk diskon >15% dan otorisasi void."
+    },
     "footer": {
       "tagline": "Portofolio F&B POS & AI Back-Office — Monochrome Counter & Bistro Vermilion.",
       "linksLabel": "Tautan Cepat",
-      "themeLangNote": "Mendukung mode Terang/Gelap & bilingual ID/EN di seluruh aplikasi.",
-      "copyright": "KopiNusa POS · Dibangun dengan Java 25, Spring Boot 4.2, Vue 3.5 & LangGraph.",
+      "contactLabel": "Kontak Portofolio",
+      "techStackProof": "Java 25 · Spring Boot 4.2 · Vue 3.5 · LangGraph · Terang/Gelap & ID/EN",
+      "copyright": "© {year} KopiNusa POS — Portfolio demo oleh Muhammad Ridho. Seluruh data bersifat fiktif.",
+      "contact": {
+        "email": "Email",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp"
+      },
       "links": {
         "login": "Login Demo",
         "pos": "Terminal POS",

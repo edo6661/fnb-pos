@@ -15,7 +15,7 @@
     "hero": {
       "eyebrow": "Bistro Counter & AI Back-Office",
       "headline": "Fast counter POS, accurate COGS stock, and a verifiable store data assistant in one workspace.",
-      "subtitle": "Run KopiNusa multi-branch POS with whole-rupiah math (5% Service + 10% PB1), live table maps, automatic stock deduction on payment, and real-time WIB profit analytics.",
+      "subtitle": "Multi-branch POS with whole-rupiah math (5% Service + 10% PB1), live table maps, auto COGS stock, and real-time WIB profit analytics.",
       "ctaPrimary": "Launch Live Demo",
       "ctaWorkspace": "Open Workspace",
       "ctaSecondary": "Explore Counter Flow",
@@ -47,7 +47,7 @@
       "serviceExempt": "Service (0%)",
       "pb1Tax": "PB1 Tax (10%)",
       "grandTotal": "Grand Total (IDR)",
-      "footerNote": "Whole-integer IDR · Atomic HPP on PAID"
+      "footerNote": "Whole-integer IDR · Atomic HPP on Paid"
     },
     "workspacePreview": {
       "eyebrow": "LIVE SYSTEM PREVIEW",
@@ -132,7 +132,7 @@
           "title": "Auto Stock & Shift Close",
           "description": "Ingredients deduct only when an order is paid and restore automatically on void. Shift close is blocked whenever any open bill remains unsettled.",
           "metricLabel": "Audit Trail",
-          "metricValue": "PAID · VOID"
+          "metricValue": "Paid · Void"
         }
       }
     },
@@ -219,7 +219,7 @@
           "Create Dine-In (5% Service + 10% PB1) and Take-Away (0% Service) orders with whole-integer IDR rounding.",
           "Automatic Supervisor PIN (1234) verification for manual discounts above 15% or void actions.",
           "Manage open-bill tabs across Meja 01–12 and move tables without losing cart items.",
-          "Reconcile expected cash drawer at shift close—blocked automatically if any OPEN_BILL remains."
+          "Reconcile expected cash drawer at shift close—blocked automatically if any open bills remain."
         ]
       },
       "owner": {
@@ -253,7 +253,7 @@
         },
         "math": {
           "question": "How are IDR rounding, 5% Service, 10% PB1, and WIB time handled?",
-          "answer": "All IDR amounts are calculated and stored as whole integers (Math.round per step). Dine-In orders apply 5% Service Charge followed by 10% PB1 on (Subtotal + Service); Take-Away is exempt from Service (0%). All shift dates and 30-day charts strictly use Asia/Jakarta (WIB)."
+          "answer": "All IDR amounts are calculated and stored as whole integers (rounded to the nearest rupiah at each step). Dine-In orders apply 5% Service Charge followed by 10% PB1 on (Subtotal + Service); Take-Away is exempt from Service (0%). All shift dates and 30-day charts strictly use Asia/Jakarta (WIB)."
         },
         "sql": {
           "question": "Is the AI Copilot safe from database mutations or cross-branch leaks?",
@@ -265,11 +265,22 @@
         }
       }
     },
+    "preFooter": {
+      "eyebrow": "LIVE DEMO QUICK-START",
+      "title": "Ready to test KopiNusa live?",
+      "subtitle": "Sign in with 1-click Login as Cashier or Owner. Use Supervisor PIN 1234 for >15% discounts and void authorization."
+    },
     "footer": {
       "tagline": "F&B POS & AI Back-Office Portfolio — Monochrome Counter & Bistro Vermilion.",
       "linksLabel": "Quick Links",
-      "themeLangNote": "Supports Light/Dark mode & bilingual ID/EN across every route.",
-      "copyright": "KopiNusa POS · Built with Java 25, Spring Boot 4.2, Vue 3.5 & LangGraph.",
+      "contactLabel": "Portfolio Contact",
+      "techStackProof": "Java 25 · Spring Boot 4.2 · Vue 3.5 · LangGraph · Light/Dark & ID/EN",
+      "copyright": "© {year} KopiNusa POS — Portfolio demo by Muhammad Ridho. All demo data is fictional.",
+      "contact": {
+        "email": "Email",
+        "linkedin": "LinkedIn",
+        "whatsapp": "WhatsApp"
+      },
       "links": {
         "login": "Demo Login",
         "pos": "POS Terminal",

@@ -9,7 +9,7 @@ const ticketKeys = ['t01', 't02', 't03', 't04'] as const
 <template>
   <section
     id="counter-flow"
-    class="border-b border-border bg-bg py-14 sm:py-20"
+    class="scroll-mt-16 border-b border-border bg-bg py-14 sm:py-20"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Section Header -->

@@ -21,7 +21,7 @@ const ctaTarget = computed(() =>
 <template>
   <section
     id="roles"
-    class="border-b border-border bg-bg py-14 sm:py-20"
+    class="scroll-mt-16 border-b border-border bg-bg py-14 sm:py-20"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Header + Segmented Role Toggle -->

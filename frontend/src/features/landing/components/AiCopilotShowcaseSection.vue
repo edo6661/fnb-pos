@@ -15,7 +15,7 @@ const activeSample = ref<SampleKey>('revenue')
 <template>
   <section
     id="ai-copilot"
-    class="border-b border-border bg-surface-muted/35 py-14 sm:py-20"
+    class="scroll-mt-16 border-b border-border bg-surface-muted/35 py-14 sm:py-20"
   >
     <div class="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
       <!-- Left Column: Guardrail Explanation & Sample Prompt Chips -->
