@@ -3,7 +3,8 @@ FROM python:3.14-slim
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    TZ=Asia/Jakarta
 
 RUN pip install --no-cache-dir uv
 

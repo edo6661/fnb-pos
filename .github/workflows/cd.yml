@@ -1,0 +1,143 @@
+name: CD — Build & Deploy to Homeserver
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: prod-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    name: Build & Push GHCR Images
+    runs-on: ubuntu-latest
+    outputs:
+      image_prefix: ${{ steps.meta.outputs.image_prefix }}
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image metadata
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image_prefix=ghcr.io/${OWNER_LOWER}/fnb-pos" >> "$GITHUB_OUTPUT"
+          echo "image_tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}-backend:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_prefix }}-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build & push ai-service
+        uses: docker/build-push-action@v6
+        with:
+          context: ./ai-service
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}-ai-service:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_prefix }}-ai-service:latest
+          cache-from: type=gha,scope=ai-service
+          cache-to: type=gha,scope=ai-service,mode=max
+
+      - name: Build & push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: |
+            VITE_API_URL=/api/v1
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}-frontend:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_prefix }}-frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+  deploy:
+    name: Deploy via Tailscale SSH
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_DIR: /home/fendi/my-apps/fnb-pos
+      IMAGE_PREFIX: ${{ needs.build-and-push.outputs.image_prefix }}
+      DEPLOY_IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_PORT: ${{ secrets.VPS_PORT || '54221' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync compose & reset script
+        run: |
+          ssh -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" "mkdir -p ${DEPLOY_DIR}/scripts ${DEPLOY_DIR}/logs"
+          scp -P "$VPS_PORT" docker-compose.prod.yml "${VPS_USER}@${VPS_HOST}:${DEPLOY_DIR}/docker-compose.prod.yml"
+          scp -P "$VPS_PORT" scripts/demo-daily-reset.sh "${VPS_USER}@${VPS_HOST}:${DEPLOY_DIR}/scripts/demo-daily-reset.sh"
+
+      - name: Pull images, recreate stack & verify health
+        run: |
+          ssh -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" bash -s <<'EOF'
+          set -euo pipefail
+          cd /home/fendi/my-apps/fnb-pos
+          chmod +x scripts/demo-daily-reset.sh
+
+          if [ ! -f .env.prod ]; then
+            echo "ERROR: .env.prod missing at /home/fendi/my-apps/fnb-pos/.env.prod" >&2
+            exit 1
+          fi
+
+          # source .env.prod first, then pin DEPLOY_IMAGE_TAG & IMAGE_PREFIX so .env.prod never overrides sha tag
+          set -a
+          source .env.prod
+          set +a
+          export IMAGE_PREFIX="${IMAGE_PREFIX_OVERRIDE:-${{ needs.build-and-push.outputs.image_prefix }}}"
+          export DEPLOY_IMAGE_TAG="${{ needs.build-and-push.outputs.image_tag }}"
+
+          docker compose -f docker-compose.prod.yml pull
+          docker compose -f docker-compose.prod.yml up -d --force-recreate --remove-orphans
+
+          TARGET_URL="http://${BIND_ADDR:-127.0.0.1}:${FRONTEND_PORT:-3030}/api/v1/health"
+          for i in $(seq 1 18); do
+            if curl -fsS "$TARGET_URL" | grep -q '"success":true'; then
+              echo "Health check passed: $TARGET_URL"
+              exit 0
+            fi
+            sleep 5
+          done
+
+          echo "ERROR: Health check timed out on $TARGET_URL" >&2
+          docker compose -f docker-compose.prod.yml ps
+          exit 1
+          EOF
