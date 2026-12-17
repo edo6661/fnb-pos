@@ -68,23 +68,23 @@
           "caption": "Grid menu cepat dengan foto produk, pilihan modifier, keranjang dine-in/take-away, dan proteksi diskon >15%.",
           "alt": "Tangkapan layar Terminal POS KopiNusa menampilkan grid menu kopi, keranjang pesanan, dan total perhitungan IDR"
         },
-        "tables": {
-          "index": "02",
-          "tabLabel": "02 · Peta Meja",
-          "route": "/tables",
-          "role": "CASHIER",
-          "title": "Peta Meja Visual Dine-In (Meja 01–12)",
-          "caption": "Pantau status meja kosong dan terisi secara langsung, buka open-bill, serta pindah meja antar tagihan aktif.",
-          "alt": "Tangkapan layar Peta Meja Visual KopiNusa menampilkan status Meja 01 hingga 12 beserta ringkasan tagihan aktif"
-        },
         "dashboard": {
-          "index": "03",
-          "tabLabel": "03 · Dashboard Laba",
+          "index": "02",
+          "tabLabel": "02 · Dashboard Laba",
           "route": "/dashboard",
           "role": "OWNER",
           "title": "Dashboard Laba Kotor & HPP WIB",
           "caption": "Pantau omzet bersih, HPP, margin kotor, dan tren 30 hari Asia/Jakarta dengan ekspor Excel serta PDF.",
           "alt": "Tangkapan layar Dashboard Owner KopiNusa menampilkan kartu KPI omzet, HPP, margin kotor, dan grafik tren 30 hari WIB"
+        },
+        "transactions": {
+          "index": "03",
+          "tabLabel": "03 · Transaksi & Struk",
+          "route": "/transactions",
+          "role": "CASHIER / OWNER",
+          "title": "Riwayat Transaksi & Struk Thermal",
+          "caption": "Telusuri riwayat pesanan WIB, cetak ulang struk 58mm/80mm, dan lakukan void berotorisasi PIN Supervisor.",
+          "alt": "Tangkapan layar Riwayat Transaksi KopiNusa menampilkan tabel pesanan WIB dan pratinjau struk thermal 80mm"
         },
         "copilot": {
           "index": "04",

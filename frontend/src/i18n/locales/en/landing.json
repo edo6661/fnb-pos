@@ -68,23 +68,23 @@
           "caption": "Fast menu grid with product photos, modifier choices, dine-in/take-away cart, and >15% discount PIN protection.",
           "alt": "KopiNusa POS Terminal screenshot showing coffee menu grid, active order cart, and IDR total calculation"
         },
-        "tables": {
-          "index": "02",
-          "tabLabel": "02 · Table Map",
-          "route": "/tables",
-          "role": "CASHIER",
-          "title": "Visual Dine-In Table Map (Meja 01–12)",
-          "caption": "Monitor available and occupied tables live, manage open-bill tabs, and move active orders across tables.",
-          "alt": "KopiNusa Visual Table Map screenshot displaying Meja 01 to 12 availability and active open-bill summary"
-        },
         "dashboard": {
-          "index": "03",
-          "tabLabel": "03 · Profit Dashboard",
+          "index": "02",
+          "tabLabel": "02 · Profit Dashboard",
           "route": "/dashboard",
           "role": "OWNER",
           "title": "WIB Gross Profit & COGS Dashboard",
           "caption": "Track net revenue, COGS, gross margin, and 30-day Asia/Jakarta trends with Excel and PDF exports.",
           "alt": "KopiNusa Owner Dashboard screenshot showing revenue, COGS, gross margin KPIs, and 30-day WIB trend charts"
+        },
+        "transactions": {
+          "index": "03",
+          "tabLabel": "03 · Transactions & Receipt",
+          "route": "/transactions",
+          "role": "CASHIER / OWNER",
+          "title": "Transaction History & Thermal Receipt",
+          "caption": "Inspect WIB order history, reprint 58mm/80mm thermal receipts, and execute Supervisor PIN-gated voids.",
+          "alt": "KopiNusa Transaction History screenshot displaying WIB orders table and 80mm thermal receipt preview"
         },
         "copilot": {
           "index": "04",

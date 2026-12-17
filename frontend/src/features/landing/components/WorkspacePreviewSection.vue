@@ -5,28 +5,34 @@ import { ArrowRight, Maximize2, Monitor } from '@lucide/vue'
 import { Dialog } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore'
 
-type PreviewTabKey = 'pos' | 'tables' | 'dashboard' | 'copilot'
+type PreviewTabKey = 'pos' | 'dashboard' | 'transactions' | 'copilot'
 
 interface PreviewTabItem {
   key: PreviewTabKey
-  imageSrc: string
+  imageBase: string
 }
 
 const previewTabs: PreviewTabItem[] = [
-  { key: 'pos', imageSrc: '/images/screenshots/02-pos-counter.png' },
-  { key: 'tables', imageSrc: '/images/screenshots/03-table-map.png' },
-  { key: 'dashboard', imageSrc: '/images/screenshots/04-owner-dashboard.png' },
-  { key: 'copilot', imageSrc: '/images/screenshots/06-ai-copilot.png' },
+  { key: 'pos', imageBase: '/images/screenshots/pos-counter' },
+  { key: 'dashboard', imageBase: '/images/screenshots/owner-dashboard' },
+  { key: 'transactions', imageBase: '/images/screenshots/transactions-receipt' },
+  { key: 'copilot', imageBase: '/images/screenshots/ai-copilot' },
 ]
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const authStore = useAuthStore()
 
 const activeTabKey = ref<PreviewTabKey>('pos')
 const lightboxOpen = ref(false)
 
+const activeLocaleSuffix = computed(() => (locale.value === 'en' ? 'en' : 'id'))
+
 const activeTab = computed(() => {
   return previewTabs.find((tab) => tab.key === activeTabKey.value) ?? previewTabs[0]
+})
+
+const activeImageSrc = computed(() => {
+  return `${activeTab.value.imageBase}-${activeLocaleSuffix.value}.png`
 })
 
 const ctaTarget = computed(() =>
@@ -140,8 +146,8 @@ const ctaLabel = computed(() =>
               mode="out-in"
             >
               <img
-                :key="activeTab.key"
-                :src="activeTab.imageSrc"
+                :key="`${activeTab.key}-${activeLocaleSuffix}`"
+                :src="activeImageSrc"
                 :alt="t(`landing.workspacePreview.tabs.${activeTab.key}.alt`)"
                 loading="lazy"
                 decoding="async"
@@ -193,7 +199,7 @@ const ctaLabel = computed(() =>
     >
       <div class="overflow-hidden rounded-xl border border-border bg-surface-muted/60 p-2">
         <img
-          :src="activeTab.imageSrc"
+          :src="activeImageSrc"
           :alt="t(`landing.workspacePreview.tabs.${activeTab.key}.alt`)"
           loading="lazy"
           decoding="async"
