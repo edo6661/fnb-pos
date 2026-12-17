@@ -168,6 +168,61 @@ public class JpaOrderRepositoryAdapter implements OrderRepository {
     }
 
     @Override
+    public List<Order> findPaidOrdersBetween(UUID branchId, Instant from, Instant to) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<OrderEntity> cq = cb.createQuery(OrderEntity.class);
+        Root<OrderEntity> root = cq.from(OrderEntity.class);
+        root.fetch("items", JoinType.LEFT);
+        cq.distinct(true);
+
+        List<Predicate> predicates = new ArrayList<>();
+        if (branchId != null) {
+            predicates.add(cb.equal(root.get("branchId"), branchId));
+        }
+        predicates.add(cb.equal(root.get("status"), OrderStatus.PAID));
+
+        // bucket PAID orders by paidAt (fallback to createdAt if paidAt is null)
+        var effectivePaidAt = cb.coalesce(root.<Instant>get("paidAt"), root.<Instant>get("createdAt"));
+        if (from != null) {
+            predicates.add(cb.greaterThanOrEqualTo(effectivePaidAt, from));
+        }
+        if (to != null) {
+            predicates.add(cb.lessThanOrEqualTo(effectivePaidAt, to));
+        }
+
+        cq.where(predicates.toArray(new Predicate[0]));
+        cq.orderBy(cb.asc(root.get("paidAt")), cb.asc(root.get("createdAt")));
+
+        return entityManager.createQuery(cq).getResultList().stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Order> findVoidedOrdersSince(UUID branchId, Instant since) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<OrderEntity> cq = cb.createQuery(OrderEntity.class);
+        Root<OrderEntity> root = cq.from(OrderEntity.class);
+
+        List<Predicate> predicates = new ArrayList<>();
+        if (branchId != null) {
+            predicates.add(cb.equal(root.get("branchId"), branchId));
+        }
+        predicates.add(cb.equal(root.get("status"), OrderStatus.VOIDED));
+        if (since != null) {
+            var effectiveVoidedAt = cb.coalesce(root.<Instant>get("voidedAt"), root.<Instant>get("createdAt"));
+            predicates.add(cb.greaterThanOrEqualTo(effectiveVoidedAt, since));
+        }
+
+        cq.where(predicates.toArray(new Predicate[0]));
+        cq.orderBy(cb.desc(root.get("createdAt")));
+
+        return entityManager.createQuery(cq).getResultList().stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
     public long countByOrderNumberPrefix(String prefix) {
         return jpaRepository.countByOrderNumberStartingWith(prefix);
     }

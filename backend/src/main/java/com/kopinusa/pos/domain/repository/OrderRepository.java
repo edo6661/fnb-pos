@@ -24,6 +24,8 @@ public interface OrderRepository {
             Instant to,
             String search
     );
+    List<Order> findPaidOrdersBetween(UUID branchId, Instant from, Instant to);
+    List<Order> findVoidedOrdersSince(UUID branchId, Instant since);
     long countByOrderNumberPrefix(String prefix);
     List<CrossSellSuggestion> findCrossSellSuggestions(UUID branchId, List<UUID> productIds, int limit);
 }
