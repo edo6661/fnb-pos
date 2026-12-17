@@ -48,12 +48,186 @@
       "grandTotal": "Grand Total (IDR)",
       "footerNote": "Whole-integer IDR · Atomic HPP on PAID"
     },
-    "placeholders": {
-      "counterFlowTitle": "Counter Flow",
-      "aiCopilotTitle": "Read-Only SQL AI Copilot",
-      "rolesTitle": "Cashier & Owner Roles",
-      "faqTitle": "Frequently Asked Questions",
-      "comingNext": "Detailed section content arrives in the next scope."
+    "counterFlow": {
+      "eyebrow": "COUNTER WORKFLOW",
+      "title": "Four sequential order tickets from front counter to shift close.",
+      "subtitle": "Every order moves through canonical, transaction-locked states—preventing inventory drift, unapproved discounts, or mismatched shift drawers.",
+      "tickets": {
+        "t01": {
+          "index": "01",
+          "tag": "COUNTER · POS",
+          "title": "Fast POS & Modifiers",
+          "description": "Responsive menu grid with size, sugar, and oat milk modifiers. Manual discounts above 15% automatically trigger Supervisor PIN (1234) verification.",
+          "metricLabel": "Discount Guardrail",
+          "metricValue": "> 15% PIN"
+        },
+        "t02": {
+          "index": "02",
+          "tag": "FLOOR · TABLES",
+          "title": "Visual Table Map",
+          "description": "Track live AVAILABLE and OCCUPIED states across Meja 01–12. Supports dine-in open-bill tabs and seamless table transfers between active bills.",
+          "metricLabel": "Floor Grid",
+          "metricValue": "Meja 01–12"
+        },
+        "t03": {
+          "index": "03",
+          "tag": "SETTLEMENT",
+          "title": "Cash & Idempotent QRIS",
+          "description": "Accept exact or quick-denomination cash tender or simulated QRIS webhook callbacks with idempotency keys, then print 58mm or 80mm thermal receipts.",
+          "metricLabel": "Receipt Paper",
+          "metricValue": "58mm / 80mm"
+        },
+        "t04": {
+          "index": "04",
+          "tag": "LEDGER · SHIFT",
+          "title": "Atomic Stock & Shift Close",
+          "description": "Inventory deducts strictly on PAID and restores on VOID_RETURN. Shift close is blocked whenever any OPEN_BILL remains unsettled.",
+          "metricLabel": "Audit Trail",
+          "metricValue": "PAID · VOID"
+        }
+      }
+    },
+    "aiCopilot": {
+      "eyebrow": "AI STORE MANAGER COPILOT",
+      "title": "Ask branch questions in plain language—verified read-only before execution.",
+      "subtitle": "Powered by LangGraph and sqlglot AST validation. Every generated query is strictly SELECT-only, forcibly scoped by branch_id, and computed in Asia/Jakarta (WIB).",
+      "guardrails": {
+        "readOnly": "SELECT-Only (sqlglot)",
+        "branchScoped": "Strict branch_id Scope",
+        "wibTimezone": "Asia/Jakarta (WIB) HPP"
+      },
+      "promptsLabel": "Try a sample owner prompt:",
+      "trace": {
+        "router": "Intent Router",
+        "sql": "Read-Only SQL",
+        "verified": "sqlglot Verified"
+      },
+      "sqlLabel": "Verified SQL",
+      "insightLabel": "Owner Summary",
+      "samples": {
+        "revenue": {
+          "chip": "7-Day Kemang Revenue & Gross Profit",
+          "question": "What are total revenue and gross profit for Kemang Branch over the last 7 days?",
+          "branch": "Branch: Kemang (KMG)",
+          "sql": "WITH paid_orders AS (\n  SELECT id, grand_total\n  FROM orders\n  WHERE branch_id = 1\n    AND status = 'PAID'\n    AND (paid_at AT TIME ZONE 'Asia/Jakarta')::date >= (NOW() AT TIME ZONE 'Asia/Jakarta')::date - INTERVAL '6 days'\n),\norder_hpp AS (\n  SELECT oi.order_id, SUM(oi.quantity * oi.unit_cost_snapshot) AS total_hpp\n  FROM order_items oi\n  JOIN paid_orders po ON po.id = oi.order_id\n  GROUP BY oi.order_id\n)\nSELECT COALESCE(SUM(po.grand_total), 0) AS revenue,\n       COALESCE(SUM(po.grand_total), 0) - COALESCE(SUM(oh.total_hpp), 0) AS gross_profit\nFROM paid_orders po LEFT JOIN order_hpp oh ON oh.order_id = po.id;",
+          "insightTitle": "7-Day Performance · Kemang",
+          "insightBody": "Net revenue reached 1.179.475 (IDR) with 748.975 (IDR) gross profit after HPP (63.5% gross margin). Separate CTEs prevent order_items joins from multiplying grand_total.",
+          "metric1Label": "7-Day Revenue (IDR)",
+          "metric1Value": "1.179.475",
+          "metric2Label": "Gross Profit (IDR)",
+          "metric2Value": "748.975"
+        },
+        "voids": {
+          "chip": "Night-Shift Void Anomaly",
+          "question": "Investigate the void spike during this week's night shifts.",
+          "branch": "Branch: Kemang (KMG)",
+          "sql": "SELECT o.order_number,\n       o.payment_method,\n       o.grand_total,\n       o.void_reason,\n       (o.voided_at AT TIME ZONE 'Asia/Jakarta') AS voided_wib\nFROM orders o\nWHERE o.branch_id = 1\n  AND o.status = 'VOIDED'\n  AND EXTRACT(HOUR FROM o.voided_at AT TIME ZONE 'Asia/Jakarta') >= 18\nORDER BY o.voided_at DESC\nLIMIT 5;",
+          "insightTitle": "Night-Shift Void Anomaly Detected",
+          "insightBody": "Found 2 VOIDED orders after 18:00 WIB totaling 184.000 (IDR) cited as modifier entry mistakes. All ingredient quantities were atomically restored via VOID_RETURN.",
+          "metric1Label": "Night-Shift Voids",
+          "metric1Value": "2 Orders",
+          "metric2Label": "Voided Total (IDR)",
+          "metric2Value": "184.000"
+        },
+        "lowStock": {
+          "chip": "Critical Low Stock",
+          "question": "Which ingredients are currently at or below minimum threshold?",
+          "branch": "Branch: BSD City (BSD)",
+          "sql": "SELECT m.sku,\n       m.name,\n       i.current_stock,\n       i.min_threshold,\n       i.unit\nFROM inventory_items i\nJOIN menu_items m ON m.id = i.menu_item_id\nWHERE i.branch_id = 2\n  AND i.current_stock <= i.min_threshold\nORDER BY (i.current_stock - i.min_threshold) ASC;",
+          "insightTitle": "Critical Stock Alert · BSD",
+          "insightBody": "Oat Milk 1L is down to 4 units (threshold 8) and Single Origin Beans 250g is at 2 units (threshold 5). Owners can trigger a restock draft directly from workspace action cards.",
+          "metric1Label": "Critical Items",
+          "metric1Value": "2 SKUs",
+          "metric2Label": "Top Priority",
+          "metric2Value": "Oat Milk"
+        }
+      }
+    },
+    "roles": {
+      "eyebrow": "ROLE & BRANCH ISOLATION",
+      "title": "Two focused workspaces: counter speed for Cashiers, multi-branch control for Owners.",
+      "subtitle": "Every Spring Security endpoint enforces role permissions and branch_id scoping server-side—never relying on client-only route hiding.",
+      "tabs": {
+        "cashier": "Cashier / Counter",
+        "owner": "Owner / Store Manager"
+      },
+      "branchScopeLabel": "Branch Scope",
+      "routesLabel": "Workspace Routes",
+      "capabilitiesLabel": "Core Capabilities",
+      "cashier": {
+        "badge": "ROLE · CASHIER",
+        "title": "Fast Counter Execution Locked to Assigned Branch",
+        "summary": "Built for baristas and front-counter staff to handle orders, dine-in tables, cash/QRIS settlement, and end-of-shift cash reconciliation without cross-branch exposure.",
+        "branchScopeValue": "Assigned Branch Only (Server-Enforced)",
+        "cta": "Try as Cashier",
+        "routes": [
+          { "path": "/pos", "label": "POS Terminal & Modifiers" },
+          { "path": "/tables", "label": "Visual Dine-In Table Map" },
+          { "path": "/shifts", "label": "Open / Close Cash Shift" },
+          { "path": "/transactions", "label": "Order History & Receipts" }
+        ],
+        "capabilities": [
+          "Create Dine-In (5% Service + 10% PB1) and Take-Away (0% Service) orders with whole-integer IDR rounding.",
+          "Automatic Supervisor PIN (1234) verification for manual discounts above 15% or void actions.",
+          "Manage open-bill tabs across Meja 01–12 and move tables without losing cart items.",
+          "Reconcile expected cash drawer at shift close—blocked automatically if any OPEN_BILL remains."
+        ]
+      },
+      "owner": {
+        "badge": "ROLE · OWNER",
+        "title": "Multi-Branch Oversight, HPP Analytics & AI Copilot",
+        "summary": "Monitor daily net profitability in WIB, audit stock mutations and QRIS webhook logs, and run read-only SQL investigations across branches.",
+        "branchScopeValue": "All Branches (ALL) or Per-Branch Switcher",
+        "cta": "Try as Owner",
+        "routes": [
+          { "path": "/dashboard", "label": "WIB Profit Dashboard & Exports" },
+          { "path": "/ai-copilot", "label": "Read-Only SQL AI Copilot" },
+          { "path": "/inventory", "label": "Stock Ledger & Opname" },
+          { "path": "/master/menus", "label": "Menu Master, Photos & Webhooks" }
+        ],
+        "capabilities": [
+          "Compare revenue, HPP, and gross margin per branch or aggregated across All Branches (ALL).",
+          "Export financial reports to Excel (.xlsx) and PDF stamped in Asia/Jakarta (WIB).",
+          "Inspect immutable audit_logs, stock opname variances, and idempotent QRIS webhook payloads.",
+          "Query live branch metrics with sqlglot-verified SQL and trigger one-click restock drafts."
+        ]
+      }
+    },
+    "faq": {
+      "eyebrow": "DEMO & ARCHITECTURE FAQ",
+      "title": "Frequently asked questions.",
+      "subtitle": "Quick answers on demo credentials, IDR integer math, AI SQL safety, and the daily reset schedule.",
+      "items": {
+        "demo": {
+          "question": "What are the demo credentials and Supervisor PIN?",
+          "answer": "Use the 1-click Quick-Login buttons on /login to sign in as Cashier (Kemang) or Owner (Multi-Branch). The standard Supervisor PIN for manual discounts above 15% and void authorization is 1234."
+        },
+        "math": {
+          "question": "How are IDR rounding, 5% Service, 10% PB1, and WIB time handled?",
+          "answer": "All IDR amounts are calculated and stored as whole integers (Math.round per step). Dine-In orders apply 5% Service Charge followed by 10% PB1 on (Subtotal + Service); Take-Away is exempt from Service (0%). All shift dates and 30-day charts strictly use Asia/Jakarta (WIB)."
+        },
+        "sql": {
+          "question": "Is the AI Copilot safe from database mutations or cross-branch leaks?",
+          "answer": "Yes. The frontend never calls the Python AI service directly. Requests go through the Spring Boot Gateway with Owner RBAC, and ai-service validates every query with sqlglot to allow SELECT-only statements and inject branch_id filters on a read-only database connection."
+        },
+        "reset": {
+          "question": "Can I reset the demo data after testing orders, voids, or opname?",
+          "answer": "Yes. Demo data resets automatically every day at 03:00 WIB with 30-day history relative to today. Owners can also trigger Reset Demo anytime inside the workspace to restore baseline data idempotently."
+        }
+      }
+    },
+    "footer": {
+      "tagline": "F&B POS & AI Back-Office Portfolio — Monochrome Counter & Bistro Vermilion.",
+      "linksLabel": "Quick Links",
+      "themeLangNote": "Supports Light/Dark mode & bilingual ID/EN across every route.",
+      "copyright": "KopiNusa POS · Built with Java 25, Spring Boot 4.2, Vue 3.5 & LangGraph.",
+      "links": {
+        "login": "Demo Login",
+        "pos": "POS Terminal",
+        "dashboard": "Owner Dashboard",
+        "aiCopilot": "AI Copilot",
+        "swagger": "OpenAPI Docs"
+      }
     }
   }
 }

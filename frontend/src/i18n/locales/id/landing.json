@@ -48,12 +48,186 @@
       "grandTotal": "Grand Total (IDR)",
       "footerNote": "Pembulatan rupiah penuh · HPP otomatis saat PAID"
     },
-    "placeholders": {
-      "counterFlowTitle": "Alur Counter Kasir",
-      "aiCopilotTitle": "Kopilot AI Read-Only SQL",
-      "rolesTitle": "Peran Kasir & Owner",
-      "faqTitle": "Pertanyaan Umum",
-      "comingNext": "Detail bagian ini akan hadir pada tahap berikutnya."
+    "counterFlow": {
+      "eyebrow": "ALUR OPERASIONAL COUNTER",
+      "title": "Empat tiket berurutan dari counter kasir hingga tutup shift.",
+      "subtitle": "Setiap transaksi bergerak melalui status kanonik yang terkunci secara transaksional—mencegah selisih stok, diskon liar, atau kas shift yang tidak sinkron.",
+      "tickets": {
+        "t01": {
+          "index": "01",
+          "tag": "COUNTER · POS",
+          "title": "POS & Modifier Cepat",
+          "description": "Grid menu responsif dengan pilihan ukuran, tingkat gula, dan susu oat. Diskon manual di atas 15% otomatis memicu verifikasi PIN Supervisor (1234).",
+          "metricLabel": "Guardrail Diskon",
+          "metricValue": "> 15% PIN"
+        },
+        "t02": {
+          "index": "02",
+          "tag": "LANTAI · MEJA",
+          "title": "Peta Meja Visual",
+          "description": "Pantau status meja AVAILABLE dan OCCUPIED secara langsung untuk Meja 01–12. Mendukung open-bill dine-in dan pindah meja antar tagihan aktif.",
+          "metricLabel": "Kapasitas Lantai",
+          "metricValue": "Meja 01–12"
+        },
+        "t03": {
+          "index": "03",
+          "tag": "PEMBAYARAN",
+          "title": "Tunai & QRIS Idempoten",
+          "description": "Terima pembayaran tunai nominal pas/pecahan cepat atau simulasi webhook QRIS dengan idempotency key, lalu cetak struk termal 58mm atau 80mm.",
+          "metricLabel": "Format Struk",
+          "metricValue": "58mm / 80mm"
+        },
+        "t04": {
+          "index": "04",
+          "tag": "LEDGER · SHIFT",
+          "title": "Stok Atomik & Tutup Shift",
+          "description": "Deduksi stok hanya terjadi saat status PAID dan pulih otomatis saat VOID_RETURN. Tutup shift diblokir bila masih ada OPEN_BILL aktif.",
+          "metricLabel": "Kunci Audit",
+          "metricValue": "PAID · VOID"
+        }
+      }
+    },
+    "aiCopilot": {
+      "eyebrow": "KOPILOT MANAJER TOKO",
+      "title": "Tanya data cabang dalam bahasa natural—diverifikasi read-only sebelum eksekusi.",
+      "subtitle": "Dibangun dengan LangGraph dan parser SQL sqlglot. Setiap query dijamin hanya SELECT, disuntikkan filter branch_id secara paksa, dan dihitung dalam zona waktu Asia/Jakarta (WIB).",
+      "guardrails": {
+        "readOnly": "Hanya SELECT (sqlglot)",
+        "branchScoped": "Isolasi branch_id",
+        "wibTimezone": "HPP Asia/Jakarta (WIB)"
+      },
+      "promptsLabel": "Pilih contoh pertanyaan owner:",
+      "trace": {
+        "router": "Intent Router",
+        "sql": "Read-Only SQL",
+        "verified": "sqlglot Terverifikasi"
+      },
+      "sqlLabel": "SQL Terverifikasi",
+      "insightLabel": "Ringkasan Owner",
+      "samples": {
+        "revenue": {
+          "chip": "Omzet & Laba Kotor 7 Hari Kemang",
+          "question": "Berapa total omzet dan laba kotor Cabang Kemang 7 hari terakhir?",
+          "branch": "Cabang: Kemang (KMG)",
+          "sql": "WITH paid_orders AS (\n  SELECT id, grand_total\n  FROM orders\n  WHERE branch_id = 1\n    AND status = 'PAID'\n    AND (paid_at AT TIME ZONE 'Asia/Jakarta')::date >= (NOW() AT TIME ZONE 'Asia/Jakarta')::date - INTERVAL '6 days'\n),\norder_hpp AS (\n  SELECT oi.order_id, SUM(oi.quantity * oi.unit_cost_snapshot) AS total_hpp\n  FROM order_items oi\n  JOIN paid_orders po ON po.id = oi.order_id\n  GROUP BY oi.order_id\n)\nSELECT COALESCE(SUM(po.grand_total), 0) AS revenue,\n       COALESCE(SUM(po.grand_total), 0) - COALESCE(SUM(oh.total_hpp), 0) AS gross_profit\nFROM paid_orders po LEFT JOIN order_hpp oh ON oh.order_id = po.id;",
+          "insightTitle": "Performa 7 Hari · Kemang",
+          "insightBody": "Omzet bersih tercatat 1.179.475 (IDR) dengan laba kotor 748.975 (IDR) setelah HPP (margin kotor 63,5%). Perhitungan memakai CTE terpisah agar join item tidak menggandakan grand_total.",
+          "metric1Label": "Omzet 7 Hari (IDR)",
+          "metric1Value": "1.179.475",
+          "metric2Label": "Laba Kotor (IDR)",
+          "metric2Value": "748.975"
+        },
+        "voids": {
+          "chip": "Anomali Void Shift Malam",
+          "question": "Investigasi lonjakan void pada shift malam minggu ini.",
+          "branch": "Cabang: Kemang (KMG)",
+          "sql": "SELECT o.order_number,\n       o.payment_method,\n       o.grand_total,\n       o.void_reason,\n       (o.voided_at AT TIME ZONE 'Asia/Jakarta') AS voided_wib\nFROM orders o\nWHERE o.branch_id = 1\n  AND o.status = 'VOIDED'\n  AND EXTRACT(HOUR FROM o.voided_at AT TIME ZONE 'Asia/Jakarta') >= 18\nORDER BY o.voided_at DESC\nLIMIT 5;",
+          "insightTitle": "Deteksi Anomali Void Malam",
+          "insightBody": "Ditemukan 2 transaksi VOIDED setelah pukul 18:00 WIB senilai total 184.000 (IDR) dengan alasan salah input modifier. Seluruh stok bahan sudah dipulihkan via mutasi VOID_RETURN.",
+          "metric1Label": "Void Shift Malam",
+          "metric1Value": "2 Order",
+          "metric2Label": "Nilai Void (IDR)",
+          "metric2Value": "184.000"
+        },
+        "lowStock": {
+          "chip": "Stok Kritis & Restock",
+          "question": "Bahan baku apa saja yang stoknya di bawah batas minimum?",
+          "branch": "Cabang: BSD City (BSD)",
+          "sql": "SELECT m.sku,\n       m.name,\n       i.current_stock,\n       i.min_threshold,\n       i.unit\nFROM inventory_items i\nJOIN menu_items m ON m.id = i.menu_item_id\nWHERE i.branch_id = 2\n  AND i.current_stock <= i.min_threshold\nORDER BY (i.current_stock - i.min_threshold) ASC;",
+          "insightTitle": "Peringatan Stok Kritis · BSD",
+          "insightBody": "Oat Milk 1L tersisa 4 unit (batas minimum 8) dan Single Origin Beans 250g tersisa 2 unit (batas 5). Anda dapat langsung membuat draf restock dari kartu aksi di workspace.",
+          "metric1Label": "Item Kritis",
+          "metric1Value": "2 SKU",
+          "metric2Label": "Prioritas Utama",
+          "metric2Value": "Oat Milk"
+        }
+      }
+    },
+    "roles": {
+      "eyebrow": "PEMISAHAN AKSES & CABANG",
+      "title": "Dua peran fokus: kecepatan counter untuk Kasir, kendali multi-cabang untuk Owner.",
+      "subtitle": "Setiap endpoint Spring Security memvalidasi peran dan branch_id di sisi server—bukan sekadar menyembunyikan menu di antarmuka.",
+      "tabs": {
+        "cashier": "Kasir / Counter",
+        "owner": "Owner / Store Manager"
+      },
+      "branchScopeLabel": "Cakupan Cabang",
+      "routesLabel": "Rute Workspace",
+      "capabilitiesLabel": "Kapabilitas Utama",
+      "cashier": {
+        "badge": "PERAN · CASHIER",
+        "title": "Eksekusi Counter Cepat & Terkunci Cabang",
+        "summary": "Dirancang untuk operasional bar dan kasir agar fokus melayani pesanan, meja, pembayaran, dan tutup shift tanpa risiko akses data cabang lain.",
+        "branchScopeValue": "Cabang Ditugaskan (Terkunci Server)",
+        "cta": "Coba sebagai Kasir",
+        "routes": [
+          { "path": "/pos", "label": "Terminal Kasir & Modifier" },
+          { "path": "/tables", "label": "Peta Meja Dine-In" },
+          { "path": "/shifts", "label": "Buka / Tutup Shift Kas" },
+          { "path": "/transactions", "label": "Riwayat & Struk Termal" }
+        ],
+        "capabilities": [
+          "Buat pesanan Dine-In (Servis 5% + PB1 10%) dan Take-Away (0% Servis) dengan pembulatan IDR penuh.",
+          "Verifikasi PIN Supervisor (1234) otomatis untuk diskon manual di atas 15% atau aksi void.",
+          "Kelola open-bill meja Meja 01–12 serta pindah meja tanpa kehilangan item.",
+          "Rekonsiliasi expected cash shift akhir hari yang diblokir otomatis bila ada OPEN_BILL."
+        ]
+      },
+      "owner": {
+        "badge": "PERAN · OWNER",
+        "title": "Kendali Multi-Cabang, HPP & Kopilot AI",
+        "summary": "Pantau profitabilitas bersih harian dalam WIB, audit mutasi stok dan log webhook QRIS, serta jalankan investigasi SQL read-only lintas cabang.",
+        "branchScopeValue": "Semua Cabang (ALL) atau Filter per Cabang",
+        "cta": "Coba sebagai Owner",
+        "routes": [
+          { "path": "/dashboard", "label": "Analitik Laba WIB & Ekspor" },
+          { "path": "/ai-copilot", "label": "Kopilot AI Read-Only SQL" },
+          { "path": "/inventory", "label": "Ledger Mutasi Stok & Opname" },
+          { "path": "/master/menus", "label": "Master Menu, Foto & Webhook" }
+        ],
+        "capabilities": [
+          "Bandingkan omzet, HPP, dan margin kotor per cabang atau agregat Semua Cabang (ALL).",
+          "Ekspor laporan keuangan ke Excel (.xlsx) dan PDF dengan stempel waktu Asia/Jakarta.",
+          "Audit jejak perubahan (audit_logs), penyesuaian opname, dan payload webhook QRIS.",
+          "Gunakan AI Copilot untuk kueri SQL SELECT terverifikasi serta kartu aksi draf restock."
+        ]
+      }
+    },
+    "faq": {
+      "eyebrow": "INFORMASI DEMO & ARSITEKTUR",
+      "title": "Pertanyaan yang sering diajukan.",
+      "subtitle": "Detail cepat mengenai kredensial demo, aturan kalkulasi IDR, keamanan SQL AI, dan jadwal reset harian.",
+      "items": {
+        "demo": {
+          "question": "Apa kredensial demo dan PIN Supervisor untuk mencoba aplikasi?",
+          "answer": "Gunakan tombol Login Cepat 1-klik di halaman /login untuk masuk sebagai Kasir (Kemang) atau Owner (Multi-Cabang). PIN Supervisor standar untuk diskon di atas 15% dan otorisasi void adalah 1234."
+        },
+        "math": {
+          "question": "Bagaimana pembulatan Rupiah (IDR), Servis 5%, PB1 10%, dan zona waktu WIB dihitung?",
+          "answer": "Semua nominal IDR dihitung dan disimpan sebagai bilangan bulat penuh (Math.round per langkah). Pesanan Dine-In dikenakan Servis 5% lalu PB1 10% dari (Subtotal + Servis); Take-Away bebas Servis (0%). Seluruh tanggal shift dan grafik 30 hari memakai Asia/Jakarta (WIB)."
+        },
+        "sql": {
+          "question": "Apakah AI Copilot aman terhadap modifikasi database atau kebocoran data antar cabang?",
+          "answer": "Ya. Frontend tidak pernah menghubungi layanan Python secara langsung. Permintaan melewati Spring Boot Gateway dengan RBAC Owner, lalu ai-service memvalidasi query lewat sqlglot agar hanya mengizinkan SELECT dan menyuntikkan filter branch_id sebelum dijalankan pada koneksi database read-only."
+        },
+        "reset": {
+          "question": "Apakah data demo bisa direset jika sudah banyak diubah saat mencoba?",
+          "answer": "Bisa. Data demo direset otomatis setiap hari pukul 03:00 WIB dengan riwayat 30 hari relatif terhadap hari ini. Owner juga dapat menekan tombol Reset Demo kapan saja di workspace untuk memulihkan kondisi awal secara idempoten."
+        }
+      }
+    },
+    "footer": {
+      "tagline": "Portofolio F&B POS & AI Back-Office — Monochrome Counter & Bistro Vermilion.",
+      "linksLabel": "Tautan Cepat",
+      "themeLangNote": "Mendukung mode Terang/Gelap & bilingual ID/EN di seluruh aplikasi.",
+      "copyright": "KopiNusa POS · Dibangun dengan Java 25, Spring Boot 4.2, Vue 3.5 & LangGraph.",
+      "links": {
+        "login": "Login Demo",
+        "pos": "Terminal POS",
+        "dashboard": "Dashboard Owner",
+        "aiCopilot": "AI Copilot",
+        "swagger": "OpenAPI Docs"
+      }
     }
   }
 }
