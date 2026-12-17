@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit",
     "lint": "eslint .",
-    "i18n:check": "node scripts/check-i18n.mjs"
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@lucide/vue": "^1.93.0",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.15.3",
     "@vitejs/plugin-vue": "^6.1.1",

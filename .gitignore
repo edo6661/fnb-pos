@@ -23,6 +23,8 @@ dist-ssr/
 *.local
 .vite/
 coverage/
+test-results/
+playwright-report/
 
 # Python / uv (AI Service)
 __pycache__/
