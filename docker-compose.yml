@@ -71,7 +71,7 @@ services:
       AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-dev-ai-service-secret}
       AI_DATABASE_URL: postgresql://kopinusa_ai_ro:kopinusa_ai_ro_dev@postgres:5432/${DB_NAME:-kopinusa_pos}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       AI_FAKE_LLM: ${AI_FAKE_LLM:-true}
       TZ: Asia/Jakarta
     ports:

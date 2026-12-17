@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
@@ -61,8 +62,12 @@ def _is_valid_uuid(value: str) -> bool:
 
 
 def validate_and_scope_sql(raw_sql: str, branch_id: str | None = None) -> str:
-    """Validate single SELECT query via sqlglot and enforce branch_id filter when scoped."""
-    cleaned = raw_sql.strip().rstrip(";").strip()
+    """Validate single SELECT/UNION query via sqlglot and enforce branch_id filter when scoped."""
+    cleaned = raw_sql.strip()
+    fence_match = re.search(r"```(?:sql)?\s*(.*?)```", cleaned, flags=re.IGNORECASE | re.DOTALL)
+    if fence_match:
+        cleaned = fence_match.group(1).strip()
+    cleaned = cleaned.rstrip(";").strip()
     if not cleaned:
         raise SqlGuardrailError("Empty SQL query is not allowed.")
 
@@ -75,7 +80,7 @@ def validate_and_scope_sql(raw_sql: str, branch_id: str | None = None) -> str:
         raise SqlGuardrailError("Only a single SQL statement is allowed.")
 
     ast = statements[0]
-    if not isinstance(ast, exp.Select):
+    if not isinstance(ast, (exp.Select, exp.Union)):
         raise SqlGuardrailError("Only SELECT queries are permitted.")
 
     for node in ast.walk():
@@ -107,7 +112,12 @@ def validate_and_scope_sql(raw_sql: str, branch_id: str | None = None) -> str:
                 ),
                 expression=exp.Literal.string(branch_id),
             )
-            ast = ast.where(branch_filter, copy=False)
+            if isinstance(ast, exp.Select):
+                ast = ast.where(branch_filter, copy=False)
+            else:
+                for sel in ast.find_all(exp.Select):
+                    sel.where(branch_filter, copy=False)
+                    break
 
     if ast.args.get("limit") is None:
         ast = ast.limit(100)

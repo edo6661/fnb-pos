@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         "postgresql+psycopg://kopinusa_ai_ro:kopinusa_ai_ro_dev@localhost:5433/kopinusa_pos"
     )
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     ai_fake_llm: bool = True
     tz: str = "Asia/Jakarta"
 

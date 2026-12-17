@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any, Literal, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -29,6 +30,29 @@ class CopilotState(TypedDict, total=False):
     chart: ChartPayload | None
     action_card: ActionCardPayload | None
     fallback: bool
+
+
+def _extract_text(content: Any) -> str:
+    """Normalize LangChain AIMessage content (str or Gemini content-block list) to plain text."""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and "text" in item:
+                parts.append(str(item["text"]))
+        return "\n".join(parts).strip()
+    return str(content).strip()
+
+
+def _strip_markdown_fences(raw: str) -> str:
+    cleaned = raw.strip()
+    fence_match = re.search(r"```(?:sql)?\s*(.*?)```", cleaned, flags=re.IGNORECASE | re.DOTALL)
+    if fence_match:
+        return fence_match.group(1).strip()
+    return cleaned.strip("`").strip()
 
 
 def _get_llm() -> ChatGoogleGenerativeAI:
@@ -64,7 +88,7 @@ def intent_router_node(state: CopilotState) -> CopilotState:
                     HumanMessage(content=prompt),
                 ]
             )
-            text = str(msg.content).strip().upper()
+            text = _extract_text(msg.content).upper()
             intent = "out_of_scope" if "OUT_OF_SCOPE" in text else "analytics"
         except Exception:
             intent = classify_intent_heuristic(prompt)
@@ -127,9 +151,7 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
                 HumanMessage(content=prompt),
             ]
         )
-        raw = str(msg.content).strip()
-        if raw.startswith("```"):
-            raw = raw.strip("`").removeprefix("sql").strip()
+        raw = _strip_markdown_fences(_extract_text(msg.content))
         trace.append(f"Read-Only SQL Generator (attempt {attempts}): Gemini SQL")
         return {"generated_sql": raw, "topic": "gemini_sql", "attempts": attempts, "trace": trace}
     except Exception as exc:
@@ -246,7 +268,7 @@ def formatter_node(state: CopilotState) -> CopilotState:
                 ),
             ]
         )
-        answer = str(msg.content).strip()
+        answer = _extract_text(msg.content)
         chart = _auto_chart_from_rows(rows, "Hasil Analitik" if is_id else "Analytics Result")
         trace.append("Response & Chart Formatter: Gemini summary")
         return {

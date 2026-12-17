@@ -330,7 +330,12 @@ test.describe('QA-2: Owner Back-Office, RBAC, AI Copilot & Screenshots', () => {
     await expect(applyBtn).toBeVisible({ timeout: 25_000 })
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '06-ai-copilot.png') })
 
-    // B-002: clicking applyBtn currently hits 500 on draft-restock when actionKey > 64 chars (tracked in F02)
+    await applyBtn.click()
+    await expect(page.getByText(/Sudah Diterapkan|Applied/i).first()).toBeVisible({ timeout: 15_000 })
+    await expect(
+      page.getByRole('button', { name: /Sudah Diterapkan|Applied/i }).first(),
+    ).toBeDisabled()
+
     await assertNoHorizontalOverflow(page)
     guards.assertClean()
   })

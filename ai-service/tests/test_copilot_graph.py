@@ -90,3 +90,17 @@ def test_sql_execution_error_triggers_retries_and_graceful_fallback() -> None:
     assert mocked_exec.call_count == 3  # initial attempt + 2 self-correction retries
     assert body["fallback"] is True
     assert "refine your question" in body["answer"].lower()
+
+
+def test_extract_text_handles_gemini_content_block_lists() -> None:
+    from app.graph import _extract_text, _strip_markdown_fences
+
+    blocks = [
+        {
+            "type": "text",
+            "text": "```sql\nSELECT id, name FROM branches\n```",
+            "extras": {"sig": "x"},
+        }
+    ]
+    extracted = _extract_text(blocks)
+    assert _strip_markdown_fences(extracted) == "SELECT id, name FROM branches"

@@ -81,10 +81,14 @@ public class AiActionUseCase {
                 AuditEventType.STOCK_OPNAME,
                 ownerUserId,
                 ownerUserId,
-                key,
+                safeReferenceId(mutation.mutation().referenceId()),
                 effectiveNotes,
                 toJson(Map.of("stockBefore", mutation.mutation().stockBefore())),
-                toJson(Map.of("stockAfter", mutation.mutation().stockAfter(), "qtyAdded", qty)),
+                toJson(Map.of(
+                        "stockAfter", mutation.mutation().stockAfter(),
+                        "qtyAdded", qty,
+                        "actionKey", key
+                )),
                 null
         ));
 
@@ -143,10 +147,10 @@ public class AiActionUseCase {
                 AuditEventType.PROMO_APPLIED,
                 ownerUserId,
                 ownerUserId,
-                key,
+                safeReferenceId(productId.toString()),
                 effectiveReason,
                 toJson(Map.of("promoDiscountPercent", oldDiscount)),
-                toJson(Map.of("promoDiscountPercent", discountPercent)),
+                toJson(Map.of("promoDiscountPercent", discountPercent, "actionKey", key)),
                 null
         ));
 
@@ -172,6 +176,14 @@ public class AiActionUseCase {
             return true;
         }
         return false;
+    }
+
+    // audit_logs.reference_id is VARCHAR(64); truncate long keys safely while keeping full actionKey in reason/afterState
+    private String safeReferenceId(String referenceId) {
+        if (referenceId == null) {
+            return null;
+        }
+        return referenceId.length() <= 64 ? referenceId : referenceId.substring(0, 64);
     }
 
     private String toJson(Object value) {

@@ -162,4 +162,56 @@ class AiCopilotGatewayTest {
         Product reloaded = productRepository.findByIdWithModifiers(product.id()).orElseThrow();
         assertEquals(15, reloaded.promoDiscountPercent());
     }
+
+    @Test
+    void ownerActionsHandleLongActionKeyOver64Chars() throws Exception {
+        String ownerToken = demoLoginToken("OWNER");
+        Branch bsd = branchRepository.findByCode("BSD").orElseThrow();
+        Product product = productRepository.findAllWithModifiers(null, true).getFirst();
+
+        // matches ai-service format: restock:<branch_uuid>:<product_uuid> (> 64 chars)
+        String longRestockKey = "restock:" + bsd.id() + ":" + product.id();
+        String restockBody = """
+                {
+                  "actionKey": "%s",
+                  "branchId": "%s",
+                  "productId": "%s",
+                  "qty": 5,
+                  "notes": "Long actionKey test"
+                }
+                """.formatted(longRestockKey, bsd.id(), product.id());
+
+        mockMvc.perform(post("/api/v1/ai/actions/draft-restock")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .header("X-Branch-Id", bsd.id().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(restockBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.alreadyApplied").value(false));
+
+        mockMvc.perform(post("/api/v1/ai/actions/draft-restock")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .header("X-Branch-Id", bsd.id().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(restockBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.alreadyApplied").value(true));
+
+        String longPromoKey = "promo:" + UUID.randomUUID() + ":" + product.id();
+        String promoBody = """
+                {
+                  "actionKey": "%s",
+                  "productId": "%s",
+                  "discountPercent": 10,
+                  "reason": "Long promo actionKey test"
+                }
+                """.formatted(longPromoKey, product.id());
+
+        mockMvc.perform(post("/api/v1/ai/actions/promo-discount")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(promoBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.alreadyApplied").value(false));
+    }
 }
