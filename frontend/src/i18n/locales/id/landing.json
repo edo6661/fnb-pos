@@ -2,6 +2,7 @@
   "landing": {
     "nav": {
       "badge": "POS · AI",
+      "screens": "Tampilan Sistem",
       "counterFlow": "Alur Kasir",
       "aiCopilot": "AI Copilot",
       "roles": "Peran & Akses",
@@ -47,6 +48,54 @@
       "pb1Tax": "PB1 (10%)",
       "grandTotal": "Grand Total (IDR)",
       "footerNote": "Pembulatan rupiah penuh · HPP otomatis saat PAID"
+    },
+    "workspacePreview": {
+      "eyebrow": "TAMPILAN SISTEM LANGSUNG",
+      "title": "Lihat ruang kerja KopiNusa yang sesungguhnya.",
+      "subtitle": "Beralih antar empat layar inti—dari terminal kasir hingga analitik laba WIB dan asisten data AI.",
+      "expandButton": "Perbesar",
+      "zoomHint": "Klik gambar untuk memperbesar",
+      "ctaTry": "Coba layar ini",
+      "ctaWorkspace": "Buka Workspace",
+      "roleLabel": "Peran",
+      "tabs": {
+        "pos": {
+          "index": "01",
+          "tabLabel": "01 · Terminal POS",
+          "route": "/pos",
+          "role": "CASHIER",
+          "title": "Terminal POS & Grid Menu KopiNusa",
+          "caption": "Grid menu cepat dengan foto produk, pilihan modifier, keranjang dine-in/take-away, dan proteksi diskon >15%.",
+          "alt": "Tangkapan layar Terminal POS KopiNusa menampilkan grid menu kopi, keranjang pesanan, dan total perhitungan IDR"
+        },
+        "tables": {
+          "index": "02",
+          "tabLabel": "02 · Peta Meja",
+          "route": "/tables",
+          "role": "CASHIER",
+          "title": "Peta Meja Visual Dine-In (Meja 01–12)",
+          "caption": "Pantau status meja kosong dan terisi secara langsung, buka open-bill, serta pindah meja antar tagihan aktif.",
+          "alt": "Tangkapan layar Peta Meja Visual KopiNusa menampilkan status Meja 01 hingga 12 beserta ringkasan tagihan aktif"
+        },
+        "dashboard": {
+          "index": "03",
+          "tabLabel": "03 · Dashboard Laba",
+          "route": "/dashboard",
+          "role": "OWNER",
+          "title": "Dashboard Laba Kotor & HPP WIB",
+          "caption": "Pantau omzet bersih, HPP, margin kotor, dan tren 30 hari Asia/Jakarta dengan ekspor Excel serta PDF.",
+          "alt": "Tangkapan layar Dashboard Owner KopiNusa menampilkan kartu KPI omzet, HPP, margin kotor, dan grafik tren 30 hari WIB"
+        },
+        "copilot": {
+          "index": "04",
+          "tabLabel": "04 · AI Copilot",
+          "route": "/ai-copilot",
+          "role": "OWNER",
+          "title": "Asisten Analitik AI & Bukti Query",
+          "caption": "Ajukan pertanyaan operasional dalam bahasa sehari-hari dengan jejak eksekusi, query SELECT terverifikasi, dan kartu aksi.",
+          "alt": "Tangkapan layar AI Copilot KopiNusa menampilkan percakapan analitik owner, jejak SQL read-only, dan ringkasan data toko"
+        }
+      }
     },
     "counterFlow": {
       "eyebrow": "ALUR OPERASIONAL COUNTER",

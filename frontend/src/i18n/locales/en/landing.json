@@ -2,6 +2,7 @@
   "landing": {
     "nav": {
       "badge": "POS · AI",
+      "screens": "Screens",
       "counterFlow": "Counter Flow",
       "aiCopilot": "AI Copilot",
       "roles": "Roles",
@@ -47,6 +48,54 @@
       "pb1Tax": "PB1 Tax (10%)",
       "grandTotal": "Grand Total (IDR)",
       "footerNote": "Whole-integer IDR · Atomic HPP on PAID"
+    },
+    "workspacePreview": {
+      "eyebrow": "LIVE SYSTEM PREVIEW",
+      "title": "See the actual KopiNusa workspace in action.",
+      "subtitle": "Switch between four core screens—from the front-counter POS to WIB profit analytics and the AI data assistant.",
+      "expandButton": "Expand",
+      "zoomHint": "Click preview to zoom",
+      "ctaTry": "Try this screen",
+      "ctaWorkspace": "Open Workspace",
+      "roleLabel": "Role",
+      "tabs": {
+        "pos": {
+          "index": "01",
+          "tabLabel": "01 · POS Terminal",
+          "route": "/pos",
+          "role": "CASHIER",
+          "title": "KopiNusa POS Terminal & Menu Grid",
+          "caption": "Fast menu grid with product photos, modifier choices, dine-in/take-away cart, and >15% discount PIN protection.",
+          "alt": "KopiNusa POS Terminal screenshot showing coffee menu grid, active order cart, and IDR total calculation"
+        },
+        "tables": {
+          "index": "02",
+          "tabLabel": "02 · Table Map",
+          "route": "/tables",
+          "role": "CASHIER",
+          "title": "Visual Dine-In Table Map (Meja 01–12)",
+          "caption": "Monitor available and occupied tables live, manage open-bill tabs, and move active orders across tables.",
+          "alt": "KopiNusa Visual Table Map screenshot displaying Meja 01 to 12 availability and active open-bill summary"
+        },
+        "dashboard": {
+          "index": "03",
+          "tabLabel": "03 · Profit Dashboard",
+          "route": "/dashboard",
+          "role": "OWNER",
+          "title": "WIB Gross Profit & COGS Dashboard",
+          "caption": "Track net revenue, COGS, gross margin, and 30-day Asia/Jakarta trends with Excel and PDF exports.",
+          "alt": "KopiNusa Owner Dashboard screenshot showing revenue, COGS, gross margin KPIs, and 30-day WIB trend charts"
+        },
+        "copilot": {
+          "index": "04",
+          "tabLabel": "04 · AI Copilot",
+          "route": "/ai-copilot",
+          "role": "OWNER",
+          "title": "AI Analytics Assistant & Query Proof",
+          "caption": "Ask operational questions in plain language with execution traces, verified SELECT queries, and action cards.",
+          "alt": "KopiNusa AI Copilot screenshot showing owner analytics conversation, read-only SQL trace, and store data summary"
+        }
+      }
     },
     "counterFlow": {
       "eyebrow": "COUNTER WORKFLOW",

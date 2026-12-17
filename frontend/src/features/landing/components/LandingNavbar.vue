@@ -11,6 +11,7 @@ const authStore = useAuthStore()
 const mobileMenuOpen = ref(false)
 
 const navLinks = [
+  { href: '#workspace-preview', key: 'landing.nav.screens' },
   { href: '#counter-flow', key: 'landing.nav.counterFlow' },
   { href: '#ai-copilot', key: 'landing.nav.aiCopilot' },
   { href: '#roles', key: 'landing.nav.roles' },
@@ -59,7 +60,7 @@ function closeMobileMenu(): void {
         <!-- Desktop Anchor Links -->
         <nav
           aria-label="Primary"
-          class="hidden items-center gap-1 md:flex"
+          class="hidden items-center gap-1 lg:flex"
         >
           <a
             v-for="item in navLinks"
@@ -89,7 +90,7 @@ function closeMobileMenu(): void {
 
           <button
             type="button"
-            class="motion-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-strong bg-surface text-ink hover:bg-surface-muted md:hidden cursor-pointer"
+            class="motion-press inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-strong bg-surface text-ink hover:bg-surface-muted lg:hidden cursor-pointer"
             :aria-expanded="mobileMenuOpen"
             :aria-label="mobileMenuOpen ? t('landing.nav.menuClose') : t('landing.nav.menuOpen')"
             @click="mobileMenuOpen = !mobileMenuOpen"
@@ -111,7 +112,7 @@ function closeMobileMenu(): void {
       <!-- Mobile Navigation Drawer -->
       <div
         v-if="mobileMenuOpen"
-        class="border-t border-border bg-surface px-4 py-3 md:hidden"
+        class="border-t border-border bg-surface px-4 py-3 lg:hidden"
       >
         <nav
           aria-label="Mobile"
