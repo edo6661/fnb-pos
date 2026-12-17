@@ -9,7 +9,7 @@ This document contains Mermaid diagrams illustrating the runtime architecture, P
 ```mermaid
 flowchart LR
     subgraph Client["Web Browser (Vue 3.5 + TypeScript)"]
-        UI["POS Counter, Table Map & Owner Back-Office<br/>(Pinia + TanStack Query + ECharts + vue-i18n)"]
+        UI["POS Counter, Table Map & Owner Back-Office (Pinia + TanStack Query + ECharts + vue-i18n)"]
     end
 
     subgraph Edge["Nginx Reverse Proxy (:3030 / :80)"]
@@ -18,14 +18,14 @@ flowchart LR
 
     subgraph Core["Spring Boot 4.2 API (:8080)"]
         SEC["Spring Security + JJWT + RBAC + BranchGuard"]
-        UC["Transactional UseCases<br/>(POS, Shift, Void, Inventory, Analytics, AI Gateway)"]
+        UC["Transactional UseCases (POS, Shift, Void, Inventory, Analytics, AI Gateway)"]
         DOM["Pure Domain Calculators & Interfaces"]
         REPO["JPA Repositories & Flyway Migrations"]
     end
 
     subgraph AI["Python AI Service (:8001)"]
         FAPI["FastAPI + Shared Secret Guard"]
-        LG["LangGraph Pipeline<br/>(Router -> SQL Gen -> Guardrail -> Formatter)"]
+        LG["LangGraph Pipeline (Router -> SQL Gen -> Guardrail -> Formatter)"]
         GLOT["sqlglot AST Validator (SELECT-only)"]
     end
 
@@ -34,17 +34,17 @@ flowchart LR
         PGRO["Read-Only Role (kopinusa_ai_ro)"]
     end
 
-    LLM["Google Gemini API<br/>(with Deterministic Fallback)"]
+    LLM["Google Gemini API (with Deterministic Fallback)"]
 
-    UI -->|HTTPS / JSON| NGX
+    UI -->|"HTTPS / JSON"| NGX
     NGX -->|"/api/v1/*"| SEC
     SEC --> UC --> DOM
     UC --> REPO --> PG
     UC -->|"/copilot/chat (X-AI-Secret + branch_id)"| FAPI
     FAPI --> LG --> GLOT
-    LG <-->|Read-Only SQL| PGRO
+    LG <-->|"Read-Only SQL"| PGRO
     PGRO -.-> PG
-    LG <-->|Structured Prompts| LLM
+    LG <-->|"Structured Prompts"| LLM
 ```
 
 ---
@@ -64,7 +64,7 @@ sequenceDiagram
     API->>DB: Save order & items (stock NOT deducted yet)
     API-->>POS: Order created + idempotencyKey (UUID)
 
-    Cashier->>POS: Click "Simulate Payment Success"
+    Cashier->>POS: Click Simulate Payment Success
     POS->>GW: Trigger simulated QRIS settlement
     GW->>API: POST /api/v1/webhooks/qris (X-Signature + idempotencyKey)
     API->>API: Verify HMAC-SHA256 signature
@@ -78,7 +78,7 @@ sequenceDiagram
         API-->>GW: 200 OK (Processed)
     else Duplicate delivery (existing idempotencyKey)
         API->>DB: Insert webhook_logs (200 OK Idempotent Duplicate Ignored)
-        API-->>GW: 200 OK (Duplicate Ignored — zero double deduction)
+        API-->>GW: 200 OK (Duplicate Ignored - zero double deduction)
     end
 
     POS->>API: Poll / fetch updated order
@@ -96,10 +96,10 @@ stateDiagram-v2
     OPEN_BILL --> PENDING_PAYMENT: Resume & Initiate QRIS
     [*] --> PENDING_PAYMENT: Direct QRIS Checkout
     PENDING_PAYMENT --> CANCELLED: Cancel / Change Method
-    PENDING_PAYMENT --> PAID: Webhook Verified (Stock Deducted: SALE)
-    [*] --> PAID: Direct Cash Checkout (Stock Deducted: SALE)
+    PENDING_PAYMENT --> PAID: Webhook Verified (Stock Deducted SALE)
+    [*] --> PAID: Direct Cash Checkout (Stock Deducted SALE)
 
-    PAID --> VOIDED: Supervisor PIN (1234) + Void Reason\n(@Transactional: VOID_RETURN + audit_logs)
+    PAID --> VOIDED: Supervisor PIN 1234 + Void Reason (VOID_RETURN + audit_logs)
 
     note right of PAID
         Cash SALE credits grand_total
@@ -118,20 +118,20 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-    Q["Owner Question + Active Branch Context"] --> GW["Spring Boot AI Gateway<br/>(Verify OWNER Role + Inject branch_id)"]
-    GW --> R["Node 1: Intent Router<br/>(Analytics / Anomaly / Stock / Out-of-Scope)"]
+    Q["Owner Question + Active Branch Context"] --> GW["Spring Boot AI Gateway (Verify OWNER Role + Inject branch_id)"]
+    GW --> R["Node 1: Intent Router (Analytics / Anomaly / Stock / Out-of-Scope)"]
 
-    R -->|Out of Scope| OOS["Polite Store-Operations Redirect"]
-    R -->|In Scope| GEN["Node 2: Read-Only SQL Generator<br/>(Gemini / Deterministic Fallback)"]
+    R -->|"Out of Scope"| OOS["Polite Store-Operations Redirect"]
+    R -->|"In Scope"| GEN["Node 2: Read-Only SQL Generator (Gemini / Deterministic Fallback)"]
 
-    GEN --> VAL["Node 3: sqlglot AST Guardrail<br/>(Allow single SELECT / WITH / UNION only)"]
-    VAL -->|Unsafe / Syntax Error| RETRY{"Retries < 2?"}
-    RETRY -->|Yes| GEN
-    RETRY -->|No| FB["Graceful Fallback Message"]
+    GEN --> VAL["Node 3: sqlglot AST Guardrail (Allow single SELECT / WITH / UNION only)"]
+    VAL -->|"Unsafe / Syntax Error"| RETRY{"Retries < 2?"}
+    RETRY -->|"Yes"| GEN
+    RETRY -->|"No"| FB["Graceful Fallback Message"]
 
-    VAL -->|Valid Read-Only SQL| EXEC["Execute via kopinusa_ai_ro<br/>(PostgreSQL Read-Only Role)"]
-    EXEC -->|DB Error| RETRY
-    EXEC -->|Rows Returned| FMT["Node 4: Response & Chart Formatter<br/>(Summary + ECharts JSON + SQL Trace + HITL Action Cards)"]
+    VAL -->|"Valid Read-Only SQL"| EXEC["Execute via kopinusa_ai_ro (PostgreSQL Read-Only Role)"]
+    EXEC -->|"DB Error"| RETRY
+    EXEC -->|"Rows Returned"| FMT["Node 4: Response & Chart Formatter (Summary + ECharts JSON + SQL Trace + HITL Action Cards)"]
 
-    FMT --> UI["Render in Chat Bubble<br/>(Action Cards mutate ONLY via explicit Spring Boot API click)"]
+    FMT --> UI["Render in Chat Bubble (Action Cards mutate ONLY via explicit Spring Boot API click)"]
 ```
