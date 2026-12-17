@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import Button from './Button.vue'
 import EmptyState from './EmptyState.vue'
@@ -22,27 +23,82 @@ interface Props {
   emptyTitle?: string
   emptyDescription?: string
   pageSize?: number
+  maxHeightClass?: string
+  syncUrlPage?: boolean
+  pageQueryKey?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   loading: false,
   pageSize: 0,
+  maxHeightClass: 'max-h-[58vh]',
+  syncUrlPage: true,
+  pageQueryKey: 'page',
 })
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
-const currentPage = ref(1)
+function parseQueryPage(val: unknown): number {
+  const raw = Array.isArray(val) ? val[0] : val
+  const parsed = Number.parseInt(typeof raw === 'string' ? raw : '', 10)
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1
+}
+
+const isUrlSyncEnabled = computed(() => props.syncUrlPage && props.pageSize > 0)
+
+const currentPage = ref(
+  props.syncUrlPage && props.pageSize > 0 ? parseQueryPage(route.query[props.pageQueryKey]) : 1,
+)
 
 const isPaginated = computed(() => props.pageSize > 0 && props.rows.length > props.pageSize)
 const totalPages = computed(() =>
   props.pageSize > 0 ? Math.max(1, Math.ceil(props.rows.length / props.pageSize)) : 1,
 )
 
+function syncPageToUrl(page: number) {
+  if (!isUrlSyncEnabled.value) return
+  const key = props.pageQueryKey
+  const nextVal = page > 1 ? String(page) : undefined
+  const rawCurrent = route.query[key]
+  const currentVal = Array.isArray(rawCurrent) ? rawCurrent[0] : rawCurrent
+  if ((currentVal ?? undefined) === nextVal) return
+  void router.replace({
+    query: {
+      ...route.query,
+      [key]: nextVal,
+    },
+  })
+}
+
+function setPage(page: number) {
+  const clamped = Math.max(1, Math.min(totalPages.value, page))
+  currentPage.value = clamped
+  syncPageToUrl(clamped)
+}
+
 watch(
-  () => [props.rows.length, props.pageSize],
-  () => {
-    currentPage.value = 1
+  () => route.query[props.pageQueryKey],
+  (raw) => {
+    if (!isUrlSyncEnabled.value) return
+    const parsed = parseQueryPage(raw)
+    if (parsed !== currentPage.value) {
+      currentPage.value = parsed
+    }
   },
+)
+
+// clamp only after loading finishes so ?page=N survives initial [] -> rows hydration
+watch(
+  () => [props.loading, totalPages.value] as const,
+  ([loading, maxPages]) => {
+    if (loading || props.pageSize <= 0) return
+    if (currentPage.value > maxPages) {
+      setPage(maxPages)
+    }
+  },
+  { immediate: true },
 )
 
 const visibleRows = computed(() => {
@@ -96,16 +152,16 @@ function alignClass(align?: 'left' | 'right' | 'center'): string {
 
     <div
       v-else
-      class="overflow-x-auto"
+      :class="cn('overflow-auto', maxHeightClass)"
     >
       <table class="w-full border-collapse text-sm">
-        <thead>
-          <tr class="border-b border-border bg-surface-muted text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        <thead class="sticky top-0 z-10 bg-surface-muted">
+          <tr class="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             <th
               v-for="col in columns"
               :key="col.key"
               scope="col"
-              :class="cn('px-4 py-3', alignClass(col.align), col.widthClass)"
+              :class="cn('border-b border-border bg-surface-muted px-4 py-3', alignClass(col.align), col.widthClass)"
             >
               {{ col.label }}
             </th>
@@ -163,7 +219,7 @@ function alignClass(align?: 'left' | 'right' | 'center'): string {
           variant="outline"
           size="sm"
           :disabled="currentPage <= 1"
-          @click="currentPage = Math.max(1, currentPage - 1)"
+          @click="setPage(currentPage - 1)"
         >
           <ChevronLeft class="h-4 w-4" />
           {{ t('table.prev') }}
@@ -172,7 +228,7 @@ function alignClass(align?: 'left' | 'right' | 'center'): string {
           variant="outline"
           size="sm"
           :disabled="currentPage >= totalPages"
-          @click="currentPage = Math.min(totalPages, currentPage + 1)"
+          @click="setPage(currentPage + 1)"
         >
           {{ t('table.next') }}
           <ChevronRight class="h-4 w-4" />

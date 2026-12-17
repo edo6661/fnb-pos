@@ -129,6 +129,7 @@ function openArchiveConfirm(item: DiningTable): void {
         :columns="columns"
         :rows="tablesQuery.data.value ?? []"
         :loading="tablesQuery.isLoading.value"
+        :page-size="15"
         :empty-title="t('master.tables.emptyTitle')"
         :empty-description="t('master.tables.emptyDesc')"
       >

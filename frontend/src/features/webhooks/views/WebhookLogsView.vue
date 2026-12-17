@@ -228,6 +228,7 @@ function truncateUuid(id: string): string {
         :columns="columns"
         :rows="rows"
         :loading="webhookQuery.isLoading.value"
+        :page-size="15"
         :empty-title="t('webhooks.empty.title')"
         :empty-description="t('webhooks.empty.description')"
       >

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import {
   AlertTriangle,
@@ -36,10 +37,38 @@ import RestockModal from '../components/RestockModal.vue'
 import StockOpnameTab from '../components/StockOpnameTab.vue'
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 
 type InventoryTab = 'stocks' | 'mutations' | 'opname'
-const activeTab = ref<InventoryTab>('stocks')
+
+function parseTab(val: unknown): InventoryTab {
+  const raw = Array.isArray(val) ? val[0] : val
+  if (raw === 'mutations' || raw === 'opname') return raw
+  return 'stocks'
+}
+
+const activeTab = ref<InventoryTab>(parseTab(route.query.tab))
+
+watch(
+  () => route.query.tab,
+  (nextTab) => {
+    activeTab.value = parseTab(nextTab)
+  },
+)
+
+async function selectTab(tab: InventoryTab) {
+  if (activeTab.value === tab) return
+  await router.replace({
+    query: {
+      ...route.query,
+      tab: tab === 'stocks' ? undefined : tab,
+      page: undefined,
+    },
+  })
+  activeTab.value = tab
+}
 
 const stockSearch = ref('')
 const lowStockOnly = ref(false)
@@ -261,7 +290,7 @@ function clearMutationFilters(): void {
               : 'bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink',
           )
         "
-        @click="activeTab = 'stocks'"
+        @click="selectTab('stocks')"
       >
         <Boxes class="h-4 w-4" />
         {{ t('inventory.tabs.stocks') }}
@@ -279,7 +308,7 @@ function clearMutationFilters(): void {
               : 'bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink',
           )
         "
-        @click="activeTab = 'mutations'"
+        @click="selectTab('mutations')"
       >
         <History class="h-4 w-4" />
         {{ t('inventory.tabs.mutations') }}
@@ -297,7 +326,7 @@ function clearMutationFilters(): void {
               : 'bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink',
           )
         "
-        @click="activeTab = 'opname'"
+        @click="selectTab('opname')"
       >
         <ClipboardCheck class="h-4 w-4" />
         {{ t('inventory.tabs.opname') }}
@@ -341,6 +370,7 @@ function clearMutationFilters(): void {
         :columns="stockColumns"
         :rows="stocks"
         :loading="stocksQuery.isLoading.value"
+        :page-size="15"
         :row-key="(row) => `${row.branchId}-${row.productId}`"
         :empty-title="t('inventory.empty.title')"
         :empty-description="t('inventory.empty.description')"

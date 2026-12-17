@@ -214,6 +214,7 @@ function calcMarginPercent(item: MenuItem): string {
       :columns="columns"
       :rows="filteredMenus"
       :loading="menusQuery.isLoading.value"
+      :page-size="15"
       :empty-title="t('master.menus.emptyTitle')"
       :empty-description="t('master.menus.emptyDesc')"
     >

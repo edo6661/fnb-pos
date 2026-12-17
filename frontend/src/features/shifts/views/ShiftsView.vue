@@ -266,6 +266,7 @@ function handleShiftClosed(): void {
         :columns="columns"
         :rows="shifts"
         :loading="!authStore.isAllBranchesMode && shiftsQuery.isLoading.value"
+        :page-size="15"
         :empty-title="t('shifts.emptyHistory.title')"
         :empty-description="t('shifts.emptyHistory.description')"
       >
