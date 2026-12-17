@@ -200,8 +200,8 @@ const grandTotal = computed(() =>
                 )
               "
             >
-              <div class="flex items-start justify-between gap-2 border-b border-dashed border-border-strong pb-3">
-                <div class="min-w-0">
+              <div class="border-b border-dashed border-border-strong pb-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 font-sans text-xs font-bold text-ink">
                     <Receipt
                       class="h-3.5 w-3.5 shrink-0 text-accent"
@@ -209,17 +209,17 @@ const grandTotal = computed(() =>
                     />
                     <span>{{ t('app.brand') }}</span>
                   </div>
-                  <p class="mt-1 truncate text-ink-muted">
-                    {{ orderType === 'DINE_IN' ? t('landing.receipt.branchDineIn') : t('landing.receipt.branchTakeAway') }}
-                  </p>
-                  <p class="mt-0.5 truncate text-ink-subtle">
-                    {{ t('landing.receipt.orderNumber') }}
-                  </p>
+                  <StatusBadge
+                    variant="success"
+                    :label="t('landing.receipt.qrisBadge')"
+                  />
                 </div>
-                <StatusBadge
-                  variant="success"
-                  :label="t('landing.receipt.qrisBadge')"
-                />
+                <p class="mt-1.5 text-ink-muted">
+                  {{ orderType === 'DINE_IN' ? t('landing.receipt.branchDineIn') : t('landing.receipt.branchTakeAway') }}
+                </p>
+                <p class="mt-0.5 text-ink-subtle">
+                  {{ t('landing.receipt.orderNumber') }}
+                </p>
               </div>
 
               <p class="mt-2.5 text-ink-subtle">
