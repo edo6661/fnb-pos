@@ -306,7 +306,7 @@ function formatSignedUnit(val: number): string {
                     min="0"
                     step="1"
                     :aria-label="`${t('inventory.opname.colPhysicalStock')} ${row.item.productName}`"
-                    class="h-9 w-24 rounded-lg border border-border-strong bg-surface px-2.5 text-right font-mono text-sm tabular-nums text-ink focus:border-ink focus:outline-none"
+                    class="h-9 w-24 rounded-lg border border-border-strong bg-surface px-2.5 text-right font-mono text-sm tabular-nums text-ink focus:border-accent focus:outline-none"
                   >
                 </td>
                 <td class="px-4 py-3 text-right font-mono tabular-nums">
@@ -344,7 +344,7 @@ function formatSignedUnit(val: number): string {
                     v-model="itemNotesMap[row.item.productId]"
                     type="text"
                     :placeholder="t('inventory.opname.itemNotePlaceholder')"
-                    class="h-9 w-40 rounded-lg border border-border bg-surface px-2.5 text-xs text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+                    class="h-9 w-40 rounded-lg border border-border bg-surface px-2.5 text-xs text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
                   >
                 </td>
               </tr>
@@ -367,7 +367,7 @@ function formatSignedUnit(val: number): string {
             v-model="batchNotes"
             type="text"
             :placeholder="t('inventory.opname.batchNotesPlaceholder')"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
           >
         </div>
 

@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import {
   Armchair,
   BookmarkCheck,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   Minus,
   Percent,
@@ -99,7 +101,7 @@ const canCheckout = computed(() => {
   return true
 })
 
-const discountPresets = [0, 5, 10, 15, 20]
+const discountExpanded = ref(false)
 
 function applyCustomDiscount(): void {
   const raw = Number(customDiscountInput.value.replace(/[^\d]/g, ''))
@@ -287,8 +289,8 @@ function applyCustomDiscount(): void {
             <button
               v-if="!activeOrder"
               type="button"
-              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-danger-bg hover:text-danger-ink cursor-pointer"
-              :aria-label="t('actions.clear')"
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-danger-bg hover:text-danger-ink cursor-pointer"
+              :aria-label="t('pos.cart.removeItem')"
               @click="emit('removeItem', item.lineKey)"
             >
               <Trash2 class="h-4 w-4" />
@@ -302,8 +304,8 @@ function applyCustomDiscount(): void {
             >
               <button
                 type="button"
-                class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong bg-surface text-ink hover:bg-surface-muted cursor-pointer"
-                :aria-label="t('pos.modifierModal.qtyLabel')"
+                class="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface text-ink hover:bg-surface-muted cursor-pointer"
+                :aria-label="t('pos.cart.decreaseQty')"
                 @click="emit('decrementQty', item.lineKey)"
               >
                 <Minus class="h-3.5 w-3.5" />
@@ -314,8 +316,8 @@ function applyCustomDiscount(): void {
               <button
                 type="button"
                 :disabled="item.qty >= item.stockQty"
-                class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong bg-surface text-ink hover:bg-surface-muted disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                :aria-label="t('pos.modifierModal.qtyLabel')"
+                class="flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-surface text-ink hover:bg-surface-muted disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                :aria-label="t('pos.cart.increaseQty')"
                 @click="emit('incrementQty', item.lineKey)"
               >
                 <Plus class="h-3.5 w-3.5" />
@@ -383,91 +385,118 @@ function applyCustomDiscount(): void {
       </div>
     </div>
 
-    <!-- Manual Discount Control (new orders only) -->
+    <!-- Manual Discount Control (collapsed behind toggle pill until clicked, new orders only) -->
     <div
       v-if="!activeOrder && items.length > 0"
-      class="space-y-2 border-t border-border bg-surface-muted/30 px-4 py-3"
+      class="border-t border-border bg-surface-muted/30 px-4 py-2.5"
     >
-      <div class="flex items-center justify-between gap-2">
+      <button
+        type="button"
+        class="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-1 text-left cursor-pointer"
+        :aria-expanded="discountExpanded || discountPercent > 0"
+        @click="discountExpanded = !discountExpanded"
+      >
         <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
           <Percent class="h-3.5 w-3.5 text-accent" />
           {{ t('pos.discount.label') }}
+          <span
+            v-if="discountPercent > 0"
+            class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-accent tabular-nums"
+          >
+            -{{ discountPercent }}%
+          </span>
         </span>
-        <span
-          v-if="discountPercent > 15 && discountPinApproved"
-          class="inline-flex items-center gap-1 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success-ink"
-        >
-          <ShieldCheck class="h-3 w-3" />
-          {{ t('pos.discount.pinApproved') }}
+        <span class="inline-flex items-center gap-1.5">
+          <span
+            v-if="discountPercent > 15 && discountPinApproved"
+            class="inline-flex items-center gap-1 rounded-full bg-success-bg px-2 py-0.5 text-[11px] font-medium text-success-ink"
+          >
+            <ShieldCheck class="h-3 w-3" />
+            {{ t('pos.discount.pinApproved') }}
+          </span>
+          <ChevronUp
+            v-if="discountExpanded || discountPercent > 0"
+            class="h-4 w-4 text-ink-muted"
+          />
+          <ChevronDown
+            v-else
+            class="h-4 w-4 text-ink-muted"
+          />
         </span>
-        <span
-          v-else
-          class="text-[11px] text-ink-subtle"
+      </button>
+
+      <div
+        v-if="discountExpanded || discountPercent > 0"
+        class="mt-2 space-y-2 pb-1"
+      >
+        <p
+          v-if="!(discountPercent > 15 && discountPinApproved)"
+          class="text-xs text-ink-subtle"
         >
           {{ t('pos.discount.pinThresholdHint') }}
-        </span>
-      </div>
+        </p>
 
-      <div class="flex flex-wrap gap-1.5">
-        <button
-          v-for="pct in discountPresets"
-          :key="pct"
-          type="button"
-          class="motion-press min-h-8 rounded-lg border px-2.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer"
-          :class="
-            discountPercent === pct
-              ? 'border-primary bg-primary text-primary-fg'
-              : 'border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink'
-          "
-          @click="emit('applyDiscount', pct)"
-        >
-          {{ pct === 0 ? t('pos.discount.none') : `${pct}%` }}
-        </button>
-      </div>
-
-      <form
-        class="flex items-center gap-1.5"
-        @submit.prevent="applyCustomDiscount"
-      >
-        <div class="inline-flex rounded-lg border border-border bg-surface p-0.5 text-xs">
+        <div class="flex flex-wrap gap-1.5">
           <button
+            v-for="pct in [0, 5, 10, 15, 20]"
+            :key="pct"
             type="button"
-            class="rounded-md px-2 py-1 font-semibold transition-colors cursor-pointer"
-            :class="discountMode === 'percent' ? 'bg-primary text-primary-fg' : 'text-ink-muted'"
-            @click="discountMode = 'percent'"
+            class="motion-press min-h-11 rounded-lg border px-3 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer"
+            :class="
+              discountPercent === pct
+                ? 'border-primary bg-primary text-primary-fg'
+                : 'border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink'
+            "
+            @click="emit('applyDiscount', pct)"
           >
-            %
-          </button>
-          <button
-            type="button"
-            class="rounded-md px-2 py-1 font-semibold transition-colors cursor-pointer"
-            :class="discountMode === 'amount' ? 'bg-primary text-primary-fg' : 'text-ink-muted'"
-            @click="discountMode = 'amount'"
-          >
-            Rp
+            {{ pct === 0 ? t('pos.discount.none') : `${pct}%` }}
           </button>
         </div>
 
-        <input
-          v-model="customDiscountInput"
-          type="text"
-          inputmode="numeric"
-          :placeholder="
-            discountMode === 'percent'
-              ? t('pos.discount.percentPlaceholder')
-              : t('pos.discount.amountPlaceholder')
-          "
-          class="h-8 min-w-0 flex-1 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink tabular-nums focus:border-accent focus:outline-none"
+        <form
+          class="flex items-center gap-1.5"
+          @submit.prevent="applyCustomDiscount"
         >
-        <Button
-          type="submit"
-          variant="secondary"
-          size="sm"
-          :disabled="!customDiscountInput.trim()"
-        >
-          {{ t('pos.discount.apply') }}
-        </Button>
-      </form>
+          <div class="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface p-0.5 text-xs">
+            <button
+              type="button"
+              class="min-h-9 min-w-9 rounded-md px-2 py-1 font-semibold transition-colors cursor-pointer"
+              :class="discountMode === 'percent' ? 'bg-primary text-primary-fg' : 'text-ink-muted'"
+              @click="discountMode = 'percent'"
+            >
+              %
+            </button>
+            <button
+              type="button"
+              class="min-h-9 min-w-9 rounded-md px-2 py-1 font-semibold transition-colors cursor-pointer"
+              :class="discountMode === 'amount' ? 'bg-primary text-primary-fg' : 'text-ink-muted'"
+              @click="discountMode = 'amount'"
+            >
+              Rp
+            </button>
+          </div>
+
+          <input
+            v-model="customDiscountInput"
+            type="text"
+            inputmode="numeric"
+            :placeholder="
+              discountMode === 'percent'
+                ? t('pos.discount.percentPlaceholder')
+                : t('pos.discount.amountPlaceholder')
+            "
+            class="min-h-11 min-w-0 flex-1 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink tabular-nums focus:border-accent focus:outline-none"
+          >
+          <Button
+            type="submit"
+            variant="secondary"
+            size="md"
+            :disabled="!customDiscountInput.trim()"
+          >
+            {{ t('pos.discount.apply') }}
+          </Button>
+        </form>
+      </div>
     </div>
 
     <!-- Totals & Actions -->

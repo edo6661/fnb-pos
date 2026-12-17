@@ -22,7 +22,7 @@ export function dismissToast(id: number): void {
   }
 }
 
-export function notify(message: string, variant: ToastVariant = 'info', durationMs = 3500): void {
+function pushToast(message: string, variant: ToastVariant = 'info', durationMs = 3500): void {
   const id = nextId++
   toastState.items.push({ id, message, variant })
   if (toastState.items.length > MAX_TOASTS) {
@@ -32,3 +32,11 @@ export function notify(message: string, variant: ToastVariant = 'info', duration
     window.setTimeout(() => dismissToast(id), durationMs)
   }
 }
+
+export const notify = Object.assign(pushToast, {
+  info: (message: string, durationMs = 3500) => pushToast(message, 'info', durationMs),
+  success: (message: string, durationMs = 3500) => pushToast(message, 'success', durationMs),
+  warning: (message: string, durationMs = 3500) => pushToast(message, 'warning', durationMs),
+  danger: (message: string, durationMs = 3500) => pushToast(message, 'danger', durationMs),
+  error: (message: string, durationMs = 3500) => pushToast(message, 'danger', durationMs),
+})

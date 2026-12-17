@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { AlertTriangle, Bot, User } from '@lucide/vue'
 import { InlineAlert, StatusBadge } from '@/components/ui'
@@ -16,6 +17,25 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+function normalizeIdrCommas(text: string): string {
+  return text.replace(/Rp\s+(\d{1,3}(?:,\d{3})+)/g, (_match, num: string) => {
+    return `Rp ${num.replace(/,/g, '.')}`
+  })
+}
+
+const formattedSegments = computed(() => {
+  const raw = normalizeIdrCommas(props.message.content ?? '')
+  const parts = raw.split(/(\*\*[^*]+\*\*)/g)
+  return parts
+    .filter((part) => part.length > 0)
+    .map((part) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return { text: part.slice(2, -2), bold: true }
+      }
+      return { text: part, bold: false }
+    })
+})
 
 function onActionApplied(payload: { message: string; referenceId: string | null }): void {
   emit('actionApplied', {
@@ -80,7 +100,16 @@ function onActionApplied(payload: { message: string; referenceId: string | null 
         v-if="message.content"
         class="whitespace-pre-wrap text-sm leading-relaxed text-ink"
       >
-        {{ message.content }}
+        <template
+          v-for="(seg, idx) in formattedSegments"
+          :key="idx"
+        >
+          <strong
+            v-if="seg.bold"
+            class="font-semibold text-ink"
+          >{{ seg.text }}</strong>
+          <span v-else>{{ seg.text }}</span>
+        </template>
       </p>
 
       <InlineAlert

@@ -10,6 +10,7 @@
       "pillTitle": "Coba dalam 2 Menit",
       "subtitle": "{done} dari {total} langkah selesai",
       "collapse": "Perkecil panduan",
+      "dismiss": "Sembunyikan permanen",
       "toggleStep": "Tandai langkah selesai",
       "ownerHint": "Memerlukan login Owner — klik untuk beralih peran",
       "steps": {

@@ -92,7 +92,7 @@ function handleMoveOccupied(table: DiningTable): void {
           @click="tablesQuery.refetch()"
         >
           <RefreshCw class="h-3.5 w-3.5" />
-          {{ t('queryError.retry') }}
+          {{ t('actions.refresh') }}
         </Button>
       </div>
     </div>

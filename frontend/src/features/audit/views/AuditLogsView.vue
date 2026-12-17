@@ -119,7 +119,7 @@ function clearFilters(): void {
         @click="auditQuery.refetch()"
       >
         <RefreshCw class="h-4 w-4" />
-        {{ t('actions.retry') }}
+        {{ t('actions.refresh') }}
       </Button>
     </div>
 
@@ -132,7 +132,7 @@ function clearFilters(): void {
           </label>
           <select
             v-model="filters.eventType"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
           >
             <option value="">
               {{ t('audit.filters.allEvents') }}
@@ -154,7 +154,7 @@ function clearFilters(): void {
           <input
             v-model="filters.fromDate"
             type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
           >
         </div>
 
@@ -165,7 +165,7 @@ function clearFilters(): void {
           <input
             v-model="filters.toDate"
             type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
           >
         </div>
 

@@ -125,7 +125,7 @@ function truncateUuid(id: string): string {
         @click="webhookQuery.refetch()"
       >
         <RefreshCw class="h-4 w-4" />
-        {{ t('actions.retry') }}
+        {{ t('actions.refresh') }}
       </Button>
     </div>
 
@@ -138,7 +138,7 @@ function truncateUuid(id: string): string {
           </label>
           <select
             v-model="filters.signatureStatus"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             @change="filters.page = 0"
           >
             <option value="">
@@ -159,7 +159,7 @@ function truncateUuid(id: string): string {
           </label>
           <select
             v-model="filters.duplicate"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             @change="filters.page = 0"
           >
             <option value="">
@@ -181,7 +181,7 @@ function truncateUuid(id: string): string {
           <input
             v-model="filters.fromDate"
             type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             @change="filters.page = 0"
           >
         </div>
@@ -193,7 +193,7 @@ function truncateUuid(id: string): string {
           <input
             v-model="filters.toDate"
             type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             @change="filters.page = 0"
           >
         </div>

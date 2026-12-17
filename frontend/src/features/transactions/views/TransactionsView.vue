@@ -279,13 +279,13 @@ function handleVoided(): void {
             {{ row.orderNumber }}
           </div>
           <div class="text-[11px] text-ink-muted">
-            {{ row.orderType === 'DINE_IN' ? t('pos.orderType.dineIn') : t('pos.orderType.takeAway') }}
+            {{ t(`pos.orderType.${row.orderType}`) }}
           </div>
         </div>
       </template>
 
       <template #cell-createdAt="{ row }">
-        <span class="font-mono text-xs text-ink-muted tabular-nums">
+        <span class="font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap">
           {{ formatWIB(row.createdAt, 'datetime') }}
         </span>
       </template>
@@ -316,7 +316,7 @@ function handleVoided(): void {
           />
           <p
             v-if="row.status === 'VOIDED' && row.voidReason"
-            class="max-w-[180px] truncate text-[11px] text-danger"
+            class="max-w-[180px] truncate text-[11px] text-danger-ink"
             :title="row.voidReason"
           >
             {{ row.voidReason }}

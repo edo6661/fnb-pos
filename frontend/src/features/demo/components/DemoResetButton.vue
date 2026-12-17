@@ -33,11 +33,12 @@ async function handleConfirmReset(): Promise<void> {
 <template>
   <button
     type="button"
-    class="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink-muted transition-colors hover:border-border-strong hover:bg-surface-muted hover:text-ink cursor-pointer"
+    class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink-muted transition-colors hover:border-border-strong hover:bg-surface-muted hover:text-ink cursor-pointer"
     :title="t('demo.resetTooltip')"
+    :aria-label="t('demo.resetButton')"
     @click="dialogOpen = true"
   >
-    <RotateCcw class="h-3.5 w-3.5" />
+    <RotateCcw class="h-4 w-4" />
     <span class="hidden sm:inline">{{ t('demo.resetButton') }}</span>
   </button>
 

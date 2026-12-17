@@ -12,16 +12,22 @@ import {
 } from '@lucide/vue'
 import { useAuthStore } from '@/stores/authStore'
 
-const STORAGE_OPEN_KEY = 'kopinusa:quick-tour-open'
 const STORAGE_DONE_KEY = 'kopinusa:quick-tour-done'
+
+interface Props {
+  open: boolean
+}
+
+defineProps<Props>()
+
+const emit = defineEmits<{
+  'update:open': [value: boolean]
+  dismiss: []
+}>()
 
 const { t } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
-
-const isOpen = ref(
-  typeof window !== 'undefined' && localStorage.getItem(STORAGE_OPEN_KEY) === 'true',
-)
 
 const completedSteps = ref<string[]>(loadCompleted())
 
@@ -32,13 +38,6 @@ function loadCompleted(): string[] {
     return raw ? (JSON.parse(raw) as string[]) : []
   } catch {
     return []
-  }
-}
-
-function toggleOpen(next: boolean): void {
-  isOpen.value = next
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(STORAGE_OPEN_KEY, String(next))
   }
 }
 
@@ -107,26 +106,12 @@ async function goToStep(step: TourStep): Promise<void> {
 </script>
 
 <template>
-  <div class="fixed right-4 bottom-4 z-40 print:hidden sm:right-6 sm:bottom-6">
-    <!-- Collapsed Floating Pill -->
-    <button
-      v-if="!isOpen"
-      type="button"
-      class="motion-press flex min-h-11 items-center gap-2 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-lg transition-colors hover:border-accent hover:text-accent cursor-pointer"
-      @click="toggleOpen(true)"
-    >
-      <Sparkles class="h-4 w-4 text-accent" />
-      <span>{{ t('demo.tour.pillTitle') }}</span>
-      <span class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-accent">
-        {{ completedCount }}/4
-      </span>
-    </button>
-
+  <div
+    v-if="open"
+    class="fixed right-4 bottom-4 z-40 print:hidden sm:right-6 sm:bottom-6"
+  >
     <!-- Expanded Quick Tour Card -->
-    <div
-      v-else
-      class="w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-xl"
-    >
+    <div class="w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-xl">
       <div class="flex items-center justify-between border-b border-border bg-surface-muted/70 px-4 py-3">
         <div class="flex items-center gap-2">
           <Sparkles class="h-4 w-4 text-accent" />
@@ -134,7 +119,7 @@ async function goToStep(step: TourStep): Promise<void> {
             <p class="text-sm font-bold text-ink">
               {{ t('demo.tour.pillTitle') }}
             </p>
-            <p class="text-[11px] text-ink-muted">
+            <p class="text-xs text-ink-muted">
               {{ t('demo.tour.subtitle', { done: completedCount, total: 4 }) }}
             </p>
           </div>
@@ -142,17 +127,17 @@ async function goToStep(step: TourStep): Promise<void> {
         <div class="flex items-center gap-1">
           <button
             type="button"
-            class="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
+            class="flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
             :aria-label="t('demo.tour.collapse')"
-            @click="toggleOpen(false)"
+            @click="emit('update:open', false)"
           >
             <ChevronDown class="h-4 w-4" />
           </button>
           <button
             type="button"
-            class="flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
+            class="flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
             :aria-label="t('actions.close')"
-            @click="toggleOpen(false)"
+            @click="emit('update:open', false)"
           >
             <X class="h-4 w-4" />
           </button>
@@ -207,6 +192,16 @@ async function goToStep(step: TourStep): Promise<void> {
           </button>
         </li>
       </ul>
+
+      <div class="flex items-center justify-end border-t border-border bg-surface-muted/40 px-3 py-2">
+        <button
+          type="button"
+          class="min-h-9 rounded-md px-2.5 text-xs font-medium text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
+          @click="emit('dismiss')"
+        >
+          {{ t('demo.tour.dismiss') }}
+        </button>
+      </div>
     </div>
   </div>
 </template>

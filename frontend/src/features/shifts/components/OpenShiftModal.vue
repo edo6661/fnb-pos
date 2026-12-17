@@ -121,7 +121,7 @@ const onSubmit = handleSubmit(async (values) => {
         >
         <p
           v-if="errors.openingCash"
-          class="text-xs font-medium text-danger"
+          class="text-xs font-medium text-danger-ink"
         >
           {{ errors.openingCash }}
         </p>

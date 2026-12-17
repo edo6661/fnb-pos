@@ -217,7 +217,7 @@ function refreshAll(): void {
           <p class="text-xs font-medium text-ink-muted">
             {{ t('shifts.fields.voidedCashSales') }}
           </p>
-          <p class="mt-1 font-mono text-base font-bold text-danger tabular-nums">
+          <p class="mt-1 font-mono text-base font-bold text-danger-ink tabular-nums">
             {{ formatIDR(currentShift.voidedCashSales) }}
           </p>
         </div>
@@ -318,10 +318,10 @@ function refreshAll(): void {
               class="font-mono font-semibold tabular-nums"
               :class="
                 row.variance === 0
-                  ? 'text-success'
+                  ? 'text-success-ink'
                   : row.variance < 0
-                    ? 'text-danger'
-                    : 'text-warning'
+                    ? 'text-danger-ink'
+                    : 'text-warning-ink'
               "
             >
               {{ formatVariance(row.variance) }}

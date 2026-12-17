@@ -1,19 +1,22 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { cn } from '@/lib/cn'
 
 export type StatusBadgeVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'accent'
 
 interface Props {
   variant?: StatusBadgeVariant
-  label: string
+  tone?: StatusBadgeVariant
+  label?: string
   dot?: boolean
   class?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  variant: 'neutral',
   dot: true,
 })
+
+const resolvedVariant = computed<StatusBadgeVariant>(() => props.variant ?? props.tone ?? 'neutral')
 
 const variantMap: Record<StatusBadgeVariant, string> = {
   success: 'bg-success-bg text-success-ink border-success-border',
@@ -37,16 +40,16 @@ const dotMap: Record<StatusBadgeVariant, string> = {
     :class="
       cn(
         'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium leading-tight whitespace-nowrap',
-        variantMap[variant],
+        variantMap[resolvedVariant],
         props.class,
       )
     "
   >
     <span
       v-if="dot"
-      :class="cn('h-1.5 w-1.5 rounded-full shrink-0', dotMap[variant])"
+      :class="cn('h-1.5 w-1.5 rounded-full shrink-0', dotMap[resolvedVariant])"
       aria-hidden="true"
     />
-    <span>{{ label }}</span>
+    <span><slot>{{ label }}</slot></span>
   </span>
 </template>

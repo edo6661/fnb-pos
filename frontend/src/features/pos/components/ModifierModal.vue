@@ -184,7 +184,7 @@ function handleConfirm(): void {
     >
       <InlineAlert
         v-if="validationError"
-        tone="danger"
+        variant="danger"
         :message="validationError"
       />
 
@@ -261,7 +261,7 @@ function handleConfirm(): void {
             variant="outline"
             size="icon"
             :disabled="qty <= 1"
-            :aria-label="t('pos.modifierModal.qtyLabel')"
+            :aria-label="t('pos.cart.decreaseQty')"
             @click="decrementQty"
           >
             <Minus class="h-4 w-4" />
@@ -273,7 +273,7 @@ function handleConfirm(): void {
             variant="outline"
             size="icon"
             :disabled="qty >= item.stockQty"
-            :aria-label="t('pos.modifierModal.qtyLabel')"
+            :aria-label="t('pos.cart.increaseQty')"
             @click="incrementQty"
           >
             <Plus class="h-4 w-4" />

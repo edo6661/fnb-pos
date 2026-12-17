@@ -18,6 +18,7 @@ import {
   Menu,
   ReceiptText,
   ShoppingBag,
+  Sparkles,
   UtensilsCrossed,
   Webhook,
   X,
@@ -35,7 +36,21 @@ const router = useRouter()
 const authStore = useAuthStore()
 const queryClient = useQueryClient()
 
+const TOUR_DISMISSED_KEY = 'kopinusa:quick-tour-dismissed'
+
 const mobileMenuOpen = ref(false)
+const quickTourOpen = ref(false)
+const quickTourDismissed = ref(
+  typeof window !== 'undefined' && localStorage.getItem(TOUR_DISMISSED_KEY) === 'true',
+)
+
+function dismissQuickTour(): void {
+  quickTourOpen.value = false
+  quickTourDismissed.value = true
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(TOUR_DISMISSED_KEY, 'true')
+  }
+}
 
 interface NavItem {
   to: string
@@ -129,7 +144,7 @@ function closeMobileMenu(): void {
 
         <button
           type="button"
-          class="flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink lg:hidden cursor-pointer"
+          class="flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink lg:hidden cursor-pointer"
           :aria-label="t('nav.user.closeMenu')"
           @click="closeMobileMenu"
         >
@@ -202,9 +217,29 @@ function closeMobileMenu(): void {
         </div>
       </nav>
 
+      <!-- Docked Quick Tour Trigger -->
+      <div
+        v-if="!quickTourDismissed"
+        class="border-t border-border px-3 py-2.5"
+      >
+        <button
+          type="button"
+          class="motion-press flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-border-strong bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent cursor-pointer"
+          @click="quickTourOpen = !quickTourOpen; closeMobileMenu()"
+        >
+          <span class="flex items-center gap-2">
+            <Sparkles class="h-4 w-4 shrink-0 text-accent" />
+            <span>{{ t('demo.tour.pillTitle') }}</span>
+          </span>
+          <span class="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-accent">
+            2m
+          </span>
+        </button>
+      </div>
+
       <!-- User Footer -->
       <div class="border-t border-border p-3">
-        <div class="flex items-center justify-between gap-2 rounded-lg bg-surface-muted/60 px-3 py-2.5">
+        <div class="flex items-center justify-between gap-2 rounded-lg bg-surface-muted/60 px-3 py-2">
           <div class="min-w-0">
             <p class="truncate text-sm font-semibold text-ink">
               {{ authStore.user?.fullName }}
@@ -215,7 +250,7 @@ function closeMobileMenu(): void {
           </div>
           <button
             type="button"
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-danger-bg hover:text-danger-ink cursor-pointer"
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-danger-bg hover:text-danger-ink cursor-pointer"
             :title="t('nav.user.logout')"
             :aria-label="t('nav.user.logout')"
             @click="handleLogout"
@@ -229,11 +264,11 @@ function closeMobileMenu(): void {
     <!-- Main Column -->
     <div class="flex min-w-0 flex-1 flex-col">
       <!-- Topbar -->
-      <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
-        <div class="flex items-center gap-3">
+      <header class="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-border bg-surface px-3 sm:gap-3 sm:px-6">
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
-            class="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted lg:hidden cursor-pointer"
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted lg:hidden cursor-pointer"
             :aria-label="t('nav.user.openMenu')"
             @click="mobileMenuOpen = true"
           >
@@ -241,8 +276,8 @@ function closeMobileMenu(): void {
           </button>
 
           <!-- Branch Switcher -->
-          <div class="flex items-center gap-2">
-            <Building2 class="hidden h-4 w-4 text-ink-muted sm:block" />
+          <div class="flex min-w-0 items-center gap-2">
+            <Building2 class="hidden h-4 w-4 shrink-0 text-ink-muted sm:block" />
             <label
               for="branch-switcher"
               class="sr-only"
@@ -254,7 +289,7 @@ function closeMobileMenu(): void {
               <select
                 id="branch-switcher"
                 :value="authStore.activeBranchId ?? 'ALL'"
-                class="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium text-ink focus:border-accent focus:outline-none cursor-pointer"
+                class="min-h-11 max-w-[136px] truncate rounded-lg border border-border-strong bg-surface px-2.5 text-sm font-medium text-ink focus:border-accent focus:outline-none sm:max-w-none sm:px-3 cursor-pointer"
                 @change="handleBranchChange"
               >
                 <option
@@ -272,17 +307,17 @@ function closeMobileMenu(): void {
 
             <template v-else>
               <div
-                class="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface-muted px-3 text-sm font-medium text-ink"
+                class="inline-flex min-h-11 max-w-[136px] items-center gap-1.5 rounded-lg border border-border bg-surface-muted px-2.5 text-sm font-medium text-ink sm:max-w-none sm:gap-2 sm:px-3"
                 :title="t('nav.branch.lockedHint')"
               >
-                <Lock class="h-3.5 w-3.5 text-ink-muted" />
-                <span>{{ authStore.activeBranch?.name || authStore.user?.assignedBranch?.name }}</span>
+                <Lock class="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                <span class="truncate">{{ authStore.activeBranch?.name || authStore.user?.assignedBranch?.name }}</span>
               </div>
             </template>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <DemoResetButton />
           <LanguageSwitcher />
           <ThemeToggle />
@@ -298,6 +333,9 @@ function closeMobileMenu(): void {
       </main>
     </div>
 
-    <QuickTourWidget />
+    <QuickTourWidget
+      v-model:open="quickTourOpen"
+      @dismiss="dismissQuickTour"
+    />
   </div>
 </template>

@@ -19,6 +19,7 @@ import { notify } from '@/lib/notify'
 import { useAuthStore } from '@/stores/authStore'
 import { masterApi } from '@/features/master/api/masterApi'
 import type { DiningTable, MenuItem } from '@/features/master/types/master.types'
+import { shiftApi } from '@/features/shifts/api/shiftApi'
 import TableMapGrid from '@/features/tables/components/TableMapGrid.vue'
 import { posApi } from '../api/posApi'
 import CheckoutModal from '../components/CheckoutModal.vue'
@@ -91,6 +92,20 @@ const openBillsQuery = useQuery({
   queryFn: () => posApi.listOrders('OPEN_BILL'),
   enabled: computed(() => !authStore.isAllBranchesMode),
 })
+
+const currentShiftQuery = useQuery({
+  queryKey: computed(() => ['shifts', 'current', authStore.activeBranchId]),
+  queryFn: () => shiftApi.getCurrentShift(),
+  enabled: computed(() => !authStore.isAllBranchesMode),
+})
+
+const showShiftMissingBanner = computed(
+  () =>
+    shiftMissingBanner.value ||
+    (!authStore.isAllBranchesMode &&
+      currentShiftQuery.isSuccess.value &&
+      currentShiftQuery.data.value === null),
+)
 
 const cartProductIds = computed(() => {
   const unique = new Set(cartItems.value.map((i) => i.productId))
@@ -563,7 +578,7 @@ watch(
 
     <!-- No Open Shift Banner -->
     <div
-      v-if="shiftMissingBanner"
+      v-if="showShiftMissingBanner"
       role="alert"
       class="rounded-xl border border-warning-border bg-warning-bg p-4 text-warning-ink"
     >
@@ -612,7 +627,7 @@ watch(
           v-for="bill in openBillsQuery.data.value"
           :key="bill.id"
           type="button"
-          class="motion-press inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer"
+          class="motion-press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer"
           :class="
             activeOrder?.id === bill.id
               ? 'border-accent bg-accent-soft text-accent'

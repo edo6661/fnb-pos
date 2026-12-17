@@ -84,7 +84,7 @@ const moveMutation = useMutation({
     <div class="space-y-4">
       <InlineAlert
         v-if="errorMessage"
-        tone="danger"
+        variant="danger"
         :message="errorMessage"
       />
 

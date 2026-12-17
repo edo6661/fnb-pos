@@ -186,7 +186,7 @@ async function handleExport(format: 'excel' | 'pdf'): Promise<void> {
           <input
             v-model="draftFromDate"
             type="date"
-            class="h-9 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink focus:border-primary focus:outline-none"
+            class="h-9 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink focus:border-accent focus:outline-none"
           >
         </label>
 
@@ -195,7 +195,7 @@ async function handleExport(format: 'excel' | 'pdf'): Promise<void> {
           <input
             v-model="draftToDate"
             type="date"
-            class="h-9 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink focus:border-primary focus:outline-none"
+            class="h-9 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink focus:border-accent focus:outline-none"
           >
         </label>
 

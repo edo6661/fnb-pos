@@ -49,7 +49,7 @@ const schema = computed(() =>
 const { handleSubmit, defineField, errors, resetForm } = useForm({
   validationSchema: schema,
   initialValues: {
-    actualCash: 0,
+    actualCash: undefined as unknown as number,
     notes: '',
   },
 })
@@ -64,7 +64,7 @@ watch(
       serverError.value = null
       blockers.value = []
       closedSummary.value = null
-      resetForm({ values: { actualCash: 0, notes: '' } })
+      resetForm({ values: { actualCash: undefined as unknown as number, notes: '' } })
     }
   },
 )
@@ -137,7 +137,7 @@ const onSubmit = handleSubmit(async (values) => {
       <div class="flex items-center justify-between rounded-xl border border-border bg-surface-muted px-4 py-3">
         <div class="flex items-center gap-2 text-sm font-semibold text-ink">
           <CheckCircle2
-            class="h-4 w-4 text-success"
+            class="h-4 w-4 text-success-ink"
             aria-hidden="true"
           />
           <span>{{ t('shifts.closeModal.reconciliationStatus') }}</span>
@@ -197,10 +197,10 @@ const onSubmit = handleSubmit(async (values) => {
             class="font-mono text-base font-bold tabular-nums"
             :class="
               (closedSummary.variance ?? 0) === 0
-                ? 'text-success'
+                ? 'text-success-ink'
                 : (closedSummary.variance ?? 0) < 0
-                  ? 'text-danger'
-                  : 'text-warning'
+                  ? 'text-danger-ink'
+                  : 'text-warning-ink'
             "
           >
             {{ formatVariance(closedSummary.variance) }}
@@ -246,7 +246,7 @@ const onSubmit = handleSubmit(async (values) => {
       <!-- Occupied Table / Open Bill Blockers -->
       <div
         v-if="blockers.length > 0"
-        class="space-y-2 rounded-xl border border-warning-border bg-warning-bg p-3.5 text-xs text-warning"
+        class="space-y-2 rounded-xl border border-warning-border bg-warning-bg p-3.5 text-xs text-warning-ink"
       >
         <div class="flex items-center gap-1.5 font-semibold">
           <AlertTriangle
@@ -283,19 +283,28 @@ const onSubmit = handleSubmit(async (values) => {
         >
           {{ t('shifts.closeModal.actualCashLabel') }}
         </label>
-        <input
-          id="actual-cash-input"
-          v-model.number="actualCash"
-          v-bind="actualCashAttrs"
-          type="number"
-          min="0"
-          step="500"
-          inputmode="numeric"
-          class="h-12 w-full rounded-lg border border-border-strong bg-surface px-3.5 font-mono text-lg font-semibold text-ink tabular-nums focus:border-accent focus:outline-none"
-        >
+        <div class="relative">
+          <span
+            class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm font-semibold text-ink-muted"
+            aria-hidden="true"
+          >
+            Rp
+          </span>
+          <input
+            id="actual-cash-input"
+            v-model.number="actualCash"
+            v-bind="actualCashAttrs"
+            type="number"
+            min="0"
+            step="500"
+            inputmode="numeric"
+            placeholder="0"
+            class="h-12 w-full rounded-lg border border-border-strong bg-surface pl-11 pr-3.5 font-mono text-lg font-semibold text-ink tabular-nums placeholder:text-ink-subtle focus:border-accent focus:outline-none"
+          >
+        </div>
         <p
           v-if="errors.actualCash"
-          class="text-xs font-medium text-danger"
+          class="text-xs font-medium text-danger-ink"
         >
           {{ errors.actualCash }}
         </p>

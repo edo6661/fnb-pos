@@ -239,7 +239,7 @@ watch(
           rows="2"
           :disabled="chatMutation.isPending.value"
           :placeholder="t('aiCopilot.placeholder')"
-          class="min-h-[44px] flex-1 resize-none rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:border-primary focus:outline-none disabled:opacity-60"
+          class="min-h-[44px] flex-1 resize-none rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none disabled:opacity-60"
           @keydown="handleKeydown"
         />
         <Button

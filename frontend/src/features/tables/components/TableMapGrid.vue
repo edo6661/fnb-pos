@@ -83,17 +83,18 @@ function handleCardClick(table: DiningTable): void {
           : 'border-danger-border bg-danger-bg/35',
       ]"
     >
-      <div class="flex items-start justify-between gap-2">
+      <div class="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
           <span class="font-mono text-xs font-semibold uppercase tracking-wider text-ink-subtle">
             {{ table.code }}
           </span>
-          <h3 class="mt-0.5 text-base font-bold text-ink truncate">
+          <h3 class="mt-0.5 text-base font-bold text-ink">
             {{ table.name }}
           </h3>
         </div>
 
         <StatusBadge
+          class="self-start"
           :tone="table.status === 'AVAILABLE' ? 'success' : 'danger'"
           :label="t(`status.${table.status}`)"
         />
@@ -130,6 +131,7 @@ function handleCardClick(table: DiningTable): void {
             variant="outline"
             size="sm"
             :title="t('tables.moveTable')"
+            :aria-label="t('tables.moveTable')"
             @click="emit('moveOccupied', table)"
           >
             <ArrowRightLeft class="h-3.5 w-3.5" />

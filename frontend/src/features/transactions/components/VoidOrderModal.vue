@@ -152,7 +152,7 @@ async function handlePinSubmit(pin: string): Promise<void> {
         />
         <p
           v-if="errors.voidReason"
-          class="text-xs font-medium text-danger"
+          class="text-xs font-medium text-danger-ink"
         >
           {{ errors.voidReason }}
         </p>

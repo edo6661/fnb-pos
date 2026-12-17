@@ -152,7 +152,7 @@ function addPresetQty(preset: number): void {
           v-model="productId"
           v-bind="productIdAttrs"
           :disabled="Boolean(initialProduct) || restockMutation.isPending.value"
-          class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+          class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
         >
           <option
             v-for="item in stocks"
@@ -221,7 +221,7 @@ function addPresetQty(preset: number): void {
           type="number"
           min="1"
           step="1"
-          class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 font-mono text-sm tabular-nums text-ink focus:border-ink focus:outline-none"
+          class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 font-mono text-sm tabular-nums text-ink focus:border-accent focus:outline-none"
         >
         <p
           v-if="errors.qty"
@@ -244,7 +244,7 @@ function addPresetQty(preset: number): void {
           v-bind="notesAttrs"
           type="text"
           :placeholder="t('inventory.restock.notesPlaceholder')"
-          class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+          class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
         >
       </div>
     </form>

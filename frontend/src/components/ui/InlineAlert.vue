@@ -7,14 +7,15 @@ export type AlertVariant = 'info' | 'success' | 'warning' | 'danger'
 
 interface Props {
   variant?: AlertVariant
+  tone?: AlertVariant
   title?: string
   message: string
   class?: string
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  variant: 'info',
-})
+const props = defineProps<Props>()
+
+const resolvedVariant = computed<AlertVariant>(() => props.variant ?? props.tone ?? 'info')
 
 const variantStyles: Record<AlertVariant, string> = {
   info: 'bg-surface-muted text-ink border-border-strong',
@@ -24,7 +25,7 @@ const variantStyles: Record<AlertVariant, string> = {
 }
 
 const iconComponent = computed(() => {
-  switch (props.variant) {
+  switch (resolvedVariant.value) {
     case 'success':
       return CheckCircle2
     case 'warning':
@@ -40,7 +41,7 @@ const iconComponent = computed(() => {
 <template>
   <div
     role="alert"
-    :class="cn('flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm', variantStyles[variant], props.class)"
+    :class="cn('flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm', variantStyles[resolvedVariant], props.class)"
   >
     <component
       :is="iconComponent"

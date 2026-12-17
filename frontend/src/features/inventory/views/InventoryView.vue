@@ -213,7 +213,7 @@ function refreshActiveTab(): void {
           @click="refreshActiveTab"
         >
           <RefreshCw class="h-4 w-4" />
-          {{ t('actions.retry') }}
+          {{ t('actions.refresh') }}
         </Button>
 
         <Button
@@ -334,7 +334,7 @@ function refreshActiveTab(): void {
             v-model="stockSearch"
             type="search"
             :placeholder="t('inventory.stocks.searchPlaceholder')"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-ink-subtle focus:border-ink focus:outline-none"
+            class="h-10 w-full rounded-lg border border-border-strong bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
           >
         </div>
 
@@ -406,7 +406,7 @@ function refreshActiveTab(): void {
             </label>
             <select
               v-model="mutationFilters.type"
-              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             >
               <option value="">
                 {{ t('inventory.mutations.allTypes') }}
@@ -428,7 +428,7 @@ function refreshActiveTab(): void {
             <input
               v-model="mutationFilters.fromDate"
               type="date"
-              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             >
           </div>
 
@@ -439,7 +439,7 @@ function refreshActiveTab(): void {
             <input
               v-model="mutationFilters.toDate"
               type="date"
-              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             >
           </div>
 

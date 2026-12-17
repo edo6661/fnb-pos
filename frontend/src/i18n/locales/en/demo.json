@@ -10,6 +10,7 @@
       "pillTitle": "Try in 2 Minutes",
       "subtitle": "{done} of {total} steps completed",
       "collapse": "Collapse guide",
+      "dismiss": "Hide permanently",
       "toggleStep": "Toggle step completion",
       "ownerHint": "Requires Owner role — click to switch account",
       "steps": {

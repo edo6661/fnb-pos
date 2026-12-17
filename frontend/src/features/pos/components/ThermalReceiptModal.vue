@@ -119,7 +119,7 @@ function handlePrint(): void {
               </div>
               <div class="flex justify-between gap-2">
                 <span class="text-ink-muted">{{ t('pos.receipt.date') }}</span>
-                <span class="tabular-nums">{{ timestampLabel }} WIB</span>
+                <span class="tabular-nums">{{ timestampLabel }}</span>
               </div>
               <div class="flex justify-between gap-2">
                 <span class="text-ink-muted">{{ t('pos.receipt.type') }}</span>

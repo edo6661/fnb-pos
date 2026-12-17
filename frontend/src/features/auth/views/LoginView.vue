@@ -99,7 +99,7 @@ async function handleDemoLogin(role: UserRole, demoUsername: string): Promise<vo
   <div class="min-h-screen bg-bg text-ink">
     <div class="mx-auto grid min-h-screen max-w-7xl grid-cols-1 lg:grid-cols-12">
       <!-- Left: Editorial Counter Showcase -->
-      <section class="pos-fade-enter-active flex flex-col justify-between border-b border-border bg-surface-muted/40 px-6 py-8 sm:px-10 lg:col-span-7 lg:border-r lg:border-b-0 lg:px-12 lg:py-12">
+      <section class="pos-fade-enter-active order-2 flex flex-col justify-between border-t border-border bg-surface-muted/40 px-6 py-8 sm:px-10 lg:order-1 lg:col-span-7 lg:border-t-0 lg:border-r lg:px-12 lg:py-12">
         <div>
           <div class="flex items-center gap-3">
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-fg">
@@ -115,7 +115,7 @@ async function handleDemoLogin(role: UserRole, demoUsername: string): Promise<vo
             </div>
           </div>
 
-          <h1 class="mt-8 max-w-xl text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <h1 class="mt-8 max-w-xl text-3xl font-bold tracking-tight text-balance text-ink sm:text-4xl">
             {{ t('auth.showcase.headline') }}
           </h1>
           <p class="mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
@@ -186,14 +186,14 @@ async function handleDemoLogin(role: UserRole, demoUsername: string): Promise<vo
             </div>
           </div>
 
-          <p class="mt-3 text-right font-mono text-[11px] text-ink-subtle">
+          <p class="mt-3 text-right font-mono text-xs text-ink-subtle">
             {{ t('auth.showcase.previewFooter') }}
           </p>
         </div>
       </section>
 
       <!-- Right: 1-Click Demo & Login Card -->
-      <section class="flex flex-col justify-between px-6 py-8 sm:px-10 lg:col-span-5 lg:px-12 lg:py-12">
+      <section class="order-1 flex flex-col justify-between px-6 py-8 sm:px-10 lg:order-2 lg:col-span-5 lg:px-12 lg:py-12">
         <div class="flex items-center justify-end gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
@@ -234,7 +234,7 @@ async function handleDemoLogin(role: UserRole, demoUsername: string): Promise<vo
                     <p class="text-sm font-semibold text-ink">
                       {{ t('auth.login.quickCashierTitle') }}
                     </p>
-                    <p class="truncate text-xs text-ink-muted">
+                    <p class="text-xs leading-snug text-ink-muted">
                       {{ t('auth.login.quickCashierDesc') }}
                     </p>
                   </div>
@@ -259,7 +259,7 @@ async function handleDemoLogin(role: UserRole, demoUsername: string): Promise<vo
                     <p class="text-sm font-semibold text-ink">
                       {{ t('auth.login.quickOwnerTitle') }}
                     </p>
-                    <p class="truncate text-xs text-ink-muted">
+                    <p class="text-xs leading-snug text-ink-muted">
                       {{ t('auth.login.quickOwnerDesc') }}
                     </p>
                   </div>

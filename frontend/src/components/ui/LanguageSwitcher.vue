@@ -20,10 +20,10 @@ function selectLocale(next: SupportedLocale): void {
   <div
     role="group"
     :aria-label="t('locale.label')"
-    class="inline-flex h-9 items-center rounded-lg border border-border-strong bg-surface p-0.5"
+    class="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface p-1"
   >
     <Languages
-      class="mx-1.5 h-3.5 w-3.5 text-ink-muted shrink-0"
+      class="mx-1.5 hidden h-3.5 w-3.5 shrink-0 text-ink-muted sm:block"
       aria-hidden="true"
     />
     <button
@@ -33,7 +33,7 @@ function selectLocale(next: SupportedLocale): void {
       :aria-pressed="currentLocale === code"
       :class="
         cn(
-          'motion-press rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-wide cursor-pointer',
+          'motion-press min-h-9 min-w-[34px] rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-wide cursor-pointer',
           currentLocale === code
             ? 'bg-primary text-primary-fg'
             : 'text-ink-muted hover:text-ink',
