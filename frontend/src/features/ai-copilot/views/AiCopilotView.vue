@@ -19,6 +19,7 @@ const authStore = useAuthStore()
 const messages = ref<CopilotMessage[]>([])
 const promptInput = ref('')
 const threadContainer = ref<HTMLElement | null>(null)
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const messageSeq = ref(0)
 
 const activeScopeLabel = computed(() => {
@@ -80,12 +81,24 @@ const chatMutation = useMutation({
   },
 })
 
+function autoResizeTextarea(): void {
+  const el = textareaRef.value
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${Math.min(el.scrollHeight, 128)}px`
+}
+
 function sendPrompt(rawPrompt?: string): void {
   const text = (rawPrompt ?? promptInput.value).trim()
   if (!text || chatMutation.isPending.value) return
 
   if (!rawPrompt) {
     promptInput.value = ''
+    void nextTick(() => {
+      if (textareaRef.value) {
+        textareaRef.value.style.height = 'auto'
+      }
+    })
   }
 
   messages.value.push({
@@ -144,22 +157,22 @@ watch(
 </script>
 
 <template>
-  <div class="mx-auto flex h-[calc(100vh-8.5rem)] max-w-5xl flex-col gap-4">
-    <header class="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-start gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-          <Bot class="h-5 w-5" />
+  <div class="mx-auto flex h-[calc(100dvh-6.25rem)] min-h-[560px] max-w-5xl flex-col gap-2.5">
+    <header class="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3.5 py-2.5">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+          <Bot class="h-4 w-4" />
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-lg font-bold tracking-tight text-ink">
+            <h1 class="text-base font-bold tracking-tight text-ink">
               {{ t('aiCopilot.title') }}
             </h1>
             <StatusBadge tone="neutral">
               {{ activeScopeLabel }}
             </StatusBadge>
           </div>
-          <p class="mt-0.5 text-xs text-ink-muted">
+          <p class="hidden truncate text-xs text-ink-muted sm:block">
             {{ t('aiCopilot.subtitle') }}
           </p>
         </div>
@@ -169,6 +182,7 @@ watch(
         v-if="messages.length > 0"
         variant="outline"
         size="sm"
+        class="shrink-0"
         :disabled="chatMutation.isPending.value"
         @click="clearChat"
       >
@@ -179,11 +193,11 @@ watch(
 
     <section
       ref="threadContainer"
-      class="flex-1 space-y-4 overflow-y-auto rounded-xl border border-border bg-surface-muted/25 p-4"
+      class="min-h-[440px] flex-1 space-y-4 overflow-y-auto rounded-xl border border-border bg-surface-muted/25 p-4"
     >
       <div
         v-if="messages.length === 0"
-        class="mx-auto flex max-w-xl flex-col items-center justify-center py-10 text-center"
+        class="mx-auto flex max-w-xl flex-col items-center justify-center py-12 text-center"
       >
         <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface text-accent">
           <Sparkles class="h-6 w-6" />
@@ -214,18 +228,33 @@ watch(
       </div>
     </section>
 
-    <footer class="space-y-2.5 rounded-xl border border-border bg-surface p-3.5">
-      <div class="space-y-1.5">
-        <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
+    <footer class="space-y-2 rounded-xl border border-border bg-surface p-2.5">
+      <div
+        :class="
+          messages.length > 0
+            ? 'flex items-center gap-1.5 overflow-x-auto pb-0.5'
+            : 'space-y-1.5'
+        "
+      >
+        <p
+          v-if="messages.length === 0"
+          class="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle"
+        >
           {{ t('aiCopilot.quickPromptsLabel') }}
         </p>
-        <div class="flex flex-wrap gap-2">
+        <div
+          :class="
+            messages.length > 0
+              ? 'flex items-center gap-1.5'
+              : 'flex flex-wrap gap-1.5'
+          "
+        >
           <button
             v-for="(chip, idx) in quickPrompts"
             :key="idx"
             type="button"
             :disabled="chatMutation.isPending.value"
-            class="min-h-[34px] rounded-full border border-border bg-surface-muted/60 px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+            class="min-h-[30px] shrink-0 whitespace-nowrap rounded-full border border-border bg-surface-muted/60 px-2.5 py-1 text-left text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
             @click="sendPrompt(chip)"
           >
             {{ chip }}
@@ -235,17 +264,19 @@ watch(
 
       <div class="flex items-end gap-2">
         <textarea
+          ref="textareaRef"
           v-model="promptInput"
-          rows="2"
+          rows="1"
           :disabled="chatMutation.isPending.value"
           :placeholder="t('aiCopilot.placeholder')"
-          class="min-h-[44px] flex-1 resize-none rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none disabled:opacity-60"
+          class="min-h-[40px] max-h-32 flex-1 resize-none overflow-y-auto rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm leading-5 text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none disabled:opacity-60"
+          @input="autoResizeTextarea"
           @keydown="handleKeydown"
         />
         <Button
           variant="primary"
           size="md"
-          class="min-h-[44px] shrink-0"
+          class="min-h-[40px] shrink-0"
           :disabled="!promptInput.trim() || chatMutation.isPending.value"
           @click="sendPrompt()"
         >
@@ -261,7 +292,7 @@ watch(
         </Button>
       </div>
 
-      <p class="text-[11px] text-ink-subtle">
+      <p class="text-[11px] leading-none text-ink-subtle">
         {{ t('aiCopilot.inputHint') }}
       </p>
     </footer>

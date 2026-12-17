@@ -115,7 +115,7 @@ def generate_fake_sql(prompt: str) -> tuple[str, str]:
             """
             SELECT p.id AS product_id,
                    p.name AS product_name,
-                   COALESCE(SUM(oi.quantity), 0) AS qty_sold,
+                   COALESCE(SUM(oi.qty), 0) AS qty_sold,
                    COALESCE(SUM(oi.line_total), 0) AS total_revenue
             FROM products p
             LEFT JOIN order_items oi ON oi.product_id = p.id
@@ -128,19 +128,20 @@ def generate_fake_sql(prompt: str) -> tuple[str, str]:
             """.strip(),
         )
 
-    if "laris" in lower or "top" in lower or "terlaris" in lower:
+    if "laris" in lower or "top" in lower or "terlaris" in lower or "gross profit" in lower:
         return (
             "top_menu",
             """
-            SELECT oi.product_name,
-                   SUM(oi.quantity) AS qty_sold,
-                   SUM(oi.line_total) AS total_revenue
+            SELECT oi.product_name_snapshot,
+                   SUM(oi.qty) AS qty_sold,
+                   SUM(oi.line_total) AS total_revenue,
+                   SUM(oi.line_total - (oi.qty * oi.unit_cost_price)) AS gross_profit
             FROM order_items oi
             JOIN orders o ON o.id = oi.order_id
             WHERE o.status = 'PAID'
               AND o.paid_at >= NOW() - INTERVAL '30 days'
-            GROUP BY oi.product_name
-            ORDER BY qty_sold DESC
+            GROUP BY oi.product_name_snapshot
+            ORDER BY gross_profit DESC, total_revenue DESC
             LIMIT 5
             """.strip(),
         )
@@ -310,24 +311,35 @@ def format_fake_response(
 
     if topic == "top_menu":
         top = rows[0]
+        p_name = str(top.get("product_name_snapshot") or top.get("product_name") or "-")
+        gross_profit = int(top.get("gross_profit", 0))
+        qty_sold = int(top.get("qty_sold", 0))
+        total_revenue = int(top.get("total_revenue", 0))
         answer = (
-            f"Menu terlaris 30 hari terakhir adalah **{top.get('product_name')}** "
-            f"dengan **{int(top.get('qty_sold', 0))} pcs** terjual "
-            f"(omzet Rp {int(top.get('total_revenue', 0)):,})."
+            f"Menu dengan gross profit tertinggi 30 hari terakhir adalah **{p_name}** "
+            f"dengan laba kotor **Rp {gross_profit:,}** "
+            f"({qty_sold} pcs terjual, omzet Rp {total_revenue:,})."
             if is_id
-            else f"Top-selling item in the last 30 days is **{top.get('product_name')}** "
-            f"with **{int(top.get('qty_sold', 0))} pcs** sold "
-            f"(revenue Rp {int(top.get('total_revenue', 0)):,})."
+            else f"Top menu item by gross profit in the last 30 days is **{p_name}** "
+            f"with **Rp {gross_profit:,}** gross profit "
+            f"({qty_sold} pcs sold, revenue Rp {total_revenue:,})."
         )
         chart = ChartPayload(
             type="bar",
-            title="5 Menu Terlaris" if is_id else "Top 5 Menu Items",
-            labels=[str(r.get("product_name", "-")) for r in rows],
+            title="Top 5 Menu (Gross Profit)" if is_id else "Top 5 Menu Items (Gross Profit)",
+            labels=[
+                str(r.get("product_name_snapshot") or r.get("product_name") or "-")
+                for r in rows
+            ],
             series=[
                 ChartSeries(
-                    name="Qty Terjual" if is_id else "Qty Sold",
-                    data=[int(r.get("qty_sold", 0)) for r in rows],
-                )
+                    name="Laba Kotor (IDR)" if is_id else "Gross Profit (IDR)",
+                    data=[int(r.get("gross_profit", 0)) for r in rows],
+                ),
+                ChartSeries(
+                    name="Omzet (IDR)" if is_id else "Revenue (IDR)",
+                    data=[int(r.get("total_revenue", 0)) for r in rows],
+                ),
             ],
         )
         return answer, chart, None

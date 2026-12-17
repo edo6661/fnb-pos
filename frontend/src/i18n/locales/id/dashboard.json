@@ -23,13 +23,13 @@
     },
     "kpis": {
       "totalRevenue": "Total Omzet",
-      "netSales": "Penjualan Bersih: {amount}",
+      "revenueFormula": "Penjualan Bersih ({netSales}) + Servis & PB1 ({charges})",
       "grossProfit": "Laba Kotor",
-      "totalHpp": "Total HPP: {amount}",
+      "grossProfitFormula": "Total Omzet ({revenue}) − Total HPP ({hpp})",
       "grossMargin": "Margin Kotor",
-      "taxAndService": "PB1 + Servis: {amount}",
+      "grossMarginFormula": "(Laba Kotor ÷ Total Omzet) × 100%",
       "totalTransactions": "Total Transaksi",
-      "aov": "Rata-rata Order: {amount}"
+      "aovFormula": "AOV = Total Omzet ÷ Transaksi ({aov})"
     },
     "anomaly": {
       "badgeHigh": "Anomali Terdeteksi",

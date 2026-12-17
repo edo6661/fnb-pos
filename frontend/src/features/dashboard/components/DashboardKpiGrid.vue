@@ -26,8 +26,13 @@ const { t } = useI18n()
       <p class="mt-2 font-mono text-2xl font-bold tracking-tight text-ink tabular-nums">
         {{ formatIDR(kpis.totalRevenue) }}
       </p>
-      <p class="mt-1 text-xs text-ink-muted tabular-nums">
-        {{ t('dashboard.kpis.netSales', { amount: formatIDR(kpis.netSales) }) }}
+      <p class="mt-1.5 text-xs leading-relaxed text-ink-muted tabular-nums">
+        {{
+          t('dashboard.kpis.revenueFormula', {
+            netSales: formatIDR(kpis.netSales),
+            charges: formatIDR(kpis.totalServiceCharge + kpis.totalTaxAmount),
+          })
+        }}
       </p>
     </article>
 
@@ -44,8 +49,13 @@ const { t } = useI18n()
       <p class="mt-2 font-mono text-2xl font-bold tracking-tight text-success-ink tabular-nums">
         {{ formatIDR(kpis.grossProfit) }}
       </p>
-      <p class="mt-1 text-xs text-ink-muted tabular-nums">
-        {{ t('dashboard.kpis.totalHpp', { amount: formatIDR(kpis.totalHpp) }) }}
+      <p class="mt-1.5 text-xs leading-relaxed text-ink-muted tabular-nums">
+        {{
+          t('dashboard.kpis.grossProfitFormula', {
+            revenue: formatIDR(kpis.totalRevenue),
+            hpp: formatIDR(kpis.totalHpp),
+          })
+        }}
       </p>
     </article>
 
@@ -62,12 +72,8 @@ const { t } = useI18n()
       <p class="mt-2 font-mono text-2xl font-bold tracking-tight text-ink tabular-nums">
         {{ kpis.grossMarginPercent.toFixed(1) }}%
       </p>
-      <p class="mt-1 text-xs text-ink-muted tabular-nums">
-        {{
-          t('dashboard.kpis.taxAndService', {
-            amount: formatIDR(kpis.totalTaxAmount + kpis.totalServiceCharge),
-          })
-        }}
+      <p class="mt-1.5 text-xs leading-relaxed text-ink-muted tabular-nums">
+        {{ t('dashboard.kpis.grossMarginFormula') }}
       </p>
     </article>
 
@@ -84,8 +90,8 @@ const { t } = useI18n()
       <p class="mt-2 font-mono text-2xl font-bold tracking-tight text-ink tabular-nums">
         {{ kpis.totalTransactions.toLocaleString('id-ID') }}
       </p>
-      <p class="mt-1 text-xs text-ink-muted tabular-nums">
-        {{ t('dashboard.kpis.aov', { amount: formatIDR(kpis.averageOrderValue) }) }}
+      <p class="mt-1.5 text-xs leading-relaxed text-ink-muted tabular-nums">
+        {{ t('dashboard.kpis.aovFormula', { aov: formatIDR(kpis.averageOrderValue) }) }}
       </p>
     </article>
   </section>

@@ -23,13 +23,13 @@
     },
     "kpis": {
       "totalRevenue": "Total Revenue",
-      "netSales": "Net Sales: {amount}",
+      "revenueFormula": "Net Sales ({netSales}) + Service & PB1 ({charges})",
       "grossProfit": "Gross Profit",
-      "totalHpp": "Total COGS: {amount}",
+      "grossProfitFormula": "Total Revenue ({revenue}) − Total COGS ({hpp})",
       "grossMargin": "Gross Margin",
-      "taxAndService": "PB1 + Service: {amount}",
+      "grossMarginFormula": "(Gross Profit ÷ Total Revenue) × 100%",
       "totalTransactions": "Transactions",
-      "aov": "Avg Order Value: {amount}"
+      "aovFormula": "AOV = Total Revenue ÷ Transactions ({aov})"
     },
     "anomaly": {
       "badgeHigh": "Anomaly Detected",

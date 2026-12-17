@@ -15,6 +15,7 @@ import com.lowagie.text.FontFactory;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
+import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
@@ -99,16 +100,34 @@ public class ReportExportUseCase {
         DashboardSummaryData summary = bundle.summary();
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Document doc = new Document(PageSize.A4, 32, 32, 36, 36);
+            Document doc = new Document(PageSize.A4, 34, 34, 28, 34);
             PdfWriter.getInstance(doc, out);
             doc.open();
 
-            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, new Color(20, 20, 19));
-            Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 9, new Color(90, 90, 90));
-            Font sectionFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, new Color(201, 59, 43));
-            Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
-            Font bodyFont = FontFactory.getFont(FontFactory.HELVETICA, 9, new Color(20, 20, 19));
-            Font boldBodyFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, new Color(20, 20, 19));
+            Color inkBlack = new Color(20, 20, 19);
+            Color vermilion = new Color(201, 59, 43);
+            Color mutedInk = new Color(104, 106, 115);
+            Color rowTint = new Color(247, 247, 248);
+            Color borderLight = new Color(225, 226, 230);
+
+            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, inkBlack);
+            Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 9, mutedInk);
+            Font sectionFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, vermilion);
+            Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, Color.WHITE);
+            Font bodyFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, inkBlack);
+            Font boldBodyFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, inkBlack);
+            Font footerFont = FontFactory.getFont(FontFactory.HELVETICA, 8, mutedInk);
+
+            // Top brand accent strip (#C93B2B Bistro Vermilion)
+            PdfPTable accentBar = new PdfPTable(1);
+            accentBar.setWidthPercentage(100);
+            accentBar.setSpacingAfter(14);
+            PdfPCell barCell = new PdfPCell(new Phrase(""));
+            barCell.setFixedHeight(5f);
+            barCell.setBackgroundColor(vermilion);
+            barCell.setBorder(Rectangle.NO_BORDER);
+            accentBar.addCell(barCell);
+            doc.add(accentBar);
 
             Paragraph title = new Paragraph("KopiNusa — Sales & Profit Report (HPP)", titleFont);
             title.setSpacingAfter(4);
@@ -116,65 +135,89 @@ public class ReportExportUseCase {
 
             String generatedWib = ZonedDateTime.now(DashboardAnalyticsUseCase.WIB_ZONE).format(WIB_DATETIME_FMT);
             Paragraph meta = new Paragraph(
-                    String.format("Scope: %s  |  Period: %s to %s (WIB)  |  Generated: %s",
+                    String.format("Scope: %s   |   Period: %s to %s (WIB)   |   Currency: IDR",
                             summary.branchName(),
                             summary.fromDate().format(WIB_DATE_FMT),
-                            summary.toDate().format(WIB_DATE_FMT),
-                            generatedWib),
+                            summary.toDate().format(WIB_DATE_FMT)),
                     subtitleFont
             );
-            meta.setSpacingAfter(14);
+            meta.setSpacingAfter(16);
             doc.add(meta);
 
             // KPI Summary
             doc.add(sectionTitle("1. Profit & Margin Summary", sectionFont));
-            PdfPTable kpiTable = new PdfPTable(new float[]{2.5f, 2f});
+            PdfPTable kpiTable = new PdfPTable(new float[]{2.6f, 1.9f});
             kpiTable.setWidthPercentage(100);
-            kpiTable.setSpacingAfter(14);
-            addPdfHeaderRow(kpiTable, headerFont, "Metric", "Value");
+            kpiTable.setSpacingAfter(16);
+            addPdfHeaderRow(kpiTable, headerFont, inkBlack,
+                    new String[]{"Metric", "Value"},
+                    new int[]{Element.ALIGN_LEFT, Element.ALIGN_RIGHT});
             KpiMetrics k = summary.kpis();
-            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Total Revenue (Omzet)", formatIdr(k.totalRevenue()));
-            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Net Sales (Before Service & PB1)", formatIdr(k.netSales()));
-            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Total HPP (COGS)", formatIdr(k.totalHpp()));
-            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Gross Profit (Laba Kotor)", formatIdr(k.grossProfit()));
-            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Gross Margin (%)", String.format(Locale.US, "%.1f%%", k.grossMarginPercent()));
-            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Total Paid Transactions", String.valueOf(k.totalTransactions()));
-            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Average Order Value (AOV)", formatIdr(k.averageOrderValue()));
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Total Revenue (Omzet)", formatIdr(k.totalRevenue()), false, rowTint, borderLight);
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Net Sales (Before Service & PB1)", formatIdr(k.netSales()), true, rowTint, borderLight);
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Service Charge & PB1 (10%)", formatIdr(k.totalServiceCharge() + k.totalTaxAmount()), false, rowTint, borderLight);
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Total HPP (COGS)", formatIdr(k.totalHpp()), true, rowTint, borderLight);
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Gross Profit (Laba Kotor)", formatIdr(k.grossProfit()), false, rowTint, borderLight);
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Gross Margin (%)", String.format(Locale.US, "%.1f%%", k.grossMarginPercent()), true, rowTint, borderLight);
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Total Paid Transactions", String.valueOf(k.totalTransactions()), false, rowTint, borderLight);
+            addPdfKeyValueRow(kpiTable, boldBodyFont, bodyFont, "Average Order Value (AOV)", formatIdr(k.averageOrderValue()), true, rowTint, borderLight);
             doc.add(kpiTable);
 
             // Branch Breakdown
             doc.add(sectionTitle("2. Branch Breakdown", sectionFont));
-            PdfPTable branchTable = new PdfPTable(new float[]{2.2f, 1f, 1.8f, 1.6f, 1.8f, 1f});
+            PdfPTable branchTable = new PdfPTable(new float[]{2.2f, 0.8f, 1.8f, 1.6f, 1.8f, 1f});
             branchTable.setWidthPercentage(100);
-            branchTable.setSpacingAfter(14);
-            addPdfHeaderRow(branchTable, headerFont, "Branch", "Tx", "Revenue", "HPP", "Gross Profit", "Margin");
+            branchTable.setSpacingAfter(16);
+            addPdfHeaderRow(branchTable, headerFont, inkBlack,
+                    new String[]{"Branch", "Tx", "Revenue", "HPP", "Gross Profit", "Margin"},
+                    new int[]{Element.ALIGN_LEFT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT});
+            int branchIdx = 0;
             for (BranchBreakdown b : summary.branchBreakdown()) {
-                addPdfCell(branchTable, b.branchName(), bodyFont, Element.ALIGN_LEFT);
-                addPdfCell(branchTable, String.valueOf(b.transactions()), bodyFont, Element.ALIGN_RIGHT);
-                addPdfCell(branchTable, formatIdr(b.revenue()), bodyFont, Element.ALIGN_RIGHT);
-                addPdfCell(branchTable, formatIdr(b.hpp()), bodyFont, Element.ALIGN_RIGHT);
-                addPdfCell(branchTable, formatIdr(b.grossProfit()), bodyFont, Element.ALIGN_RIGHT);
-                addPdfCell(branchTable, String.format(Locale.US, "%.1f%%", b.grossMarginPercent()), bodyFont, Element.ALIGN_RIGHT);
+                Color bg = (branchIdx++ % 2 == 1) ? rowTint : Color.WHITE;
+                addPdfCell(branchTable, b.branchName(), bodyFont, Element.ALIGN_LEFT, bg, borderLight);
+                addPdfCell(branchTable, String.valueOf(b.transactions()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                addPdfCell(branchTable, formatIdr(b.revenue()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                addPdfCell(branchTable, formatIdr(b.hpp()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                addPdfCell(branchTable, formatIdr(b.grossProfit()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                addPdfCell(branchTable, String.format(Locale.US, "%.1f%%", b.grossMarginPercent()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
             }
             doc.add(branchTable);
 
             // Top Menu Items
             if (!summary.topItems().isEmpty()) {
                 doc.add(sectionTitle("3. Top Menu Performance", sectionFont));
-                PdfPTable menuTable = new PdfPTable(new float[]{2.4f, 0.9f, 1.7f, 1.5f, 1.7f, 1f});
+                PdfPTable menuTable = new PdfPTable(new float[]{2.4f, 0.8f, 1.7f, 1.5f, 1.7f, 1f});
                 menuTable.setWidthPercentage(100);
-                menuTable.setSpacingAfter(12);
-                addPdfHeaderRow(menuTable, headerFont, "Menu Item", "Qty", "Revenue", "HPP", "Gross Profit", "Margin");
+                menuTable.setSpacingAfter(14);
+                addPdfHeaderRow(menuTable, headerFont, inkBlack,
+                        new String[]{"Menu Item", "Qty", "Revenue", "HPP", "Gross Profit", "Margin"},
+                        new int[]{Element.ALIGN_LEFT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT, Element.ALIGN_RIGHT});
+                int itemIdx = 0;
                 for (MenuPerformance item : summary.topItems()) {
-                    addPdfCell(menuTable, item.productName(), bodyFont, Element.ALIGN_LEFT);
-                    addPdfCell(menuTable, String.valueOf(item.qtySold()), bodyFont, Element.ALIGN_RIGHT);
-                    addPdfCell(menuTable, formatIdr(item.revenue()), bodyFont, Element.ALIGN_RIGHT);
-                    addPdfCell(menuTable, formatIdr(item.hpp()), bodyFont, Element.ALIGN_RIGHT);
-                    addPdfCell(menuTable, formatIdr(item.grossProfit()), bodyFont, Element.ALIGN_RIGHT);
-                    addPdfCell(menuTable, String.format(Locale.US, "%.1f%%", item.marginPercent()), bodyFont, Element.ALIGN_RIGHT);
+                    Color bg = (itemIdx++ % 2 == 1) ? rowTint : Color.WHITE;
+                    addPdfCell(menuTable, item.productName(), bodyFont, Element.ALIGN_LEFT, bg, borderLight);
+                    addPdfCell(menuTable, String.valueOf(item.qtySold()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                    addPdfCell(menuTable, formatIdr(item.revenue()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                    addPdfCell(menuTable, formatIdr(item.hpp()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                    addPdfCell(menuTable, formatIdr(item.grossProfit()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
+                    addPdfCell(menuTable, String.format(Locale.US, "%.1f%%", item.marginPercent()), bodyFont, Element.ALIGN_RIGHT, bg, borderLight);
                 }
                 doc.add(menuTable);
             }
+
+            // Clean footer timestamp (Asia/Jakarta WIB)
+            PdfPTable footerTable = new PdfPTable(1);
+            footerTable.setWidthPercentage(100);
+            footerTable.setSpacingBefore(8);
+            PdfPCell footerCell = new PdfPCell(new Phrase(
+                    "Generated by KopiNusa F&B POS  •  " + generatedWib + " (Asia/Jakarta)  •  Whole-integer IDR",
+                    footerFont));
+            footerCell.setBorder(Rectangle.TOP);
+            footerCell.setBorderColorTop(borderLight);
+            footerCell.setPaddingTop(8);
+            footerCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
+            footerTable.addCell(footerCell);
+            doc.add(footerTable);
 
             doc.close();
             return out.toByteArray();
@@ -352,25 +395,57 @@ public class ReportExportUseCase {
         return p;
     }
 
-    private static void addPdfHeaderRow(PdfPTable table, Font headerFont, String... headers) {
-        for (String h : headers) {
-            PdfPCell cell = new PdfPCell(new Phrase(h, headerFont));
-            cell.setBackgroundColor(new Color(20, 20, 19));
-            cell.setPadding(6);
+    private static void addPdfHeaderRow(
+            PdfPTable table,
+            Font headerFont,
+            Color headerBg,
+            String[] headers,
+            int[] alignments
+    ) {
+        for (int i = 0; i < headers.length; i++) {
+            PdfPCell cell = new PdfPCell(new Phrase(headers[i], headerFont));
+            cell.setBackgroundColor(headerBg);
+            cell.setBorderColor(headerBg);
+            cell.setHorizontalAlignment(alignments[i]);
+            cell.setPaddingTop(7);
+            cell.setPaddingBottom(7);
+            cell.setPaddingLeft(8);
+            cell.setPaddingRight(8);
             table.addCell(cell);
         }
     }
 
-    private static void addPdfKeyValueRow(PdfPTable table, Font keyFont, Font valFont, String key, String value) {
-        addPdfCell(table, key, keyFont, Element.ALIGN_LEFT);
-        addPdfCell(table, value, valFont, Element.ALIGN_RIGHT);
+    private static void addPdfKeyValueRow(
+            PdfPTable table,
+            Font keyFont,
+            Font valFont,
+            String key,
+            String value,
+            boolean tinted,
+            Color rowTint,
+            Color borderLight
+    ) {
+        Color bg = tinted ? rowTint : Color.WHITE;
+        addPdfCell(table, key, keyFont, Element.ALIGN_LEFT, bg, borderLight);
+        addPdfCell(table, value, valFont, Element.ALIGN_RIGHT, bg, borderLight);
     }
 
-    private static void addPdfCell(PdfPTable table, String text, Font font, int align) {
+    private static void addPdfCell(
+            PdfPTable table,
+            String text,
+            Font font,
+            int align,
+            Color background,
+            Color borderLight
+    ) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
         cell.setHorizontalAlignment(align);
-        cell.setPadding(5);
-        cell.setBorderColor(new Color(220, 220, 220));
+        cell.setBackgroundColor(background);
+        cell.setBorderColor(borderLight);
+        cell.setPaddingTop(6);
+        cell.setPaddingBottom(6);
+        cell.setPaddingLeft(8);
+        cell.setPaddingRight(8);
         table.addCell(cell);
     }
 
