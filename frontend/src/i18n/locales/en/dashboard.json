@@ -1,0 +1,64 @@
+{
+  "dashboard": {
+    "title": "Profit & Margin Dashboard",
+    "subtitle": "Monitor revenue, COGS, gross profit, operational anomalies, and report exports (WIB).",
+    "timezoneBadge": "WIB (Asia/Jakarta)",
+    "filters": {
+      "days7": "7 Days",
+      "days14": "14 Days",
+      "days30": "30 Days",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "applyRange": "Apply",
+      "reset": "Reset",
+      "refresh": "Refresh"
+    },
+    "export": {
+      "excel": "Export Excel (.xlsx)",
+      "pdf": "Export PDF (.pdf)",
+      "exporting": "Preparing...",
+      "successExcel": "Excel report downloaded.",
+      "successPdf": "PDF report downloaded."
+    },
+    "kpis": {
+      "totalRevenue": "Total Revenue",
+      "netSales": "Net Sales: {amount}",
+      "grossProfit": "Gross Profit",
+      "totalHpp": "Total COGS: {amount}",
+      "grossMargin": "Gross Margin",
+      "taxAndService": "PB1 + Service: {amount}",
+      "totalTransactions": "Transactions",
+      "aov": "Avg Order Value: {amount}"
+    },
+    "anomaly": {
+      "badgeHigh": "Anomaly Detected",
+      "badgeWarning": "Needs Attention",
+      "badgeHealthy": "Operations Healthy",
+      "voidTitle": "Night-Shift Void Spike Detected",
+      "voidDescription": "{nightCount} night-shift void transactions (>=17:00 WIB) in the last 7 days ({totalCount} total voids worth {amount}) at {branch}.",
+      "stockSummary": "{lowCount} low-stock items and {outCount} out-of-stock items.",
+      "healthyTitle": "No void anomalies or critical stock alerts",
+      "healthyDescription": "7-day void activity and branch inventory levels are within normal thresholds.",
+      "investigateAi": "Investigate with AI",
+      "checkInventory": "Check Low Stock",
+      "defaultAiPrompt": "Analyze night-shift void transactions over the last 7 days and low-stock items across branches."
+    },
+    "charts": {
+      "trendTitle": "Revenue vs Gross Profit Trend (WIB)",
+      "trendSubtitle": "Daily revenue, COGS, and gross profit from {from} to {to}.",
+      "revenueSeries": "Revenue",
+      "grossProfitSeries": "Gross Profit",
+      "hppSeries": "COGS",
+      "transactionsLabel": "Transactions",
+      "branchTitle": "Branch Comparison",
+      "branchSubtitle": "Revenue and gross profit by branch.",
+      "marginLabel": "Margin",
+      "menuTitle": "Menu Performance",
+      "menuSubtitle": "Revenue contribution, margin, and units sold.",
+      "topItemsTab": "Top Selling",
+      "slowItemsTab": "Slow Moving",
+      "qtySold": "{qty} sold",
+      "noChartData": "No PAID transactions found for this period."
+    }
+  }
+}

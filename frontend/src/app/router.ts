@@ -12,6 +12,7 @@ import TransactionsView from '@/features/transactions/views/TransactionsView.vue
 import InventoryView from '@/features/inventory/views/InventoryView.vue'
 import AuditLogsView from '@/features/audit/views/AuditLogsView.vue'
 import WebhookLogsView from '@/features/webhooks/views/WebhookLogsView.vue'
+import DashboardView from '@/features/dashboard/views/DashboardView.vue'
 import ComingSoonView from './ComingSoonView.vue'
 
 declare module 'vue-router' {
@@ -86,7 +87,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'dashboard',
-        component: ComingSoonView,
+        component: DashboardView,
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.dashboard',

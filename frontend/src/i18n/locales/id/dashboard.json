@@ -1,0 +1,64 @@
+{
+  "dashboard": {
+    "title": "Dashboard Profit & Margin",
+    "subtitle": "Pantau omzet, HPP, laba kotor, anomali operasional, dan ekspor laporan (WIB).",
+    "timezoneBadge": "WIB (Asia/Jakarta)",
+    "filters": {
+      "days7": "7 Hari",
+      "days14": "14 Hari",
+      "days30": "30 Hari",
+      "fromDate": "Dari Tanggal",
+      "toDate": "Sampai Tanggal",
+      "applyRange": "Terapkan",
+      "reset": "Reset",
+      "refresh": "Muat Ulang"
+    },
+    "export": {
+      "excel": "Ekspor Excel (.xlsx)",
+      "pdf": "Ekspor PDF (.pdf)",
+      "exporting": "Menyiapkan...",
+      "successExcel": "Laporan Excel berhasil diunduh.",
+      "successPdf": "Laporan PDF berhasil diunduh."
+    },
+    "kpis": {
+      "totalRevenue": "Total Omzet",
+      "netSales": "Penjualan Bersih: {amount}",
+      "grossProfit": "Laba Kotor",
+      "totalHpp": "Total HPP: {amount}",
+      "grossMargin": "Margin Kotor",
+      "taxAndService": "PB1 + Servis: {amount}",
+      "totalTransactions": "Total Transaksi",
+      "aov": "Rata-rata Order: {amount}"
+    },
+    "anomaly": {
+      "badgeHigh": "Anomali Terdeteksi",
+      "badgeWarning": "Perlu Perhatian",
+      "badgeHealthy": "Operasional Normal",
+      "voidTitle": "Terdeteksi Lonjakan Void Shift Malam",
+      "voidDescription": "{nightCount} transaksi void pada jam malam (>=17:00 WIB) dalam 7 hari terakhir (total {totalCount} void senilai {amount}) di {branch}.",
+      "stockSummary": "{lowCount} item stok menipis dan {outCount} item habis.",
+      "healthyTitle": "Tidak ada anomali void atau stok kritis",
+      "healthyDescription": "Aktivitas void 7 hari terakhir dan level stok berada dalam batas normal.",
+      "investigateAi": "Investigasi dengan AI",
+      "checkInventory": "Cek Stok Menipis",
+      "defaultAiPrompt": "Analisis transaksi void shift malam 7 hari terakhir dan stok menipis di cabang terkait."
+    },
+    "charts": {
+      "trendTitle": "Tren Omzet vs Laba Kotor (WIB)",
+      "trendSubtitle": "Perbandingan omzet harian, HPP, dan laba kotor pada periode {from} s/d {to}.",
+      "revenueSeries": "Omzet",
+      "grossProfitSeries": "Laba Kotor",
+      "hppSeries": "HPP",
+      "transactionsLabel": "Transaksi",
+      "branchTitle": "Perbandingan Cabang",
+      "branchSubtitle": "Omzet dan laba kotor per cabang.",
+      "marginLabel": "Margin",
+      "menuTitle": "Performa Menu",
+      "menuSubtitle": "Kontribusi omzet, margin, dan jumlah terjual.",
+      "topItemsTab": "Menu Terlaris",
+      "slowItemsTab": "Menu Kurang Laku",
+      "qtySold": "{qty} terjual",
+      "noChartData": "Belum ada transaksi PAID pada periode ini."
+    }
+  }
+}

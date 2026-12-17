@@ -10,6 +10,7 @@ import idTransactions from './locales/id/transactions.json'
 import idInventory from './locales/id/inventory.json'
 import idAudit from './locales/id/audit.json'
 import idWebhooks from './locales/id/webhooks.json'
+import idDashboard from './locales/id/dashboard.json'
 import enCommon from './locales/en/common.json'
 import enAuth from './locales/en/auth.json'
 import enNav from './locales/en/nav.json'
@@ -21,6 +22,7 @@ import enTransactions from './locales/en/transactions.json'
 import enInventory from './locales/en/inventory.json'
 import enAudit from './locales/en/audit.json'
 import enWebhooks from './locales/en/webhooks.json'
+import enDashboard from './locales/en/dashboard.json'
 
 export type SupportedLocale = 'id' | 'en'
 
@@ -53,6 +55,7 @@ export const i18n = createI18n({
       ...idInventory,
       ...idAudit,
       ...idWebhooks,
+      ...idDashboard,
     },
     en: {
       ...enCommon,
@@ -66,6 +69,7 @@ export const i18n = createI18n({
       ...enInventory,
       ...enAudit,
       ...enWebhooks,
+      ...enDashboard,
     },
   },
 })
