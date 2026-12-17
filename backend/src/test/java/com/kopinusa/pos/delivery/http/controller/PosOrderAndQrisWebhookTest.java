@@ -299,7 +299,8 @@ class PosOrderAndQrisWebhookTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"pin\":\"1234\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.verified").value(true));
     }
 
     private String demoLogin(String role) throws Exception {

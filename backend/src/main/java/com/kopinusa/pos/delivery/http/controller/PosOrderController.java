@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -166,10 +167,10 @@ public class PosOrderController {
     }
 
     @PostMapping("/verify-pin")
-    public ApiResponse<Void> verifySupervisorPin(@RequestBody(required = false) VerifySupervisorPinRequest request) {
+    public ApiResponse<Map<String, Boolean>> verifySupervisorPin(@RequestBody(required = false) VerifySupervisorPinRequest request) {
         String pin = request == null ? null : request.pin();
         supervisorPinVerifier.verify(pin, "Supervisor PIN is required");
-        return ApiResponse.ok("Supervisor PIN verified", null);
+        return ApiResponse.ok("Supervisor PIN verified", Map.of("verified", true));
     }
 
     private UUID resolveOperationalBranch(
