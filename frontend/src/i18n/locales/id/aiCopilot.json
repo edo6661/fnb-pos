@@ -1,0 +1,46 @@
+{
+  "aiCopilot": {
+    "title": "AI Store Manager Copilot",
+    "subtitle": "Tanya performa profit, anomali void, dan stok cabang melalui SQL read-only terverifikasi.",
+    "scopeAll": "Semua Cabang",
+    "scopeBranch": "Cabang Aktif: {branch}",
+    "clearChat": "Percakapan Baru",
+    "thinking": "Agent sedang menganalisa data...",
+    "placeholder": "Tanyakan performa penjualan, anomali void, atau stok cabang...",
+    "send": "Kirim",
+    "inputHint": "Tekan Enter untuk mengirim, Shift + Enter untuk baris baru.",
+    "quickPromptsLabel": "Pertanyaan Cepat",
+    "quickPrompts": [
+      "Analisa anomali void shift malam 7 hari terakhir",
+      "Produk apa yang stoknya menipis atau habis?",
+      "Top 5 menu dengan gross profit tertinggi 30 hari terakhir",
+      "Bandingkan omzet dan profit Cabang BSD vs Cabang Kemang"
+    ],
+    "empty": {
+      "title": "Asisten Analitik Operasional KopiNusa",
+      "description": "Setiap pertanyaan diubah menjadi query SQL SELECT-only yang aman, menampilkan jejak langkah LangGraph, grafik interaktif, dan kartu aksi yang memerlukan konfirmasi Anda."
+    },
+    "trace": {
+      "show": "Lihat Proses Agent",
+      "hide": "Sembunyikan Proses Agent",
+      "stepsTitle": "Langkah Eksekusi LangGraph",
+      "sqlTitle": "Query SQL (Read-Only)",
+      "copySql": "Salin SQL",
+      "copiedSql": "Tersalin"
+    },
+    "action": {
+      "badge": "Rekomendasi Aksi",
+      "appliedBadge": "Sudah Diterapkan",
+      "applying": "Menerapkan...",
+      "reference": "Ref: {id}",
+      "branchRequired": "Pilih cabang spesifik pada header untuk menerapkan draft restock.",
+      "invalidPayload": "Payload aksi tidak lengkap untuk dijalankan."
+    },
+    "fallback": {
+      "badge": "Mode Fallback",
+      "hint": "Layanan AI sedang dalam mode fallback / terbatas. Silakan gunakan pertanyaan contoh atau periksa halaman laporan."
+    },
+    "youLabel": "Owner",
+    "assistantLabel": "KopiNusa Copilot"
+  }
+}

@@ -13,7 +13,7 @@ import InventoryView from '@/features/inventory/views/InventoryView.vue'
 import AuditLogsView from '@/features/audit/views/AuditLogsView.vue'
 import WebhookLogsView from '@/features/webhooks/views/WebhookLogsView.vue'
 import DashboardView from '@/features/dashboard/views/DashboardView.vue'
-import ComingSoonView from './ComingSoonView.vue'
+import AiCopilotView from '@/features/ai-copilot/views/AiCopilotView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -142,7 +142,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'ai-copilot',
         name: 'ai-copilot',
-        component: ComingSoonView,
+        component: AiCopilotView,
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.aiCopilot',

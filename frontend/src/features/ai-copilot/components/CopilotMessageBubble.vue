@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { AlertTriangle, Bot, User } from '@lucide/vue'
+import { InlineAlert, StatusBadge } from '@/components/ui'
+import AgentTraceAccordion from './AgentTraceAccordion.vue'
+import CopilotInlineChart from './CopilotInlineChart.vue'
+import CopilotActionCard from './CopilotActionCard.vue'
+import type { CopilotMessage } from '../types/aiCopilot.types'
+
+const props = defineProps<{
+  message: CopilotMessage
+}>()
+
+const emit = defineEmits<{
+  actionApplied: [payload: { messageId: string; resultMessage: string; referenceId: string | null }]
+}>()
+
+const { t } = useI18n()
+
+function onActionApplied(payload: { message: string; referenceId: string | null }): void {
+  emit('actionApplied', {
+    messageId: props.message.id,
+    resultMessage: payload.message,
+    referenceId: payload.referenceId,
+  })
+}
+</script>
+
+<template>
+  <div
+    :class="[
+      'flex w-full',
+      message.role === 'user' ? 'justify-end' : 'justify-start',
+    ]"
+  >
+    <div
+      v-if="message.role === 'user'"
+      class="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-4 py-2.5 text-sm text-primary-fg sm:max-w-[75%]"
+    >
+      <div class="mb-1 flex items-center justify-end gap-1.5 text-[11px] opacity-75">
+        <span>{{ t('aiCopilot.youLabel') }}</span>
+        <User class="h-3 w-3" />
+      </div>
+      <p class="whitespace-pre-wrap leading-relaxed">
+        {{ message.content }}
+      </p>
+    </div>
+
+    <div
+      v-else
+      class="w-full max-w-[92%] rounded-2xl rounded-bl-sm border border-border bg-surface p-4 sm:max-w-[85%]"
+    >
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="flex h-6 w-6 items-center justify-center rounded-md bg-accent-soft text-accent">
+            <Bot class="h-3.5 w-3.5" />
+          </div>
+          <span class="text-xs font-semibold text-ink">
+            {{ t('aiCopilot.assistantLabel') }}
+          </span>
+        </div>
+
+        <StatusBadge
+          v-if="message.fallback"
+          tone="warning"
+        >
+          <AlertTriangle class="h-3 w-3" />
+          <span>{{ t('aiCopilot.fallback.badge') }}</span>
+        </StatusBadge>
+      </div>
+
+      <InlineAlert
+        v-if="message.errorMessage"
+        variant="danger"
+        class="mb-2"
+        :message="message.errorMessage"
+      />
+
+      <p
+        v-if="message.content"
+        class="whitespace-pre-wrap text-sm leading-relaxed text-ink"
+      >
+        {{ message.content }}
+      </p>
+
+      <InlineAlert
+        v-if="message.fallback"
+        variant="warning"
+        class="mt-3"
+        :message="t('aiCopilot.fallback.hint')"
+      />
+
+      <CopilotInlineChart
+        v-if="message.chart"
+        :chart="message.chart"
+      />
+
+      <CopilotActionCard
+        v-if="message.actionCard"
+        :action-card="message.actionCard"
+        :applied="message.actionApplied"
+        :result-message="message.actionResultMessage"
+        :reference-id="message.actionReferenceId"
+        @applied="onActionApplied"
+      />
+
+      <AgentTraceAccordion
+        v-if="(message.trace && message.trace.length > 0) || message.sql"
+        :trace="message.trace ?? []"
+        :sql="message.sql ?? null"
+      />
+    </div>
+  </div>
+</template>

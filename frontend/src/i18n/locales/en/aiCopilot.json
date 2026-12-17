@@ -1,0 +1,46 @@
+{
+  "aiCopilot": {
+    "title": "AI Store Manager Copilot",
+    "subtitle": "Ask about profit performance, void anomalies, and branch stock via verified read-only SQL.",
+    "scopeAll": "All Branches",
+    "scopeBranch": "Active Branch: {branch}",
+    "clearChat": "New Chat",
+    "thinking": "Agent is analyzing data...",
+    "placeholder": "Ask about sales performance, void anomalies, or branch inventory...",
+    "send": "Send",
+    "inputHint": "Press Enter to send, Shift + Enter for a new line.",
+    "quickPromptsLabel": "Quick Prompts",
+    "quickPrompts": [
+      "Analyze night-shift void anomalies over the last 7 days",
+      "Which products are low on stock or out of stock?",
+      "Top 5 menu items by gross profit in the last 30 days",
+      "Compare revenue and profit between Cabang BSD and Cabang Kemang"
+    ],
+    "empty": {
+      "title": "KopiNusa Operations Analytics Assistant",
+      "description": "Every question is translated into a safe SELECT-only SQL query, exposing LangGraph execution steps, interactive charts, and action cards that require your confirmation."
+    },
+    "trace": {
+      "show": "View Agent Trace",
+      "hide": "Hide Agent Trace",
+      "stepsTitle": "LangGraph Execution Steps",
+      "sqlTitle": "SQL Query (Read-Only)",
+      "copySql": "Copy SQL",
+      "copiedSql": "Copied"
+    },
+    "action": {
+      "badge": "Recommended Action",
+      "appliedBadge": "Applied",
+      "applying": "Applying...",
+      "reference": "Ref: {id}",
+      "branchRequired": "Select a specific branch in the header to apply draft restock.",
+      "invalidPayload": "Action payload is incomplete to execute."
+    },
+    "fallback": {
+      "badge": "Fallback Mode",
+      "hint": "AI service is currently in fallback or rate-limited mode. Try a sample prompt or check the reports pages."
+    },
+    "youLabel": "Owner",
+    "assistantLabel": "KopiNusa Copilot"
+  }
+}
