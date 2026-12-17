@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ArrowRight, Maximize2, Monitor } from '@lucide/vue'
 import { Dialog } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore'
+import { useThemeStore } from '@/stores/themeStore'
 
 type PreviewTabKey = 'pos' | 'dashboard' | 'transactions' | 'copilot'
 
@@ -21,6 +22,7 @@ const previewTabs: PreviewTabItem[] = [
 
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
+const themeStore = useThemeStore()
 
 const activeTabKey = ref<PreviewTabKey>('pos')
 const lightboxOpen = ref(false)
@@ -32,7 +34,7 @@ const activeTab = computed(() => {
 })
 
 const activeImageSrc = computed(() => {
-  return `${activeTab.value.imageBase}-${activeLocaleSuffix.value}.png`
+  return `${activeTab.value.imageBase}-${activeLocaleSuffix.value}-${themeStore.mode}.png`
 })
 
 const ctaTarget = computed(() =>
@@ -146,7 +148,7 @@ const ctaLabel = computed(() =>
               mode="out-in"
             >
               <img
-                :key="`${activeTab.key}-${activeLocaleSuffix}`"
+                :key="`${activeTab.key}-${activeLocaleSuffix}-${themeStore.mode}`"
                 :src="activeImageSrc"
                 :alt="t(`landing.workspacePreview.tabs.${activeTab.key}.alt`)"
                 loading="lazy"

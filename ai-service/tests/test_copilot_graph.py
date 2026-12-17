@@ -80,7 +80,7 @@ def test_sql_execution_error_triggers_retries_and_graceful_fallback() -> None:
             "/copilot/chat",
             headers={"X-AI-Service-Secret": secret},
             json={
-                "prompt": "Investigasi anomali void minggu ini",
+                "prompt": "Investigate void anomalies this week",
                 "branch_id": "ALL",
                 "language": "en",
             },
@@ -136,3 +136,64 @@ def test_followup_language_request_with_history_is_not_out_of_scope() -> None:
     body = res.json()
     assert "Intent Router: analytics" in body["trace"]
     assert body["sql"] is not None
+
+
+def test_detect_prompt_language_overrides_ui_locale() -> None:
+    from app.graph import detect_prompt_language
+
+    assert detect_prompt_language("What is Cabang Kemang revenue in the last 7 days?", "id") == "en"
+    assert detect_prompt_language("Berapa omzet cabang kemang 7 hari terakhir?", "en") == "id"
+    assert detect_prompt_language("jawab pakai bahasa inggris", "id") == "en"
+    assert detect_prompt_language("reply in Indonesian please", "en") == "id"
+    assert detect_prompt_language("KopiNusa?", "en") == "en"
+
+
+def test_english_prompt_with_id_locale_returns_english_output() -> None:
+    client = TestClient(app)
+    secret = get_settings().ai_service_secret
+    mock_rows: list[dict[str, Any]] = [
+        {"branch_name": "Cabang Kemang", "total_revenue": 1179475, "gross_profit": 748975}
+    ]
+    with patch(
+        "app.graph.execute_readonly_sql",
+        return_value=("SELECT b.name AS branch_name FROM branches b LIMIT 100", mock_rows),
+    ):
+        res = client.post(
+            "/copilot/chat",
+            headers={"X-AI-Service-Secret": secret},
+            json={
+                "prompt": "What is the total revenue and gross profit for Cabang Kemang?",
+                "branch_id": "ALL",
+                "language": "id",
+            },
+        )
+    assert res.status_code == 200
+    body = res.json()
+    assert "gross profit" in body["answer"].lower()
+    assert "revenue" in body["answer"].lower()
+    assert body["chart"]["title"] == "Top 5 Menu Items (Gross Profit)"
+
+
+def test_indonesian_prompt_with_en_locale_returns_indonesian_output() -> None:
+    client = TestClient(app)
+    secret = get_settings().ai_service_secret
+    mock_rows: list[dict[str, Any]] = [
+        {"branch_name": "Cabang Kemang", "total_revenue": 1179475, "gross_profit": 748975}
+    ]
+    with patch(
+        "app.graph.execute_readonly_sql",
+        return_value=("SELECT b.name AS branch_name FROM branches b LIMIT 100", mock_rows),
+    ):
+        res = client.post(
+            "/copilot/chat",
+            headers={"X-AI-Service-Secret": secret},
+            json={
+                "prompt": "Berapa omzet dan laba kotor cabang kemang 7 hari terakhir?",
+                "branch_id": "ALL",
+                "language": "en",
+            },
+        )
+    assert res.status_code == 200
+    body = res.json()
+    assert "omzet" in body["answer"].lower()
+    assert body["chart"]["title"] == "Omzet 7 Hari per Cabang"

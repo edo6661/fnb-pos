@@ -20,6 +20,7 @@ class CopilotState(TypedDict, total=False):
     branch_id: str
     effective_branch_id: str
     language: Literal["id", "en"]
+    effective_language: Literal["id", "en"]
     history: list[dict[str, str]]
     intent: Literal["analytics", "out_of_scope"]
     topic: str
@@ -58,6 +59,156 @@ def _strip_markdown_fences(raw: str) -> str:
     return cleaned.strip("`").strip()
 
 
+_EXPLICIT_EN_PATTERNS = (
+    r"\bin\s+english\b",
+    r"\benglish\s+(?:please|only)\b",
+    r"\bbahasa\s+inggris\b",
+    r"\bpakai\s+(?:bahasa\s+)?inggris\b",
+    r"\breply\s+in\s+english\b",
+    r"\banswer\s+in\s+english\b",
+)
+
+_EXPLICIT_ID_PATTERNS = (
+    r"\bbahasa\s+indonesia\b",
+    r"\bin\s+indonesian\b",
+    r"\bpakai\s+(?:bahasa\s+)?indo(?:nesia)?\b",
+    r"\bpake\s+(?:bahasa\s+)?indo(?:nesia)?\b",
+    r"\bbahasa\s+indo\b",
+)
+
+_ID_MARKERS = frozenset(
+    {
+        "apa",
+        "apakah",
+        "berapa",
+        "bagaimana",
+        "gimana",
+        "mengapa",
+        "kenapa",
+        "siapa",
+        "mana",
+        "kapan",
+        "cabang",
+        "omzet",
+        "omset",
+        "laba",
+        "kotor",
+        "stok",
+        "kritis",
+        "hari",
+        "terakhir",
+        "minggu",
+        "bulan",
+        "ini",
+        "itu",
+        "yang",
+        "dan",
+        "atau",
+        "untuk",
+        "dari",
+        "pada",
+        "dengan",
+        "tanpa",
+        "tolong",
+        "tampilkan",
+        "cek",
+        "lihat",
+        "bandingkan",
+        "kalo",
+        "kalau",
+        "dong",
+        "ya",
+        "nya",
+        "penjualan",
+        "transaksi",
+        "kasir",
+        "laris",
+        "sepi",
+        "sarankan",
+        "jawab",
+        "pakai",
+        "saja",
+        "sih",
+    }
+)
+
+_EN_MARKERS = frozenset(
+    {
+        "what",
+        "which",
+        "how",
+        "why",
+        "who",
+        "where",
+        "when",
+        "show",
+        "check",
+        "compare",
+        "list",
+        "get",
+        "give",
+        "tell",
+        "revenue",
+        "gross",
+        "profit",
+        "sales",
+        "branch",
+        "branches",
+        "stock",
+        "low",
+        "critical",
+        "last",
+        "days",
+        "day",
+        "week",
+        "month",
+        "today",
+        "this",
+        "that",
+        "the",
+        "and",
+        "or",
+        "for",
+        "from",
+        "with",
+        "without",
+        "please",
+        "transactions",
+        "cashier",
+        "top",
+        "slow",
+        "best",
+        "selling",
+        "anomalies",
+        "anomaly",
+        "investigate",
+        "summary",
+        "in",
+        "of",
+        "is",
+        "are",
+    }
+)
+
+
+def detect_prompt_language(prompt: str, fallback: Literal["id", "en"]) -> Literal["id", "en"]:
+    """Detect user prompt language ('id' or 'en'), falling back to UI locale only if ambiguous."""
+    lower = prompt.lower()
+    if any(re.search(pat, lower) for pat in _EXPLICIT_EN_PATTERNS):
+        return "en"
+    if any(re.search(pat, lower) for pat in _EXPLICIT_ID_PATTERNS):
+        return "id"
+
+    tokens = re.findall(r"[a-z]+", lower)
+    id_score = sum(1 for tok in tokens if tok in _ID_MARKERS)
+    en_score = sum(1 for tok in tokens if tok in _EN_MARKERS)
+    if id_score > en_score:
+        return "id"
+    if en_score > id_score:
+        return "en"
+    return fallback
+
+
 def _get_llm() -> ChatGoogleGenerativeAI:
     settings = get_settings()
     return ChatGoogleGenerativeAI(
@@ -89,6 +240,9 @@ def intent_router_node(state: CopilotState) -> CopilotState:
     history_text = _format_history(history)
     trace = list(state.get("trace", []))
     settings = get_settings()
+    effective_language = state.get("effective_language") or detect_prompt_language(
+        prompt, state["language"]
+    )
 
     if settings.use_fake_llm:
         intent = classify_intent_heuristic(prompt, has_history=bool(history))
@@ -120,11 +274,17 @@ def intent_router_node(state: CopilotState) -> CopilotState:
             intent = classify_intent_heuristic(prompt, has_history=bool(history))
 
     trace.append(f"Intent Router: {intent}")
-    return {"intent": intent, "trace": trace, "attempts": 0}
+    return {
+        "intent": intent,
+        "effective_language": effective_language,
+        "trace": trace,
+        "attempts": 0,
+    }
 
 
 def out_of_scope_node(state: CopilotState) -> CopilotState:
-    is_id = state["language"] == "id"
+    effective_language = state.get("effective_language") or state["language"]
+    is_id = effective_language == "id"
     trace = list(state.get("trace", []))
     trace.append("Out-of-Scope Guard: politely redirected")
     answer = (
@@ -272,7 +432,7 @@ def _auto_chart_from_rows(rows: list[dict[str, Any]], title: str) -> ChartPayloa
 
 def formatter_node(state: CopilotState) -> CopilotState:
     settings = get_settings()
-    language = state["language"]
+    language = state.get("effective_language") or state["language"]
     is_id = language == "id"
     trace = list(state.get("trace", []))
 
@@ -311,17 +471,18 @@ def formatter_node(state: CopilotState) -> CopilotState:
     history_text = _format_history(state.get("history"))
     try:
         llm = _get_llm()
-        tie_breaker_lang = "Indonesian" if is_id else "English"
+        language_directive = (
+            "Anda WAJIB menjawab dalam Bahasa Indonesia."
+            if is_id
+            else "You MUST reply strictly in English."
+        )
         history_block = f"Conversation history:\n{history_text}\n\n" if history_text else ""
         msg = llm.invoke(
             [
                 SystemMessage(
                     content=(
+                        f"{language_directive} "
                         "Summarize the SQL query results concisely for a coffee shop owner. "
-                        "Reply in the SAME language as the user's current question "
-                        "(Indonesian if the user wrote in Indonesian or asked to reply in "
-                        "Indonesian; English if the user wrote in English or asked to reply "
-                        f"in English; use {tie_breaker_lang} only if ambiguous). "
                         "If the user is asking to translate or re-format a previous answer in the "
                         "history, fulfill that request using the history and rows. "
                         "Format IDR currency numbers with Indonesian dot thousand separators "
@@ -409,11 +570,13 @@ def run_copilot(
     language: Literal["id", "en"],
     history: list[dict[str, str]] | None = None,
 ) -> ChatResponse:
+    effective_language = detect_prompt_language(prompt, language)
     result: CopilotState = copilot_graph.invoke(
         {
             "prompt": prompt,
             "branch_id": branch_id,
             "language": language,
+            "effective_language": effective_language,
             "history": history or [],
             "trace": [],
         }
