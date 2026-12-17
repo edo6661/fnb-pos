@@ -68,7 +68,7 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
     long countByOrderNumberStartingWith(String prefix);
 
     interface CrossSellProjection {
-        UUID getProductId();
+        Object getProductId();
         String getSku();
         String getName();
         long getSellingPrice();

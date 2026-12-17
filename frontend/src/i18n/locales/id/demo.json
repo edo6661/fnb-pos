@@ -1,0 +1,35 @@
+{
+  "demo": {
+    "resetButton": "Reset Data Demo",
+    "resetTooltip": "Pulihkan database ke kondisi awal 30 hari WIB",
+    "resetConfirmTitle": "Reset Data Demo?",
+    "resetConfirmMessage": "Semua transaksi, shift, dan mutasi stok akan dikembalikan ke dataset demo 30 hari WIB yang bersih (termasuk 5 skenario demo).",
+    "resetConfirmAction": "Ya, Reset Demo",
+    "resetSuccess": "Data demo berhasil direset ke kondisi awal 30 hari WIB.",
+    "tour": {
+      "pillTitle": "Coba dalam 2 Menit",
+      "subtitle": "{done} dari {total} langkah selesai",
+      "collapse": "Perkecil panduan",
+      "toggleStep": "Tandai langkah selesai",
+      "ownerHint": "Memerlukan login Owner — klik untuk beralih peran",
+      "steps": {
+        "dineInQris": {
+          "title": "1. Order Dine-In & Simulasi QRIS",
+          "desc": "Pilih meja, tambah Kopi Susu + Croissant, lalu simulasikan pembayaran QRIS."
+        },
+        "voidPin": {
+          "title": "2. Uji Void dengan PIN Supervisor (1234)",
+          "desc": "Batalkan transaksi PAID di Riwayat Transaksi untuk melihat pemulihan stok atomik."
+        },
+        "aiAnomaly": {
+          "title": "3. Investigasi Anomali via AI Copilot",
+          "desc": "Klik Kartu Anomali di Dashboard Profit untuk mengaudit void shift malam."
+        },
+        "webhookLogs": {
+          "title": "4. Inspeksi Log Webhook & Idempotency",
+          "desc": "Lihat verifikasi signature QRIS dan proteksi duplikat idempotency key."
+        }
+      }
+    }
+  }
+}

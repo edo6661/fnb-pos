@@ -47,6 +47,9 @@ public class JpaWebhookLogRepositoryAdapter implements WebhookLogRepository {
         e.setDuplicate(log.duplicate());
         e.setRequestPayload(log.requestPayload());
         e.setResponsePayload(log.responsePayload());
+        if (log.createdAt() != null) {
+            e.setCreatedAt(log.createdAt());
+        }
         return toDomain(jpaRepository.save(e));
     }
 

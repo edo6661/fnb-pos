@@ -23,6 +23,8 @@ import {
   X,
 } from '@lucide/vue'
 import { LanguageSwitcher, ThemeToggle } from '@/components/ui'
+import DemoResetButton from '@/features/demo/components/DemoResetButton.vue'
+import QuickTourWidget from '@/features/demo/components/QuickTourWidget.vue'
 import OperationalBranchGuardBanner from './OperationalBranchGuardBanner.vue'
 import { useAuthStore } from '@/stores/authStore'
 import { cn } from '@/lib/cn'
@@ -281,6 +283,7 @@ function closeMobileMenu(): void {
         </div>
 
         <div class="flex items-center gap-2">
+          <DemoResetButton />
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
@@ -294,5 +297,7 @@ function closeMobileMenu(): void {
         </div>
       </main>
     </div>
+
+    <QuickTourWidget />
   </div>
 </template>

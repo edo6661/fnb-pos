@@ -1,0 +1,35 @@
+{
+  "demo": {
+    "resetButton": "Reset Demo Data",
+    "resetTooltip": "Restore database to clean 30-day WIB baseline",
+    "resetConfirmTitle": "Reset Demo Data?",
+    "resetConfirmMessage": "All transactions, shifts, and stock mutations will be restored to the clean 30-day WIB demo dataset (including all 5 planted scenarios).",
+    "resetConfirmAction": "Yes, Reset Demo",
+    "resetSuccess": "Demo data restored to clean 30-day WIB baseline.",
+    "tour": {
+      "pillTitle": "Try in 2 Minutes",
+      "subtitle": "{done} of {total} steps completed",
+      "collapse": "Collapse guide",
+      "toggleStep": "Toggle step completion",
+      "ownerHint": "Requires Owner role — click to switch account",
+      "steps": {
+        "dineInQris": {
+          "title": "1. Dine-In Order & QRIS Simulation",
+          "desc": "Pick a table, add Kopi Susu + Croissant, and simulate a QRIS payment."
+        },
+        "voidPin": {
+          "title": "2. Test Void with Supervisor PIN (1234)",
+          "desc": "Void a PAID transaction in Transaction History to verify atomic stock return."
+        },
+        "aiAnomaly": {
+          "title": "3. Investigate Anomaly with AI Copilot",
+          "desc": "Click the Anomaly Card on Profit Dashboard to audit night-shift voids."
+        },
+        "webhookLogs": {
+          "title": "4. Inspect Webhook & Idempotency Logs",
+          "desc": "View QRIS signature verification and duplicate idempotency protection."
+        }
+      }
+    }
+  }
+}

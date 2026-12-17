@@ -39,6 +39,9 @@ public class JpaAuditLogRepositoryAdapter implements AuditLogRepository {
         e.setReason(auditLog.reason());
         e.setBeforeState(auditLog.beforeState());
         e.setAfterState(auditLog.afterState());
+        if (auditLog.createdAt() != null) {
+            e.setCreatedAt(auditLog.createdAt());
+        }
         return toDomain(jpaRepository.save(e));
     }
 

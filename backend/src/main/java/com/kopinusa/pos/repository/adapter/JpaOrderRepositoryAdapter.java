@@ -19,6 +19,7 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import org.springframework.stereotype.Repository;
 
+import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +68,9 @@ public class JpaOrderRepositoryAdapter implements OrderRepository {
         entity.setPaidAt(order.paidAt());
         entity.setVoidedAt(order.voidedAt());
         entity.setCancelledAt(order.cancelledAt());
+        if (order.createdAt() != null) {
+            entity.setCreatedAt(order.createdAt());
+        }
 
         if (order.items() != null && entity.getItems().isEmpty()) {
             for (OrderItem item : order.items()) {
@@ -234,7 +238,7 @@ public class JpaOrderRepositoryAdapter implements OrderRepository {
         }
         return jpaRepository.findCrossSellSuggestions(branchId, productIds, limit).stream()
                 .map(p -> new CrossSellSuggestion(
-                        p.getProductId(),
+                        toUuid(p.getProductId()),
                         p.getSku(),
                         p.getName(),
                         p.getSellingPrice(),
@@ -243,6 +247,17 @@ public class JpaOrderRepositoryAdapter implements OrderRepository {
                         p.getCoOccurrenceCount()
                 ))
                 .toList();
+    }
+
+    private static UUID toUuid(Object val) {
+        if (val instanceof UUID u) {
+            return u;
+        }
+        if (val instanceof byte[] b && b.length == 16) {
+            ByteBuffer bb = ByteBuffer.wrap(b);
+            return new UUID(bb.getLong(), bb.getLong());
+        }
+        return UUID.fromString(String.valueOf(val));
     }
 
     private Order toDomain(OrderEntity e) {

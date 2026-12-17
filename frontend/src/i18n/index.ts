@@ -12,6 +12,7 @@ import idAudit from './locales/id/audit.json'
 import idWebhooks from './locales/id/webhooks.json'
 import idDashboard from './locales/id/dashboard.json'
 import idAiCopilot from './locales/id/aiCopilot.json'
+import idDemo from './locales/id/demo.json'
 import enCommon from './locales/en/common.json'
 import enAuth from './locales/en/auth.json'
 import enNav from './locales/en/nav.json'
@@ -25,6 +26,7 @@ import enAudit from './locales/en/audit.json'
 import enWebhooks from './locales/en/webhooks.json'
 import enDashboard from './locales/en/dashboard.json'
 import enAiCopilot from './locales/en/aiCopilot.json'
+import enDemo from './locales/en/demo.json'
 
 export type SupportedLocale = 'id' | 'en'
 
@@ -59,6 +61,7 @@ export const i18n = createI18n({
       ...idWebhooks,
       ...idDashboard,
       ...idAiCopilot,
+      ...idDemo,
     },
     en: {
       ...enCommon,
@@ -74,6 +77,7 @@ export const i18n = createI18n({
       ...enWebhooks,
       ...enDashboard,
       ...enAiCopilot,
+      ...enDemo,
     },
   },
 })
