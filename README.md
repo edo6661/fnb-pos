@@ -16,9 +16,9 @@
 
 > Captured from the application showcase. Demo data seeds 30 days of relative `Asia/Jakarta` (WIB) history and resets daily at `03:00 WIB`. *(Live production screenshots will be refreshed after final deployment.)*
 
-| Entry Showcase & 1-Click Demo Login | POS Counter & Modifiers |
+| Landing Page & Interactive Receipt | POS Counter & Modifiers |
 | :---: | :---: |
-| ![Login Showcase](docs/screenshots/01-login-showcase.png) | ![POS Counter](docs/screenshots/02-pos-counter.png) |
+| ![Landing Page](docs/screenshots/01-landing-page.png) | ![POS Counter](docs/screenshots/02-pos-counter.png) |
 
 | Visual Table Map (`OPEN_BILL`) | Owner Profit & Margin Dashboard |
 | :---: | :---: |
