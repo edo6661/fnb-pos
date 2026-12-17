@@ -1,0 +1,103 @@
+{
+  "inventory": {
+    "title": "Inventori & Mutasi Stok",
+    "subtitle": "Pantau stok per cabang, catat restock masuk, lacak buku besar mutasi, dan lakukan stok opname.",
+    "actions": {
+      "restock": "Catat Restock",
+      "restockShort": "Restock"
+    },
+    "kpi": {
+      "totalSkus": "Total SKU Terpantau",
+      "lowStock": "Stok Menipis",
+      "outOfStock": "Stok Habis"
+    },
+    "tabs": {
+      "stocks": "Stok Saat Ini",
+      "mutations": "Buku Besar Mutasi",
+      "opname": "Stok Opname"
+    },
+    "stocks": {
+      "searchPlaceholder": "Cari SKU atau nama produk...",
+      "lowStockFilter": "Tampilkan stok menipis saja",
+      "colBranch": "Cabang",
+      "colSku": "SKU",
+      "colProduct": "Produk",
+      "colCategory": "Kategori",
+      "colCostPrice": "HPP / Unit",
+      "colStockQty": "Stok / Batas",
+      "colStatus": "Status",
+      "colActions": "Aksi",
+      "statusLow": "Menipis",
+      "statusNormal": "Aman"
+    },
+    "mutations": {
+      "filterType": "Tipe Mutasi",
+      "allTypes": "Semua Tipe",
+      "fromDate": "Dari Tanggal (WIB)",
+      "toDate": "Sampai Tanggal (WIB)",
+      "todayWib": "Hari Ini (WIB)",
+      "colTime": "Waktu (WIB)",
+      "colBranch": "Cabang",
+      "colProduct": "Produk",
+      "colType": "Tipe",
+      "colQtyChange": "Perubahan",
+      "colStockRange": "Sebelum → Sesudah",
+      "colReference": "Referensi",
+      "colActor": "Pelaku",
+      "emptyTitle": "Belum ada mutasi stok",
+      "emptyDescription": "Mutasi stok akan tercatat otomatis saat penjualan, void, restock, atau opname."
+    },
+    "mutationTypes": {
+      "INITIAL": "Stok Awal",
+      "STOCK_IN": "Restock Masuk",
+      "SALE": "Penjualan",
+      "VOID_RETURN": "Retur Void",
+      "OPNAME_ADJUSTMENT": "Penyesuaian Opname"
+    },
+    "restock": {
+      "title": "Catat Restock Barang",
+      "description": "Tambahkan jumlah stok masuk (STOCK_IN) untuk cabang aktif.",
+      "productLabel": "Pilih Produk",
+      "currentStock": "Stok Saat Ini",
+      "unitCost": "HPP / Unit",
+      "projectedStock": "Stok Setelah Restock",
+      "qtyLabel": "Jumlah Masuk",
+      "notesLabel": "Catatan (Opsional)",
+      "notesPlaceholder": "Contoh: Kiriman supplier pagi",
+      "submit": "Simpan Restock",
+      "successToast": "Stok {product} berhasil ditambah +{qty}.",
+      "validation": {
+        "productRequired": "Produk wajib dipilih.",
+        "qtyInt": "Jumlah harus berupa bilangan bulat.",
+        "qtyMin": "Jumlah restock minimal 1."
+      }
+    },
+    "opname": {
+      "summaryChangedItems": "Item Berubah",
+      "summaryUnitVariance": "Selisih Unit Bersih",
+      "summaryFinancialVariance": "Selisih Nilai (HPP)",
+      "colProduct": "Produk",
+      "colSystemStock": "Stok Sistem",
+      "colPhysicalStock": "Stok Fisik",
+      "colUnitVariance": "Selisih Unit",
+      "colUnitCost": "HPP / Unit",
+      "colFinancialVariance": "Selisih Rupiah",
+      "colItemNote": "Catatan Item",
+      "itemNotePlaceholder": "Opsional...",
+      "batchNotesLabel": "Catatan Opname",
+      "batchNotesPlaceholder": "Contoh: Stok opname akhir shift / mingguan",
+      "resetCounts": "Reset Hitungan",
+      "submitBtn": "Simpan Stok Opname",
+      "confirmTitle": "Konfirmasi Stok Opname",
+      "confirmDescription": "Anda akan menyesuaikan {count} item dengan total selisih nilai {amount}. Lanjutkan?",
+      "noChangesError": "Belum ada perubahan stok fisik untuk disimpan.",
+      "resultTitle": "Stok Opname Tercatat ({ref})",
+      "resultSummary": "{count} item disesuaikan dengan total selisih nilai {amount}.",
+      "successToast": "Stok opname {ref} berhasil disimpan ({count} item)."
+    },
+    "empty": {
+      "title": "Belum ada data stok",
+      "description": "Data stok produk untuk filter ini belum tersedia."
+    }
+  }
+}

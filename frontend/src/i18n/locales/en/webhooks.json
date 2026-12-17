@@ -1,0 +1,49 @@
+{
+  "webhooks": {
+    "title": "Webhook & Idempotency Inspector",
+    "subtitle": "Inspect QRIS signature verification, duplicate idempotency-key protection, and raw JSON payloads.",
+    "filters": {
+      "signature": "Signature Status",
+      "allSignatures": "All Signatures",
+      "idempotency": "Idempotency",
+      "allRequests": "All Requests",
+      "uniqueOnly": "Unique Only",
+      "duplicatesOnly": "Duplicates Ignored",
+      "fromDate": "From Date (WIB)",
+      "toDate": "To Date (WIB)",
+      "todayWib": "Today (WIB)"
+    },
+    "table": {
+      "time": "Time (WIB)",
+      "branch": "Branch",
+      "event": "Event",
+      "idempotencyKey": "Idempotency Key",
+      "signature": "Signature",
+      "httpStatus": "HTTP Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "processed": "{code} OK",
+      "duplicateIgnored": "{code} Idempotent Duplicate Ignored"
+    },
+    "actions": {
+      "inspectPayload": "Inspect Payload"
+    },
+    "drawer": {
+      "title": "Webhook Payload Inspector",
+      "requestPayload": "Request Payload (JSON)",
+      "responsePayload": "Response Payload (JSON)",
+      "copy": "Copy",
+      "copiedKey": "Idempotency key copied to clipboard."
+    },
+    "pagination": {
+      "summary": "Page {page} of {totalPages} ({total} total logs)",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "empty": {
+      "title": "No webhook logs yet",
+      "description": "Simulate a QRIS payment in POS to inspect signature verification and idempotency logs."
+    }
+  }
+}

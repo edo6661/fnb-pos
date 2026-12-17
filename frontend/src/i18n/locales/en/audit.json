@@ -1,0 +1,41 @@
+{
+  "audit": {
+    "title": "Immutable Audit Log",
+    "subtitle": "Permanent audit trail for voided transactions, large discounts (>15%), shift variances, and stock opname.",
+    "filters": {
+      "eventType": "Event Type",
+      "allEvents": "All Events",
+      "fromDate": "From Date (WIB)",
+      "toDate": "To Date (WIB)",
+      "todayWib": "Today (WIB)"
+    },
+    "eventTypes": {
+      "VOID_TRANSACTION": "Void Transaction",
+      "LARGE_DISCOUNT": "Large Discount (>15%)",
+      "SHIFT_VARIANCE": "Shift Variance",
+      "STOCK_OPNAME": "Stock Opname"
+    },
+    "table": {
+      "time": "Time (WIB)",
+      "eventType": "Event",
+      "branch": "Branch",
+      "actor": "Actor",
+      "approver": "Approver",
+      "reference": "Reference",
+      "reason": "Reason",
+      "actions": "Actions"
+    },
+    "actions": {
+      "inspectDiff": "Inspect Diff"
+    },
+    "drawer": {
+      "title": "Audit Event & State Diff",
+      "beforeState": "Before State",
+      "afterState": "After State"
+    },
+    "empty": {
+      "title": "No audit logs yet",
+      "description": "Sensitive operational events will appear here automatically."
+    }
+  }
+}

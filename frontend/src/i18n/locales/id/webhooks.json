@@ -1,0 +1,49 @@
+{
+  "webhooks": {
+    "title": "Inspektor Webhook & Idempotensi",
+    "subtitle": "Pantau verifikasi signature QRIS, proteksi kunci idempotensi duplikat, dan payload mentah.",
+    "filters": {
+      "signature": "Status Signature",
+      "allSignatures": "Semua Signature",
+      "idempotency": "Idempotensi",
+      "allRequests": "Semua Permintaan",
+      "uniqueOnly": "Unik Saja",
+      "duplicatesOnly": "Duplikat Diabaikan",
+      "fromDate": "Dari Tanggal (WIB)",
+      "toDate": "Sampai Tanggal (WIB)",
+      "todayWib": "Hari Ini (WIB)"
+    },
+    "table": {
+      "time": "Waktu (WIB)",
+      "branch": "Cabang",
+      "event": "Event",
+      "idempotencyKey": "Idempotency Key",
+      "signature": "Signature",
+      "httpStatus": "Status HTTP",
+      "actions": "Aksi"
+    },
+    "status": {
+      "processed": "{code} OK",
+      "duplicateIgnored": "{code} Duplikat Idempoten Diabaikan"
+    },
+    "actions": {
+      "inspectPayload": "Lihat Payload"
+    },
+    "drawer": {
+      "title": "Inspektor Payload Webhook",
+      "requestPayload": "Request Payload (JSON)",
+      "responsePayload": "Response Payload (JSON)",
+      "copy": "Salin",
+      "copiedKey": "Idempotency key disalin ke clipboard."
+    },
+    "pagination": {
+      "summary": "Halaman {page} dari {totalPages} ({total} total log)",
+      "prev": "Sebelumnya",
+      "next": "Berikutnya"
+    },
+    "empty": {
+      "title": "Belum ada log webhook",
+      "description": "Simulasikan pembayaran QRIS di POS untuk melihat log verifikasi dan idempotensi."
+    }
+  }
+}

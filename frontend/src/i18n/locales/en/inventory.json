@@ -1,0 +1,103 @@
+{
+  "inventory": {
+    "title": "Inventory & Stock Ledger",
+    "subtitle": "Monitor branch stock levels, record incoming restocks, inspect mutation history, and run stock opname.",
+    "actions": {
+      "restock": "Record Restock",
+      "restockShort": "Restock"
+    },
+    "kpi": {
+      "totalSkus": "Total Monitored SKUs",
+      "lowStock": "Low Stock Items",
+      "outOfStock": "Out of Stock"
+    },
+    "tabs": {
+      "stocks": "Current Stock",
+      "mutations": "Mutation Ledger",
+      "opname": "Stock Opname"
+    },
+    "stocks": {
+      "searchPlaceholder": "Search SKU or product name...",
+      "lowStockFilter": "Show low stock only",
+      "colBranch": "Branch",
+      "colSku": "SKU",
+      "colProduct": "Product",
+      "colCategory": "Category",
+      "colCostPrice": "COGS / Unit",
+      "colStockQty": "Stock / Threshold",
+      "colStatus": "Status",
+      "colActions": "Actions",
+      "statusLow": "Low Stock",
+      "statusNormal": "Healthy"
+    },
+    "mutations": {
+      "filterType": "Mutation Type",
+      "allTypes": "All Types",
+      "fromDate": "From Date (WIB)",
+      "toDate": "To Date (WIB)",
+      "todayWib": "Today (WIB)",
+      "colTime": "Time (WIB)",
+      "colBranch": "Branch",
+      "colProduct": "Product",
+      "colType": "Type",
+      "colQtyChange": "Qty Change",
+      "colStockRange": "Before → After",
+      "colReference": "Reference",
+      "colActor": "Actor",
+      "emptyTitle": "No stock mutations yet",
+      "emptyDescription": "Mutations are automatically recorded on sales, voids, restocks, and opname."
+    },
+    "mutationTypes": {
+      "INITIAL": "Initial",
+      "STOCK_IN": "Stock In",
+      "SALE": "Sale",
+      "VOID_RETURN": "Void Return",
+      "OPNAME_ADJUSTMENT": "Opname Adjustment"
+    },
+    "restock": {
+      "title": "Record Stock In",
+      "description": "Add incoming stock quantity (STOCK_IN) for the active branch.",
+      "productLabel": "Select Product",
+      "currentStock": "Current Stock",
+      "unitCost": "COGS / Unit",
+      "projectedStock": "Projected Stock",
+      "qtyLabel": "Incoming Quantity",
+      "notesLabel": "Notes (Optional)",
+      "notesPlaceholder": "e.g., Morning supplier delivery",
+      "submit": "Save Restock",
+      "successToast": "Added +{qty} stock to {product}.",
+      "validation": {
+        "productRequired": "Please select a product.",
+        "qtyInt": "Quantity must be a whole integer.",
+        "qtyMin": "Restock quantity must be at least 1."
+      }
+    },
+    "opname": {
+      "summaryChangedItems": "Changed Items",
+      "summaryUnitVariance": "Net Unit Variance",
+      "summaryFinancialVariance": "Financial Variance (COGS)",
+      "colProduct": "Product",
+      "colSystemStock": "System Stock",
+      "colPhysicalStock": "Physical Stock",
+      "colUnitVariance": "Unit Variance",
+      "colUnitCost": "COGS / Unit",
+      "colFinancialVariance": "Financial Variance",
+      "colItemNote": "Item Note",
+      "itemNotePlaceholder": "Optional...",
+      "batchNotesLabel": "Opname Notes",
+      "batchNotesPlaceholder": "e.g., Weekly physical stock count",
+      "resetCounts": "Reset Counts",
+      "submitBtn": "Submit Stock Opname",
+      "confirmTitle": "Confirm Stock Opname",
+      "confirmDescription": "You are about to adjust {count} item(s) with a total financial variance of {amount}. Continue?",
+      "noChangesError": "No physical stock changes to submit.",
+      "resultTitle": "Stock Opname Recorded ({ref})",
+      "resultSummary": "Adjusted {count} item(s) with total financial variance of {amount}.",
+      "successToast": "Stock opname {ref} saved ({count} items)."
+    },
+    "empty": {
+      "title": "No stock records",
+      "description": "No product stock records match the current filter."
+    }
+  }
+}

@@ -9,6 +9,9 @@ import PosView from '@/features/pos/views/PosView.vue'
 import TablesView from '@/features/tables/views/TablesView.vue'
 import ShiftsView from '@/features/shifts/views/ShiftsView.vue'
 import TransactionsView from '@/features/transactions/views/TransactionsView.vue'
+import InventoryView from '@/features/inventory/views/InventoryView.vue'
+import AuditLogsView from '@/features/audit/views/AuditLogsView.vue'
+import WebhookLogsView from '@/features/webhooks/views/WebhookLogsView.vue'
 import ComingSoonView from './ComingSoonView.vue'
 
 declare module 'vue-router' {
@@ -111,17 +114,16 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'inventory',
         name: 'inventory',
-        component: ComingSoonView,
+        component: InventoryView,
         meta: {
           roles: ['OWNER'],
-          requiresOperationalBranch: true,
           titleKey: 'nav.items.inventory',
         },
       },
       {
         path: 'audit-logs',
         name: 'audit-logs',
-        component: ComingSoonView,
+        component: AuditLogsView,
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.auditLogs',
@@ -130,7 +132,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'webhooks',
         name: 'webhooks',
-        component: ComingSoonView,
+        component: WebhookLogsView,
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.webhooks',

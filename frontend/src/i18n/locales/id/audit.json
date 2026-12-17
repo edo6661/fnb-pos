@@ -1,0 +1,41 @@
+{
+  "audit": {
+    "title": "Log Audit Imutabel",
+    "subtitle": "Jejak audit permanen untuk void transaksi, diskon besar (>15%), selisih shift, dan stok opname.",
+    "filters": {
+      "eventType": "Jenis Kejadian",
+      "allEvents": "Semua Kejadian",
+      "fromDate": "Dari Tanggal (WIB)",
+      "toDate": "Sampai Tanggal (WIB)",
+      "todayWib": "Hari Ini (WIB)"
+    },
+    "eventTypes": {
+      "VOID_TRANSACTION": "Void Transaksi",
+      "LARGE_DISCOUNT": "Diskon Besar (>15%)",
+      "SHIFT_VARIANCE": "Selisih Shift",
+      "STOCK_OPNAME": "Stok Opname"
+    },
+    "table": {
+      "time": "Waktu (WIB)",
+      "eventType": "Kejadian",
+      "branch": "Cabang",
+      "actor": "Pelaku",
+      "approver": "Penyetuju",
+      "reference": "Referensi",
+      "reason": "Alasan",
+      "actions": "Aksi"
+    },
+    "actions": {
+      "inspectDiff": "Lihat Diff"
+    },
+    "drawer": {
+      "title": "Detail & Diff Status Audit",
+      "beforeState": "Status Sebelum (Before)",
+      "afterState": "Status Sesudah (After)"
+    },
+    "empty": {
+      "title": "Belum ada log audit",
+      "description": "Catatan audit akan muncul di sini saat ada aktivitas sensitif."
+    }
+  }
+}
