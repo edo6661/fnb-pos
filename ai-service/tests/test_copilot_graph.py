@@ -1,0 +1,92 @@
+from typing import Any
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from app.config import get_settings
+from app.main import app
+
+
+def test_copilot_requires_service_secret() -> None:
+    client = TestClient(app)
+    res = client.post("/copilot/chat", json={"prompt": "cek omzet", "branch_id": "ALL"})
+    assert res.status_code == 401
+
+
+def test_out_of_scope_question_is_politely_declined() -> None:
+    client = TestClient(app)
+    secret = get_settings().ai_service_secret
+    res = client.post(
+        "/copilot/chat",
+        headers={"X-AI-Service-Secret": secret},
+        json={
+            "prompt": "Bagaimana cuaca di Jakarta hari ini?",
+            "branch_id": "ALL",
+            "language": "id",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["sql"] is None
+    assert body["fallback"] is False
+    assert "KopiNusa" in body["answer"]
+
+
+def test_low_stock_prompt_returns_chart_and_action_card() -> None:
+    client = TestClient(app)
+    secret = get_settings().ai_service_secret
+    mock_rows: list[dict[str, Any]] = [
+        {
+            "branch_id": "11111111-1111-1111-1111-111111111111",
+            "branch_name": "Cabang BSD",
+            "product_id": "22222222-2222-2222-2222-222222222222",
+            "product_name": "Butter Croissant",
+            "stock_qty": 2,
+            "low_stock_threshold": 5,
+        }
+    ]
+    with patch(
+        "app.graph.execute_readonly_sql",
+        return_value=("SELECT * FROM branch_stocks LIMIT 10", mock_rows),
+    ):
+        res = client.post(
+            "/copilot/chat",
+            headers={"X-AI-Service-Secret": secret},
+            json={
+                "prompt": "Cek produk stok kritis & sarankan restock",
+                "branch_id": "ALL",
+                "language": "id",
+            },
+        )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["fallback"] is False
+    assert body["sql"] is not None
+    assert body["chart"] is not None
+    assert body["action_card"] is not None
+    assert body["action_card"]["type"] == "DRAFT_RESTOCK"
+    assert body["action_card"]["payload"]["qty"] == 20
+
+
+def test_sql_execution_error_triggers_retries_and_graceful_fallback() -> None:
+    client = TestClient(app)
+    secret = get_settings().ai_service_secret
+    with patch("app.graph.execute_readonly_sql", side_effect=ValueError("DB error")) as mocked_exec:
+        # SqlGuardrailError is a ValueError; raise SqlGuardrailError specifically
+        from app.sql_guardrail import SqlGuardrailError
+
+        mocked_exec.side_effect = SqlGuardrailError("Simulated SQL failure")
+        res = client.post(
+            "/copilot/chat",
+            headers={"X-AI-Service-Secret": secret},
+            json={
+                "prompt": "Investigasi anomali void minggu ini",
+                "branch_id": "ALL",
+                "language": "en",
+            },
+        )
+    assert res.status_code == 200
+    body = res.json()
+    assert mocked_exec.call_count == 3  # initial attempt + 2 self-correction retries
+    assert body["fallback"] is True
+    assert "refine your question" in body["answer"].lower()

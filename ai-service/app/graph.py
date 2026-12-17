@@ -1,0 +1,331 @@
+import json
+from typing import Any, Literal, TypedDict
+
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langgraph.graph import END, StateGraph
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.config import get_settings
+from app.fake_llm import classify_intent_heuristic, format_fake_response, generate_fake_sql
+from app.schema_context import DB_SCHEMA_SUMMARY
+from app.schemas import ActionCardPayload, ChartPayload, ChartSeries, ChatResponse
+from app.sql_guardrail import SqlGuardrailError, execute_readonly_sql
+
+
+class CopilotState(TypedDict, total=False):
+    prompt: str
+    branch_id: str
+    language: Literal["id", "en"]
+    intent: Literal["analytics", "out_of_scope"]
+    topic: str
+    generated_sql: str
+    validated_sql: str | None
+    rows: list[dict[str, Any]]
+    sql_error: str | None
+    attempts: int
+    trace: list[str]
+    answer: str
+    chart: ChartPayload | None
+    action_card: ActionCardPayload | None
+    fallback: bool
+
+
+def _get_llm() -> ChatGoogleGenerativeAI:
+    settings = get_settings()
+    return ChatGoogleGenerativeAI(
+        model=settings.gemini_model,
+        google_api_key=settings.gemini_api_key,
+        temperature=0,
+        max_retries=1,
+        timeout=20,
+    )
+
+
+def intent_router_node(state: CopilotState) -> CopilotState:
+    prompt = state["prompt"]
+    trace = list(state.get("trace", []))
+    settings = get_settings()
+
+    if settings.use_fake_llm:
+        intent = classify_intent_heuristic(prompt)
+    else:
+        try:
+            llm = _get_llm()
+            msg = llm.invoke(
+                [
+                    SystemMessage(
+                        content=(
+                            "Classify if the user question is about KopiNusa F&B store operations "
+                            "(sales, profit, revenue, void, stock, menu, branches, shifts, audit). "
+                            "Reply with exactly one word: ANALYTICS or OUT_OF_SCOPE."
+                        )
+                    ),
+                    HumanMessage(content=prompt),
+                ]
+            )
+            text = str(msg.content).strip().upper()
+            intent = "out_of_scope" if "OUT_OF_SCOPE" in text else "analytics"
+        except Exception:
+            intent = classify_intent_heuristic(prompt)
+
+    trace.append(f"Intent Router: {intent}")
+    return {"intent": intent, "trace": trace, "attempts": 0}
+
+
+def out_of_scope_node(state: CopilotState) -> CopilotState:
+    is_id = state["language"] == "id"
+    trace = list(state.get("trace", []))
+    trace.append("Out-of-Scope Guard: politely redirected")
+    answer = (
+        "Maaf, saya adalah AI Store Manager Copilot untuk analitik operasional KopiNusa. "
+        "Silakan tanyakan seputar omzet, laba kotor, anomali void, stok kritis, atau performa menu."
+        if is_id
+        else "Sorry, I am the AI Store Manager Copilot for KopiNusa store operations. "
+        "Please ask about revenue, gross profit, void anomalies, low stock, or menu performance."
+    )
+    return {
+        "answer": answer,
+        "trace": trace,
+        "validated_sql": None,
+        "chart": None,
+        "action_card": None,
+        "fallback": False,
+    }
+
+
+def sql_generator_node(state: CopilotState) -> CopilotState:
+    settings = get_settings()
+    prompt = state["prompt"]
+    branch_id = state["branch_id"]
+    attempts = state.get("attempts", 0) + 1
+    sql_error = state.get("sql_error")
+    trace = list(state.get("trace", []))
+
+    if settings.use_fake_llm:
+        topic, sql = generate_fake_sql(prompt)
+        trace.append(f"Read-Only SQL Generator (attempt {attempts}): {topic}")
+        return {"generated_sql": sql, "topic": topic, "attempts": attempts, "trace": trace}
+
+    error_hint = f"\nPrevious SQL failed with error: {sql_error}. Fix it." if sql_error else ""
+    branch_hint = (
+        f"Filter branch-scoped tables by branch_id = '{branch_id}'."
+        if branch_id.upper() != "ALL"
+        else "Aggregate across all branches."
+    )
+    try:
+        llm = _get_llm()
+        msg = llm.invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"{DB_SCHEMA_SUMMARY}\n"
+                        "Generate ONE PostgreSQL SELECT query only. No markdown fences, "
+                        f"no explanation, no semicolons. {branch_hint}{error_hint}"
+                    )
+                ),
+                HumanMessage(content=prompt),
+            ]
+        )
+        raw = str(msg.content).strip()
+        if raw.startswith("```"):
+            raw = raw.strip("`").removeprefix("sql").strip()
+        trace.append(f"Read-Only SQL Generator (attempt {attempts}): Gemini SQL")
+        return {"generated_sql": raw, "topic": "gemini_sql", "attempts": attempts, "trace": trace}
+    except Exception as exc:
+        trace.append(f"Read-Only SQL Generator error: {type(exc).__name__}")
+        return {
+            "generated_sql": "",
+            "sql_error": str(exc),
+            "attempts": attempts,
+            "trace": trace,
+        }
+
+
+def sql_guardrail_exec_node(state: CopilotState) -> CopilotState:
+    sql = state.get("generated_sql", "")
+    branch_id = state["branch_id"]
+    trace = list(state.get("trace", []))
+
+    if not sql:
+        return {"sql_error": state.get("sql_error") or "Empty SQL", "trace": trace}
+
+    try:
+        safe_sql, rows = execute_readonly_sql(sql, branch_id=branch_id)
+        trace.append(f"SQL Guardrail & Execution: OK ({len(rows)} rows)")
+        return {
+            "validated_sql": safe_sql,
+            "rows": rows,
+            "sql_error": None,
+            "trace": trace,
+        }
+    except (SqlGuardrailError, SQLAlchemyError) as exc:
+        trace.append(f"SQL Guardrail/Exec failed: {exc}")
+        return {
+            "sql_error": str(exc),
+            "trace": trace,
+        }
+
+
+def _auto_chart_from_rows(rows: list[dict[str, Any]], title: str) -> ChartPayload | None:
+    if not rows:
+        return None
+    keys = list(rows[0].keys())
+    label_key = next(
+        (k for k in keys if isinstance(rows[0][k], str) and "id" not in k.lower()),
+        None,
+    )
+    num_keys = [
+        k for k in keys if isinstance(rows[0][k], (int, float)) and not isinstance(rows[0][k], bool)
+    ]
+    if not label_key or not num_keys:
+        return None
+    return ChartPayload(
+        type="bar",
+        title=title,
+        labels=[str(r[label_key]) for r in rows[:10]],
+        series=[
+            ChartSeries(name=k.replace("_", " ").title(), data=[r[k] for r in rows[:10]])
+            for k in num_keys[:2]
+        ],
+    )
+
+
+def formatter_node(state: CopilotState) -> CopilotState:
+    settings = get_settings()
+    language = state["language"]
+    is_id = language == "id"
+    trace = list(state.get("trace", []))
+
+    if state.get("sql_error"):
+        trace.append("Formatter: graceful fallback after max retries")
+        answer = (
+            "Maaf, saya belum berhasil mengambil data untuk pertanyaan tersebut saat ini. "
+            "Coba perjelas pertanyaan atau pilih salah satu prompt cepat."
+            if is_id
+            else "Sorry, I could not retrieve data for that question right now. "
+            "Please refine your question or try one of the quick prompts."
+        )
+        return {
+            "answer": answer,
+            "trace": trace,
+            "chart": None,
+            "action_card": None,
+            "fallback": True,
+        }
+
+    rows = state.get("rows", [])
+    topic = state.get("topic", "branch_revenue")
+
+    if settings.use_fake_llm or topic != "gemini_sql":
+        answer, chart, action_card = format_fake_response(topic, rows, language)
+        trace.append("Response & Chart Formatter: formatted structured response")
+        return {
+            "answer": answer,
+            "trace": trace,
+            "chart": chart,
+            "action_card": action_card,
+            "fallback": False,
+        }
+
+    # Gemini natural language summary over validated rows
+    try:
+        llm = _get_llm()
+        lang_label = "Indonesian" if is_id else "English"
+        msg = llm.invoke(
+            [
+                SystemMessage(
+                    content=(
+                        f"Summarize the SQL query results concisely in {lang_label} "
+                        "for a coffee shop owner. Use Rp formatting for IDR values. "
+                        "Do not invent numbers outside the rows."
+                    )
+                ),
+                HumanMessage(
+                    content=f"Question: {state['prompt']}\nRows JSON: {json.dumps(rows[:20])}"
+                ),
+            ]
+        )
+        answer = str(msg.content).strip()
+        chart = _auto_chart_from_rows(rows, "Hasil Analitik" if is_id else "Analytics Result")
+        trace.append("Response & Chart Formatter: Gemini summary")
+        return {
+            "answer": answer,
+            "trace": trace,
+            "chart": chart,
+            "action_card": None,
+            "fallback": False,
+        }
+    except Exception:
+        answer = (
+            f"Ditemukan {len(rows)} baris data untuk pertanyaan Anda."
+            if is_id
+            else f"Found {len(rows)} rows for your query."
+        )
+        chart = _auto_chart_from_rows(rows, "Hasil Analitik" if is_id else "Analytics Result")
+        trace.append("Response & Chart Formatter: fallback summary")
+        return {
+            "answer": answer,
+            "trace": trace,
+            "chart": chart,
+            "action_card": None,
+            "fallback": False,
+        }
+
+
+def _route_after_intent(state: CopilotState) -> str:
+    return "out_of_scope" if state.get("intent") == "out_of_scope" else "sql_generator"
+
+
+def _route_after_guardrail(state: CopilotState) -> str:
+    # max 2 self-correction retries => up to 3 total attempts
+    if state.get("sql_error") and state.get("attempts", 0) < 3:
+        return "sql_generator"
+    return "formatter"
+
+
+def build_copilot_graph() -> Any:
+    workflow = StateGraph(CopilotState)
+    workflow.add_node("intent_router", intent_router_node)
+    workflow.add_node("out_of_scope", out_of_scope_node)
+    workflow.add_node("sql_generator", sql_generator_node)
+    workflow.add_node("sql_guardrail", sql_guardrail_exec_node)
+    workflow.add_node("formatter", formatter_node)
+
+    workflow.set_entry_point("intent_router")
+    workflow.add_conditional_edges(
+        "intent_router",
+        _route_after_intent,
+        {"out_of_scope": "out_of_scope", "sql_generator": "sql_generator"},
+    )
+    workflow.add_edge("out_of_scope", END)
+    workflow.add_edge("sql_generator", "sql_guardrail")
+    workflow.add_conditional_edges(
+        "sql_guardrail",
+        _route_after_guardrail,
+        {"sql_generator": "sql_generator", "formatter": "formatter"},
+    )
+    workflow.add_edge("formatter", END)
+    return workflow.compile()
+
+
+copilot_graph = build_copilot_graph()
+
+
+def run_copilot(prompt: str, branch_id: str, language: Literal["id", "en"]) -> ChatResponse:
+    result: CopilotState = copilot_graph.invoke(
+        {
+            "prompt": prompt,
+            "branch_id": branch_id,
+            "language": language,
+            "trace": [],
+        }
+    )
+    return ChatResponse(
+        answer=result.get("answer", ""),
+        trace=result.get("trace", []),
+        sql=result.get("validated_sql"),
+        chart=result.get("chart"),
+        action_card=result.get("action_card"),
+        fallback=result.get("fallback", False),
+    )
