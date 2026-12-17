@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import axios from 'axios'
 import { AlertTriangle, Clock, ReceiptText } from '@lucide/vue'
-import OperationalBranchGuardBanner from '@/components/layout/OperationalBranchGuardBanner.vue'
 import {
   Button,
   ConfirmDialog,
@@ -574,8 +573,6 @@ watch(
 
 <template>
   <div class="space-y-5">
-    <OperationalBranchGuardBanner />
-
     <!-- No Open Shift Banner -->
     <div
       v-if="showShiftMissingBanner"

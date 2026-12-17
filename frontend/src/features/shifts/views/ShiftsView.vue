@@ -28,14 +28,18 @@ const queryClient = useQueryClient()
 const openModalVisible = ref(false)
 const closeModalVisible = ref(false)
 
+const canQueryShifts = computed(() => !authStore.isAllBranchesMode)
+
 const currentShiftQuery = useQuery({
   queryKey: computed(() => ['current-shift', authStore.activeBranchId]),
   queryFn: () => shiftApi.getCurrentShift(),
+  enabled: canQueryShifts,
 })
 
 const shiftsQuery = useQuery({
   queryKey: computed(() => ['shifts', authStore.activeBranchId]),
   queryFn: () => shiftApi.listShifts(),
+  enabled: canQueryShifts,
 })
 
 const currentShift = computed(() => currentShiftQuery.data.value ?? null)
@@ -104,6 +108,7 @@ function refreshAll(): void {
         <Button
           variant="outline"
           size="md"
+          :disabled="authStore.isAllBranchesMode"
           :loading="currentShiftQuery.isFetching.value || shiftsQuery.isFetching.value"
           @click="refreshAll"
         >
@@ -115,7 +120,7 @@ function refreshAll(): void {
         </Button>
 
         <Button
-          v-if="!currentShift && !currentShiftQuery.isLoading.value"
+          v-if="!authStore.isAllBranchesMode && !currentShift && !currentShiftQuery.isLoading.value"
           variant="primary"
           size="md"
           @click="openModalVisible = true"
@@ -234,7 +239,7 @@ function refreshAll(): void {
     </div>
 
     <div
-      v-else-if="!currentShiftQuery.isLoading.value"
+      v-else-if="!authStore.isAllBranchesMode && !currentShiftQuery.isLoading.value"
       class="rounded-2xl border border-border bg-surface p-6"
     >
       <EmptyState
@@ -279,7 +284,7 @@ function refreshAll(): void {
         v-else
         :columns="columns"
         :rows="shifts"
-        :loading="shiftsQuery.isLoading.value"
+        :loading="!authStore.isAllBranchesMode && shiftsQuery.isLoading.value"
         :empty-title="t('shifts.emptyHistory.title')"
         :empty-description="t('shifts.emptyHistory.description')"
       >

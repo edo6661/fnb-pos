@@ -34,6 +34,7 @@
       "requestPayload": "Request Payload (JSON)",
       "responsePayload": "Response Payload (JSON)",
       "copy": "Salin",
+      "copied": "Tersalin",
       "copiedKey": "Idempotency key disalin ke clipboard."
     },
     "pagination": {

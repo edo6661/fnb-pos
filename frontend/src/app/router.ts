@@ -94,6 +94,10 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'master',
+        redirect: '/master/menus',
+      },
+      {
         path: 'master/menus',
         name: 'master-menus',
         component: MenuMasterView,

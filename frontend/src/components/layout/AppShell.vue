@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useQueryClient } from '@tanstack/vue-query'
@@ -40,6 +40,7 @@ const TOUR_DISMISSED_KEY = 'kopinusa:quick-tour-dismissed'
 
 const mobileMenuOpen = ref(false)
 const quickTourOpen = ref(false)
+const isLoggingOut = ref(false)
 const quickTourDismissed = ref(
   typeof window !== 'undefined' && localStorage.getItem(TOUR_DISMISSED_KEY) === 'true',
 )
@@ -94,9 +95,13 @@ async function handleBranchChange(event: Event): Promise<void> {
 }
 
 async function handleLogout(): Promise<void> {
-  authStore.logout()
+  // unmount active views and cancel queries before clearing reactive auth/branch state
+  isLoggingOut.value = true
+  await nextTick()
+  await queryClient.cancelQueries()
   queryClient.clear()
-  await router.push('/login')
+  authStore.logout()
+  await router.replace('/login')
 }
 
 function closeMobileMenu(): void {
@@ -328,7 +333,7 @@ function closeMobileMenu(): void {
       <main class="flex-1 p-4 sm:p-6">
         <div class="mx-auto max-w-7xl">
           <OperationalBranchGuardBanner v-if="requiresOperationalBranch" />
-          <RouterView />
+          <RouterView v-if="!isLoggingOut && authStore.isAuthenticated" />
         </div>
       </main>
     </div>

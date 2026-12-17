@@ -47,6 +47,14 @@ const summaryQuery = useQuery({
 
 const summary = computed(() => summaryQuery.data.value ?? null)
 
+const branchBadgeLabel = computed(() => {
+  if (!summary.value) return ''
+  if (summary.value.period.branchId === null || authStore.isAllBranchesMode) {
+    return t('dashboard.allBranches')
+  }
+  return summary.value.period.branchName
+})
+
 function selectDaysPreset(days: number): void {
   selectedDays.value = days
   draftFromDate.value = ''
@@ -96,10 +104,10 @@ async function handleExport(format: 'excel' | 'pdf'): Promise<void> {
             {{ t('dashboard.timezoneBadge') }}
           </StatusBadge>
           <StatusBadge
-            v-if="summary?.period.branchName"
+            v-if="branchBadgeLabel"
             tone="accent"
           >
-            {{ summary.period.branchName }}
+            {{ branchBadgeLabel }}
           </StatusBadge>
         </div>
         <p class="text-sm text-ink-muted">

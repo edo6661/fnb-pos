@@ -72,7 +72,7 @@ const columns = computed<DataTableColumn<MenuItem>[]>(() => [
   { key: 'promoDiscountPercent', label: t('master.menus.columns.margin'), align: 'right', mono: true },
   { key: 'stockQty', label: t('master.menus.columns.stock'), align: 'right', mono: true },
   { key: 'active', label: t('master.menus.columns.status'), align: 'center' },
-  { key: 'actions', label: t('master.menus.columns.actions'), align: 'right' },
+  { key: 'actions', label: t('master.menus.columns.actions'), align: 'center' },
 ])
 
 const saveMutation = useMutation({
@@ -268,7 +268,7 @@ function calcMarginPercent(item: MenuItem): string {
       </template>
 
       <template #cell-actions="{ row }">
-        <div class="inline-flex items-center justify-end gap-1.5">
+        <div class="inline-flex items-center justify-center gap-1.5">
           <Button
             variant="ghost"
             size="sm"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Copy } from '@lucide/vue'
+import { Check, Copy } from '@lucide/vue'
 import { Button, Dialog, StatusBadge } from '@/components/ui'
 import { formatJsonPretty } from '@/lib/formatJson'
 import { formatWIB } from '@/lib/formatWIB'
@@ -23,11 +23,44 @@ const { t } = useI18n()
 
 const formattedRequest = computed(() => formatJsonPretty(props.log?.requestPayload))
 const formattedResponse = computed(() => formatJsonPretty(props.log?.responsePayload))
+const copied = ref(false)
+let copyResetTimer: ReturnType<typeof setTimeout> | null = null
+
+watch(
+  () => [props.open, props.log?.id],
+  () => {
+    copied.value = false
+    if (copyResetTimer) {
+      clearTimeout(copyResetTimer)
+      copyResetTimer = null
+    }
+  },
+)
 
 async function copyKey(key: string): Promise<void> {
-  if (!navigator.clipboard) return
-  await navigator.clipboard.writeText(key)
-  notify.success(t('webhooks.drawer.copiedKey'))
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(key)
+    } else {
+      const textarea = document.createElement('textarea')
+      textarea.value = key
+      textarea.setAttribute('readonly', '')
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
+    copied.value = true
+    if (copyResetTimer) clearTimeout(copyResetTimer)
+    copyResetTimer = setTimeout(() => {
+      copied.value = false
+    }, 2000)
+    notify.success(t('webhooks.drawer.copiedKey'))
+  } catch {
+    // ignore clipboard errors if browser blocks access
+  }
 }
 </script>
 
@@ -55,8 +88,15 @@ async function copyKey(key: string): Promise<void> {
               class="inline-flex h-7 items-center gap-1 rounded border border-border bg-surface px-2 text-xs text-ink-muted hover:text-ink cursor-pointer"
               @click="copyKey(log.idempotencyKey)"
             >
-              <Copy class="h-3 w-3" />
-              {{ t('webhooks.drawer.copy') }}
+              <Check
+                v-if="copied"
+                class="h-3 w-3 text-success-ink"
+              />
+              <Copy
+                v-else
+                class="h-3 w-3"
+              />
+              {{ copied ? t('webhooks.drawer.copied') : t('webhooks.drawer.copy') }}
             </button>
           </div>
         </div>

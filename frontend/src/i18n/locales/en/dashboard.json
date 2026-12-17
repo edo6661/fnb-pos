@@ -3,6 +3,7 @@
     "title": "Profit & Margin Dashboard",
     "subtitle": "Monitor revenue, COGS, gross profit, operational anomalies, and report exports (WIB).",
     "timezoneBadge": "WIB (Asia/Jakarta)",
+    "allBranches": "All Branches",
     "filters": {
       "days7": "7 Days",
       "days14": "14 Days",

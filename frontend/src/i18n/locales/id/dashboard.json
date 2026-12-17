@@ -3,6 +3,7 @@
     "title": "Dashboard Profit & Margin",
     "subtitle": "Pantau omzet, HPP, laba kotor, anomali operasional, dan ekspor laporan (WIB).",
     "timezoneBadge": "WIB (Asia/Jakarta)",
+    "allBranches": "Semua Cabang",
     "filters": {
       "days7": "7 Hari",
       "days14": "14 Hari",
