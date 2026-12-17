@@ -7,6 +7,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import END, StateGraph
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.branch_scope import resolve_branch_scope
 from app.config import get_settings
 from app.fake_llm import classify_intent_heuristic, format_fake_response, generate_fake_sql
 from app.schema_context import DB_SCHEMA_SUMMARY
@@ -17,6 +18,7 @@ from app.sql_guardrail import SqlGuardrailError, execute_readonly_sql
 class CopilotState(TypedDict, total=False):
     prompt: str
     branch_id: str
+    effective_branch_id: str
     language: Literal["id", "en"]
     history: list[dict[str, str]]
     intent: Literal["analytics", "out_of_scope"]
@@ -146,15 +148,31 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
     settings = get_settings()
     prompt = state["prompt"]
     history_text = _format_history(state.get("history"))
-    branch_id = state["branch_id"]
+    trace = list(state.get("trace", []))
+    branch_id = state.get("effective_branch_id")
+    if not branch_id:
+        resolution = resolve_branch_scope(
+            prompt=prompt,
+            default_branch_id=state["branch_id"],
+            history=state.get("history"),
+        )
+        branch_id = resolution.branch_id
+        if resolution.trace_note:
+            trace.append(resolution.trace_note)
+
     attempts = state.get("attempts", 0) + 1
     sql_error = state.get("sql_error")
-    trace = list(state.get("trace", []))
 
     if settings.use_fake_llm:
         topic, sql = generate_fake_sql(prompt)
         trace.append(f"Read-Only SQL Generator (attempt {attempts}): {topic}")
-        return {"generated_sql": sql, "topic": topic, "attempts": attempts, "trace": trace}
+        return {
+            "effective_branch_id": branch_id,
+            "generated_sql": sql,
+            "topic": topic,
+            "attempts": attempts,
+            "trace": trace,
+        }
 
     error_hint = f"\nPrevious SQL failed with error: {sql_error}. Fix it." if sql_error else ""
     branch_hint = (
@@ -185,10 +203,17 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
         )
         raw = _strip_markdown_fences(_extract_text(msg.content))
         trace.append(f"Read-Only SQL Generator (attempt {attempts}): Gemini SQL")
-        return {"generated_sql": raw, "topic": "gemini_sql", "attempts": attempts, "trace": trace}
+        return {
+            "effective_branch_id": branch_id,
+            "generated_sql": raw,
+            "topic": "gemini_sql",
+            "attempts": attempts,
+            "trace": trace,
+        }
     except Exception as exc:
         trace.append(f"Read-Only SQL Generator error: {type(exc).__name__}")
         return {
+            "effective_branch_id": branch_id,
             "generated_sql": "",
             "sql_error": str(exc),
             "attempts": attempts,
@@ -198,7 +223,7 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
 
 def sql_guardrail_exec_node(state: CopilotState) -> CopilotState:
     sql = state.get("generated_sql", "")
-    branch_id = state["branch_id"]
+    branch_id = state.get("effective_branch_id") or state["branch_id"]
     trace = list(state.get("trace", []))
 
     if not sql:
