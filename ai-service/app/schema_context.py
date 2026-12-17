@@ -19,6 +19,36 @@ Important rules:
 - Revenue (omzet) = SUM(orders.grand_total) WHERE status = 'PAID'
 - Net sales = SUM(orders.net_subtotal) WHERE status = 'PAID'
 - HPP (COGS) = SUM(order_items.qty * order_items.unit_cost_price) for PAID orders
+- Gross Profit (laba kotor) = Revenue - HPP
+- CRITICAL JOIN RULE: NEVER join `orders` directly to `order_items` when summing `orders.grand_total` or `orders.net_subtotal` (a direct join multiplies `grand_total` by item count!). Always pre-aggregate `order_items` per `order_id` in a separate CTE first:
+  Example multi-CTE pattern for Revenue + HPP + Gross Profit:
+  WITH paid_orders AS (
+    SELECT o.id, o.branch_id, o.grand_total, o.net_subtotal
+    FROM orders o
+    WHERE o.status = 'PAID'
+      AND (COALESCE(o.paid_at, o.created_at) AT TIME ZONE 'Asia/Jakarta')::date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - INTERVAL '6 days'
+  ),
+  order_hpp AS (
+    SELECT oi.order_id, SUM(oi.qty * oi.unit_cost_price) AS hpp
+    FROM order_items oi
+    INNER JOIN paid_orders po ON po.id = oi.order_id
+    GROUP BY oi.order_id
+  )
+  SELECT b.name AS branch_name,
+         COALESCE(SUM(po.grand_total), 0) AS total_revenue,
+         COALESCE(SUM(oh.hpp), 0) AS total_hpp,
+         COALESCE(SUM(po.grand_total), 0) - COALESCE(SUM(oh.hpp), 0) AS gross_profit
+  FROM paid_orders po
+  JOIN branches b ON b.id = po.branch_id
+  LEFT JOIN order_hpp oh ON oh.order_id = po.id
+  GROUP BY b.id, b.name
+- WIB Calendar-Day Window (matches Dashboard):
+  - Last 7 days ("seminggu" / "7 hari"): (COALESCE(o.paid_at, o.created_at) AT TIME ZONE 'Asia/Jakarta')::date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - INTERVAL '6 days'
+  - Last 30 days ("30 hari" / "sebulan"): (COALESCE(o.paid_at, o.created_at) AT TIME ZONE 'Asia/Jakarta')::date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - INTERVAL '29 days'
+  - Today ("hari ini"): (COALESCE(o.paid_at, o.created_at) AT TIME ZONE 'Asia/Jakarta')::date = (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date
+- SQL Syntax Rules:
+  - Every subquery in FROM / JOIN MUST start with SELECT (never write `LEFT JOIN ( oi.order_id ... )`).
+  - Every non-aggregated column in SELECT must appear in GROUP BY (never reference ungrouped CTE/subquery columns without SUM/COALESCE(SUM(...), 0)).
 - Night shift void anomaly = orders WHERE status = 'VOIDED' AND (EXTRACT(HOUR FROM COALESCE(voided_at, created_at) AT TIME ZONE 'Asia/Jakarta') >= 17 OR EXTRACT(HOUR FROM COALESCE(voided_at, created_at) AT TIME ZONE 'Asia/Jakarta') < 5)
 - Always filter by branch_id when a specific branch_id UUID is provided.
 """

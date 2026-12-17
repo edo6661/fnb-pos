@@ -29,9 +29,15 @@ export interface AiChatResponse {
   fallback: boolean
 }
 
+export interface AiChatHistoryItem {
+  role: 'user' | 'assistant'
+  content: string
+}
+
 export interface AiChatRequest {
   prompt: string
   language?: 'id' | 'en'
+  history?: AiChatHistoryItem[]
 }
 
 export interface AiDraftRestockRequest {

@@ -57,3 +57,33 @@ def test_allows_cte_union_and_fenced_select() -> None:
     union_sql = "SELECT id FROM branches UNION ALL SELECT id FROM categories"
     validated_union = validate_and_scope_sql(union_sql, branch_id="ALL")
     assert "UNION ALL" in validated_union.upper()
+
+
+def test_allows_multi_cte_revenue_and_hpp_with_branch_scoping() -> None:
+    branch_uuid = "22222222-2222-2222-2222-222222222222"
+    multi_cte_sql = """
+    WITH paid_orders AS (
+        SELECT o.id, o.branch_id, o.grand_total
+        FROM orders o
+        WHERE o.status = 'PAID'
+    ),
+    order_hpp AS (
+        SELECT oi.order_id, SUM(oi.qty * oi.unit_cost_price) AS hpp
+        FROM order_items oi
+        INNER JOIN paid_orders po ON po.id = oi.order_id
+        GROUP BY oi.order_id
+    )
+    SELECT b.name AS branch_name,
+           COALESCE(SUM(po.grand_total), 0) AS total_revenue,
+           COALESCE(SUM(oh.hpp), 0) AS total_hpp,
+           COALESCE(SUM(po.grand_total), 0) - COALESCE(SUM(oh.hpp), 0) AS gross_profit
+    FROM paid_orders po
+    JOIN branches b ON b.id = po.branch_id
+    LEFT JOIN order_hpp oh ON oh.order_id = po.id
+    GROUP BY b.id, b.name
+    """
+    validated = validate_and_scope_sql(multi_cte_sql, branch_id=branch_uuid)
+    assert "WITH paid_orders" in validated
+    assert "order_hpp" in validated
+    assert f"o.branch_id = '{branch_uuid}'" in validated
+    assert "LIMIT 100" in validated.upper()

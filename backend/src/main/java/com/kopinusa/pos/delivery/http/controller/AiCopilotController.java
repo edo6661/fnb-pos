@@ -47,7 +47,8 @@ public class AiCopilotController {
                 principal.assignedBranchId(),
                 branchHeader,
                 request.prompt(),
-                lang
+                lang,
+                request.history()
         );
         return ApiResponse.ok("AI Copilot response generated", response);
     }

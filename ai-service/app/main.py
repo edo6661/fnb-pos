@@ -38,4 +38,5 @@ def copilot_chat(payload: ChatRequest) -> ChatResponse:
         prompt=payload.prompt,
         branch_id=payload.branch_id,
         language=payload.language,
+        history=[item.model_dump() for item in payload.history],
     )

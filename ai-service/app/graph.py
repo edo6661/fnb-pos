@@ -18,6 +18,7 @@ class CopilotState(TypedDict, total=False):
     prompt: str
     branch_id: str
     language: Literal["id", "en"]
+    history: list[dict[str, str]]
     intent: Literal["analytics", "out_of_scope"]
     topic: str
     generated_sql: str
@@ -66,32 +67,55 @@ def _get_llm() -> ChatGoogleGenerativeAI:
     )
 
 
+def _format_history(history: list[dict[str, str]] | None, limit: int = 6) -> str:
+    if not history:
+        return ""
+    lines: list[str] = []
+    for item in history[-limit:]:
+        role = "User" if item.get("role") == "user" else "Assistant"
+        content = str(item.get("content", "")).strip()
+        if content:
+            if len(content) > 600:
+                content = content[:600] + "..."
+            lines.append(f"{role}: {content}")
+    return "\n".join(lines)
+
+
 def intent_router_node(state: CopilotState) -> CopilotState:
     prompt = state["prompt"]
+    history = state.get("history") or []
+    history_text = _format_history(history)
     trace = list(state.get("trace", []))
     settings = get_settings()
 
     if settings.use_fake_llm:
-        intent = classify_intent_heuristic(prompt)
+        intent = classify_intent_heuristic(prompt, has_history=bool(history))
     else:
         try:
             llm = _get_llm()
+            human_content = (
+                f"Recent conversation:\n{history_text}\n\nCurrent user message: {prompt}"
+                if history_text
+                else prompt
+            )
             msg = llm.invoke(
                 [
                     SystemMessage(
                         content=(
-                            "Classify if the user question is about KopiNusa F&B store operations "
-                            "(sales, profit, revenue, void, stock, menu, branches, shifts, audit). "
-                            "Reply with exactly one word: ANALYTICS or OUT_OF_SCOPE."
+                            "Classify if the user message is about KopiNusa F&B store operations "
+                            "(sales, profit, revenue, void, stock, menu, branches, shifts, audit) "
+                            "OR is a follow-up request to a previous store analytics turn "
+                            "(e.g. changing language, translating, breaking down by day/branch, "
+                            "clarifying). Reply with exactly one word: ANALYTICS or OUT_OF_SCOPE."
                         )
                     ),
-                    HumanMessage(content=prompt),
+                    HumanMessage(content=human_content),
                 ]
             )
             text = _extract_text(msg.content).upper()
             intent = "out_of_scope" if "OUT_OF_SCOPE" in text else "analytics"
         except Exception:
-            intent = classify_intent_heuristic(prompt)
+            intent = classify_intent_heuristic(prompt, has_history=bool(history))
 
     trace.append(f"Intent Router: {intent}")
     return {"intent": intent, "trace": trace, "attempts": 0}
@@ -121,6 +145,7 @@ def out_of_scope_node(state: CopilotState) -> CopilotState:
 def sql_generator_node(state: CopilotState) -> CopilotState:
     settings = get_settings()
     prompt = state["prompt"]
+    history_text = _format_history(state.get("history"))
     branch_id = state["branch_id"]
     attempts = state.get("attempts", 0) + 1
     sql_error = state.get("sql_error")
@@ -137,6 +162,13 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
         if branch_id.upper() != "ALL"
         else "Aggregate across all branches."
     )
+    human_content = (
+        f"Conversation history:\n{history_text}\n\n"
+        "Current question (if this is a language/format follow-up, "
+        f"re-run the relevant query from history): {prompt}"
+        if history_text
+        else prompt
+    )
     try:
         llm = _get_llm()
         msg = llm.invoke(
@@ -148,7 +180,7 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
                         f"no explanation, no semicolons. {branch_hint}{error_hint}"
                     )
                 ),
-                HumanMessage(content=prompt),
+                HumanMessage(content=human_content),
             ]
         )
         raw = _strip_markdown_fences(_extract_text(msg.content))
@@ -251,20 +283,32 @@ def formatter_node(state: CopilotState) -> CopilotState:
         }
 
     # Gemini natural language summary over validated rows
+    history_text = _format_history(state.get("history"))
     try:
         llm = _get_llm()
-        lang_label = "Indonesian" if is_id else "English"
+        tie_breaker_lang = "Indonesian" if is_id else "English"
+        history_block = f"Conversation history:\n{history_text}\n\n" if history_text else ""
         msg = llm.invoke(
             [
                 SystemMessage(
                     content=(
-                        f"Summarize the SQL query results concisely in {lang_label} "
-                        "for a coffee shop owner. Use Rp formatting for IDR values. "
+                        "Summarize the SQL query results concisely for a coffee shop owner. "
+                        "Reply in the SAME language as the user's current question "
+                        "(Indonesian if the user wrote in Indonesian or asked to reply in "
+                        "Indonesian; English if the user wrote in English or asked to reply "
+                        f"in English; use {tie_breaker_lang} only if ambiguous). "
+                        "If the user is asking to translate or re-format a previous answer in the "
+                        "history, fulfill that request using the history and rows. "
+                        "Format IDR currency numbers with Indonesian dot thousand separators "
+                        "(e.g. 1.179.475) without 'Rp ' prefix (you may mention IDR if helpful). "
                         "Do not invent numbers outside the rows."
                     )
                 ),
                 HumanMessage(
-                    content=f"Question: {state['prompt']}\nRows JSON: {json.dumps(rows[:20])}"
+                    content=(
+                        f"{history_block}Question: {state['prompt']}\n"
+                        f"Rows JSON: {json.dumps(rows[:20])}"
+                    )
                 ),
             ]
         )
@@ -334,12 +378,18 @@ def build_copilot_graph() -> Any:
 copilot_graph = build_copilot_graph()
 
 
-def run_copilot(prompt: str, branch_id: str, language: Literal["id", "en"]) -> ChatResponse:
+def run_copilot(
+    prompt: str,
+    branch_id: str,
+    language: Literal["id", "en"],
+    history: list[dict[str, str]] | None = None,
+) -> ChatResponse:
     result: CopilotState = copilot_graph.invoke(
         {
             "prompt": prompt,
             "branch_id": branch_id,
             "language": language,
+            "history": history or [],
             "trace": [],
         }
     )

@@ -18,6 +18,18 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+const isSqlRetryFallback = computed(() =>
+  Boolean(props.message.trace?.some((step) => step.toLowerCase().includes('max retries'))),
+)
+
+const fallbackBadgeLabel = computed(() =>
+  isSqlRetryFallback.value ? t('aiCopilot.fallback.sqlRetryBadge') : t('aiCopilot.fallback.badge'),
+)
+
+const fallbackHintLabel = computed(() =>
+  isSqlRetryFallback.value ? t('aiCopilot.fallback.sqlRetryHint') : t('aiCopilot.fallback.hint'),
+)
+
 function normalizeIdrCommas(text: string): string {
   return text.replace(/(?:Rp\s+)?(\d{1,3}(?:,\d{3})+)/g, (_match, num: string) => {
     return num.replace(/,/g, '.')
@@ -85,7 +97,7 @@ function onActionApplied(payload: { message: string; referenceId: string | null 
           tone="warning"
         >
           <AlertTriangle class="h-3 w-3" />
-          <span>{{ t('aiCopilot.fallback.badge') }}</span>
+          <span>{{ fallbackBadgeLabel }}</span>
         </StatusBadge>
       </div>
 
@@ -116,7 +128,7 @@ function onActionApplied(payload: { message: string; referenceId: string | null 
         v-if="message.fallback"
         variant="warning"
         class="mt-3"
-        :message="t('aiCopilot.fallback.hint')"
+        :message="fallbackHintLabel"
       />
 
       <CopilotInlineChart

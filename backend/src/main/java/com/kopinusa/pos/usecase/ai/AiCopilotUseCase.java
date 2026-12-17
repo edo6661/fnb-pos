@@ -1,5 +1,6 @@
 package com.kopinusa.pos.usecase.ai;
 
+import com.kopinusa.pos.delivery.http.dto.request.AiChatRequest.ChatHistoryItem;
 import com.kopinusa.pos.delivery.http.dto.response.AiChatResponse;
 import com.kopinusa.pos.delivery.http.dto.response.AiChatResponse.ActionCardPayload;
 import com.kopinusa.pos.delivery.http.dto.response.AiChatResponse.ChartPayload;
@@ -62,7 +63,8 @@ public class AiCopilotUseCase {
             UUID assignedBranchId,
             String requestedBranch,
             String prompt,
-            String language
+            String language,
+            List<ChatHistoryItem> history
     ) {
         String lang = "en".equalsIgnoreCase(language) ? "en" : "id";
         BranchContext context = branchGuard.resolveMonitoringBranch(role, assignedBranchId, requestedBranch);
@@ -87,7 +89,14 @@ public class AiCopilotUseCase {
         }
 
         try {
-            PythonChatRequest payload = new PythonChatRequest(prompt.trim(), branchScope, lang, ownerUserId);
+            List<PythonChatHistoryItem> sanitizedHistory = sanitizeHistory(history);
+            PythonChatRequest payload = new PythonChatRequest(
+                    prompt.trim(),
+                    branchScope,
+                    lang,
+                    ownerUserId,
+                    sanitizedHistory
+            );
             PythonChatResponse response = restClient.post()
                     .uri("/copilot/chat")
                     .header("X-AI-Service-Secret", aiServiceSecret)
@@ -151,11 +160,35 @@ public class AiCopilotUseCase {
         );
     }
 
+    private List<PythonChatHistoryItem> sanitizeHistory(List<ChatHistoryItem> history) {
+        if (history == null || history.isEmpty()) {
+            return List.of();
+        }
+        List<PythonChatHistoryItem> valid = history.stream()
+                .filter(item -> item != null && item.content() != null && !item.content().isBlank())
+                .map(item -> {
+                    String normalizedRole = "assistant".equalsIgnoreCase(item.role()) ? "assistant" : "user";
+                    String trimmed = item.content().trim();
+                    String bounded = trimmed.length() > 2000 ? trimmed.substring(0, 2000) : trimmed;
+                    return new PythonChatHistoryItem(normalizedRole, bounded);
+                })
+                .toList();
+        int fromIndex = Math.max(0, valid.size() - 6);
+        return valid.subList(fromIndex, valid.size());
+    }
+
+    private record PythonChatHistoryItem(
+            String role,
+            String content
+    ) {
+    }
+
     private record PythonChatRequest(
             String prompt,
             String branch_id,
             String language,
-            UUID owner_user_id
+            UUID owner_user_id,
+            List<PythonChatHistoryItem> history
     ) {
     }
 

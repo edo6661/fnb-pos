@@ -104,3 +104,35 @@ def test_extract_text_handles_gemini_content_block_lists() -> None:
     ]
     extracted = _extract_text(blocks)
     assert _strip_markdown_fences(extracted) == "SELECT id, name FROM branches"
+
+
+def test_followup_language_request_with_history_is_not_out_of_scope() -> None:
+    client = TestClient(app)
+    secret = get_settings().ai_service_secret
+    mock_rows: list[dict[str, Any]] = [
+        {"branch_name": "Cabang Kemang", "total_revenue": 1179475, "gross_profit": 748975}
+    ]
+    with patch(
+        "app.graph.execute_readonly_sql",
+        return_value=("SELECT b.name AS branch_name FROM branches b LIMIT 100", mock_rows),
+    ):
+        res = client.post(
+            "/copilot/chat",
+            headers={"X-AI-Service-Secret": secret},
+            json={
+                "prompt": "jawab pakai bahasa indonesia dong",
+                "branch_id": "ALL",
+                "language": "en",
+                "history": [
+                    {"role": "user", "content": "cabang kemang revenue seminggu berapa?"},
+                    {
+                        "role": "assistant",
+                        "content": "Kemang revenue for the last 7 days is 1.179.475.",
+                    },
+                ],
+            },
+        )
+    assert res.status_code == 200
+    body = res.json()
+    assert "Intent Router: analytics" in body["trace"]
+    assert body["sql"] is not None

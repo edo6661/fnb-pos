@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { getApiErrorMessage } from '@/lib/errorMapper'
 import { aiCopilotApi } from '../api/aiCopilotApi'
 import CopilotMessageBubble from '../components/CopilotMessageBubble.vue'
-import type { CopilotMessage } from '../types/aiCopilot.types'
+import type { AiChatHistoryItem, CopilotMessage } from '../types/aiCopilot.types'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -50,9 +50,13 @@ async function scrollToBottom(): Promise<void> {
 }
 
 const chatMutation = useMutation({
-  mutationFn: async (prompt: string) => {
+  mutationFn: async (payload: { prompt: string; history: AiChatHistoryItem[] }) => {
     const lang = locale.value === 'en' ? 'en' : 'id'
-    return aiCopilotApi.chat({ prompt, language: lang })
+    return aiCopilotApi.chat({
+      prompt: payload.prompt,
+      language: lang,
+      history: payload.history,
+    })
   },
   onSuccess: (response) => {
     messages.value.push({
@@ -101,6 +105,11 @@ function sendPrompt(rawPrompt?: string): void {
     })
   }
 
+  const history: AiChatHistoryItem[] = messages.value
+    .filter((m) => m.content.trim().length > 0)
+    .slice(-6)
+    .map((m) => ({ role: m.role, content: m.content.trim() }))
+
   messages.value.push({
     id: nextId('user'),
     role: 'user',
@@ -108,7 +117,7 @@ function sendPrompt(rawPrompt?: string): void {
     createdAt: new Date().toISOString(),
   })
   void scrollToBottom()
-  chatMutation.mutate(text)
+  chatMutation.mutate({ prompt: text, history })
 }
 
 function handleKeydown(event: KeyboardEvent): void {

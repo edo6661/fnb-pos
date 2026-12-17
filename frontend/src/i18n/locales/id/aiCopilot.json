@@ -38,7 +38,9 @@
     },
     "fallback": {
       "badge": "Mode Fallback",
-      "hint": "Layanan AI sedang dalam mode fallback / terbatas. Silakan gunakan pertanyaan contoh atau periksa halaman laporan."
+      "hint": "Layanan AI sedang dalam mode fallback / terbatas. Silakan gunakan pertanyaan contoh atau periksa halaman laporan.",
+      "sqlRetryBadge": "Batas Coba SQL",
+      "sqlRetryHint": "Gemini belum berhasil menyusun query SQL valid setelah 3 percobaan. Coba perjelas pertanyaan atau pilih prompt cepat."
     },
     "youLabel": "Owner",
     "assistantLabel": "KopiNusa Copilot"

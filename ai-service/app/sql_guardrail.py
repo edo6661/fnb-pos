@@ -98,13 +98,14 @@ def validate_and_scope_sql(raw_sql: str, branch_id: str | None = None) -> str:
         if not _is_valid_uuid(branch_id):
             raise SqlGuardrailError("Invalid branch_id UUID.")
 
-        target_qualifier: str | None = None
+        target_table: exp.Table | None = None
         for tbl in ast.find_all(exp.Table):
             if tbl.name.lower() in BRANCH_SCOPED_TABLES:
-                target_qualifier = tbl.alias_or_name
+                target_table = tbl
                 break
 
-        if target_qualifier and branch_id.lower() not in cleaned.lower():
+        if target_table and branch_id.lower() not in cleaned.lower():
+            target_qualifier = target_table.alias_or_name
             branch_filter = exp.EQ(
                 this=exp.Column(
                     this=exp.to_identifier("branch_id"),
@@ -112,7 +113,10 @@ def validate_and_scope_sql(raw_sql: str, branch_id: str | None = None) -> str:
                 ),
                 expression=exp.Literal.string(branch_id),
             )
-            if isinstance(ast, exp.Select):
+            owner_select = target_table.find_ancestor(exp.Select)
+            if owner_select is not None:
+                owner_select.where(branch_filter, copy=False)
+            elif isinstance(ast, exp.Select):
                 ast = ast.where(branch_filter, copy=False)
             else:
                 for sel in ast.find_all(exp.Select):

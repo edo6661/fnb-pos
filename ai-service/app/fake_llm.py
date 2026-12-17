@@ -52,13 +52,18 @@ ANALYTICS_KEYWORDS = (
 )
 
 
-def classify_intent_heuristic(prompt: str) -> Literal["analytics", "out_of_scope"]:
+def classify_intent_heuristic(
+    prompt: str, has_history: bool = False
+) -> Literal["analytics", "out_of_scope"]:
     lower = prompt.lower()
     if any(k in lower for k in OUT_OF_SCOPE_KEYWORDS) and not any(
         k in lower for k in ANALYTICS_KEYWORDS
     ):
         return "out_of_scope"
     if any(k in lower for k in ANALYTICS_KEYWORDS):
+        return "analytics"
+    # follow-up instructions in an active conversation (e.g. language switch, breakdown)
+    if has_history:
         return "analytics"
     # default to out_of_scope only when clearly unrelated; short store queries still run
     if len(lower.split()) <= 2:
