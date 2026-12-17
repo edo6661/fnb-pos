@@ -22,6 +22,7 @@
       "emptyTitle": "No menu items yet",
       "emptyDesc": "Add your first menu item or adjust the category filter.",
       "columns": {
+        "image": "Photo",
         "sku": "SKU",
         "name": "Menu",
         "category": "Category",

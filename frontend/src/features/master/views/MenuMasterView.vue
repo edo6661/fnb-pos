@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Pencil, Plus, Search, Trash2 } from '@lucide/vue'
+import { Coffee, Pencil, Plus, Search, Trash2 } from '@lucide/vue'
 import {
   Button,
   ConfirmDialog,
@@ -30,6 +30,13 @@ const editingMenu = ref<MenuItem | null>(null)
 const menuFormRef = ref<InstanceType<typeof MenuFormModal> | null>(null)
 const archiveTarget = ref<MenuItem | null>(null)
 const archiveError = ref<string | null>(null)
+const brokenImageIds = ref<Set<string>>(new Set())
+
+function markImageBroken(id: string): void {
+  const next = new Set(brokenImageIds.value)
+  next.add(id)
+  brokenImageIds.value = next
+}
 
 const categoriesQuery = useQuery({
   queryKey: ['categories'],
@@ -64,6 +71,7 @@ const filteredMenus = computed(() => {
 })
 
 const columns = computed<DataTableColumn<MenuItem>[]>(() => [
+  { key: 'image', label: t('master.menus.columns.image'), align: 'center', widthClass: 'w-14' },
   { key: 'sku', label: t('master.menus.columns.sku'), mono: true },
   { key: 'name', label: t('master.menus.columns.name') },
   { key: 'categoryId', label: t('master.menus.columns.category') },
@@ -209,6 +217,25 @@ function calcMarginPercent(item: MenuItem): string {
       :empty-title="t('master.menus.emptyTitle')"
       :empty-description="t('master.menus.emptyDesc')"
     >
+      <template #cell-image="{ row }">
+        <div class="flex justify-center">
+          <img
+            v-if="row.imagePath && !brokenImageIds.has(row.id)"
+            :src="row.imagePath"
+            :alt="row.name"
+            class="h-10 w-10 rounded-lg border border-border bg-surface-muted object-cover"
+            loading="lazy"
+            @error="markImageBroken(row.id)"
+          >
+          <div
+            v-else
+            class="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface-muted text-ink-subtle"
+          >
+            <Coffee class="h-4 w-4" />
+          </div>
+        </div>
+      </template>
+
       <template #cell-name="{ row }">
         <div class="min-w-[180px]">
           <div class="flex items-center gap-2">
@@ -273,15 +300,16 @@ function calcMarginPercent(item: MenuItem): string {
             variant="ghost"
             size="sm"
             :aria-label="t('master.common.edit')"
+            :title="t('master.common.edit')"
             @click="openEditModal(row)"
           >
             <Pencil class="h-3.5 w-3.5" />
-            {{ t('master.common.edit') }}
           </Button>
           <Button
             variant="ghost"
             size="sm"
             :aria-label="t('master.common.archive')"
+            :title="t('master.common.archive')"
             @click="openArchiveConfirm(row)"
           >
             <Trash2 class="h-3.5 w-3.5 text-danger-ink" />

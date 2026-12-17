@@ -22,6 +22,7 @@
       "emptyTitle": "Belum ada item menu",
       "emptyDesc": "Tambahkan menu pertama atau ubah filter kategori.",
       "columns": {
+        "image": "Foto",
         "sku": "SKU",
         "name": "Menu",
         "category": "Kategori",

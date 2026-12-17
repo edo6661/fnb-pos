@@ -69,7 +69,7 @@ function handlePrint(): void {
         class="no-print pos-fade-enter-active fixed inset-0 z-40 bg-black/55"
       />
       <DialogContent
-        class="thermal-receipt-dialog pos-dialog-enter-active fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border-strong bg-surface p-5 text-ink shadow-lg focus:outline-none"
+        class="thermal-receipt-dialog pos-dialog-enter-active fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border-strong bg-surface p-5 text-ink shadow-lg focus:outline-none print:static print:inset-auto print:top-auto print:left-auto print:translate-x-0 print:translate-y-0 print:transform-none print:w-full print:max-w-none print:p-0 print:m-0 print:border-0 print:shadow-none print:bg-white print:text-black"
       >
         <!-- Modal Header (Hidden on Print) -->
         <div class="no-print flex items-center justify-between gap-3 border-b border-border pb-3">
@@ -103,7 +103,7 @@ function handlePrint(): void {
         <!-- Thermal Paper Preview -->
         <div
           v-if="order"
-          class="mt-4 max-h-[65vh] overflow-y-auto print:max-h-none print:overflow-visible"
+          class="mt-4 max-h-[65vh] overflow-y-auto print:mt-0 print:max-h-none print:overflow-visible"
         >
           <div
             class="thermal-receipt-paper mx-auto rounded-lg border border-dashed border-border-strong bg-bg/60 p-4 font-mono text-xs leading-relaxed text-ink"
