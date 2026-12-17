@@ -13,8 +13,8 @@
     },
     "hero": {
       "eyebrow": "Bistro Counter & AI Back-Office",
-      "headline": "Counter speed, atomic HPP inventory, and an inspectable SQL copilot in one workspace.",
-      "subtitle": "Run KopiNusa multi-branch POS with whole-integer IDR rounding (5% Service + 10% PB1), live table maps, PAID-only stock deduction, and real-time WIB profit analytics.",
+      "headline": "Fast counter POS, accurate COGS stock, and a verifiable store data assistant in one workspace.",
+      "subtitle": "Run KopiNusa multi-branch POS with whole-rupiah math (5% Service + 10% PB1), live table maps, automatic stock deduction on payment, and real-time WIB profit analytics.",
       "ctaPrimary": "Launch Live Demo",
       "ctaWorkspace": "Open Workspace",
       "ctaSecondary": "Explore Counter Flow",
@@ -50,14 +50,14 @@
     },
     "counterFlow": {
       "eyebrow": "COUNTER WORKFLOW",
-      "title": "Four sequential order tickets from front counter to shift close.",
-      "subtitle": "Every order moves through canonical, transaction-locked states—preventing inventory drift, unapproved discounts, or mismatched shift drawers.",
+      "title": "Four sequential steps from front counter to shift close.",
+      "subtitle": "Every order moves through locked, predictable states—preventing inventory drift, unapproved discounts, or mismatched shift drawers.",
       "tickets": {
         "t01": {
           "index": "01",
           "tag": "COUNTER · POS",
           "title": "Fast POS & Modifiers",
-          "description": "Responsive menu grid with size, sugar, and oat milk modifiers. Manual discounts above 15% automatically trigger Supervisor PIN (1234) verification.",
+          "description": "Responsive menu grid with size, sugar, and oat milk modifiers. Manual discounts above 15% automatically require Supervisor PIN (1234) approval.",
           "metricLabel": "Discount Guardrail",
           "metricValue": "> 15% PIN"
         },
@@ -65,32 +65,32 @@
           "index": "02",
           "tag": "FLOOR · TABLES",
           "title": "Visual Table Map",
-          "description": "Track live AVAILABLE and OCCUPIED states across Meja 01–12. Supports dine-in open-bill tabs and seamless table transfers between active bills.",
+          "description": "Track available and occupied tables live across Meja 01–12. Supports dine-in open-bill tabs and seamless table transfers between active bills.",
           "metricLabel": "Floor Grid",
           "metricValue": "Meja 01–12"
         },
         "t03": {
           "index": "03",
           "tag": "SETTLEMENT",
-          "title": "Cash & Idempotent QRIS",
-          "description": "Accept exact or quick-denomination cash tender or simulated QRIS webhook callbacks with idempotency keys, then print 58mm or 80mm thermal receipts.",
+          "title": "Cash & Instant QRIS",
+          "description": "Accept quick-denomination cash or duplicate-safe QRIS payments, then print 58mm or 80mm thermal receipts.",
           "metricLabel": "Receipt Paper",
           "metricValue": "58mm / 80mm"
         },
         "t04": {
           "index": "04",
           "tag": "LEDGER · SHIFT",
-          "title": "Atomic Stock & Shift Close",
-          "description": "Inventory deducts strictly on PAID and restores on VOID_RETURN. Shift close is blocked whenever any OPEN_BILL remains unsettled.",
+          "title": "Auto Stock & Shift Close",
+          "description": "Ingredients deduct only when an order is paid and restore automatically on void. Shift close is blocked whenever any open bill remains unsettled.",
           "metricLabel": "Audit Trail",
           "metricValue": "PAID · VOID"
         }
       }
     },
     "aiCopilot": {
-      "eyebrow": "AI STORE MANAGER COPILOT",
-      "title": "Ask branch questions in plain language—verified read-only before execution.",
-      "subtitle": "Powered by LangGraph and sqlglot AST validation. Every generated query is strictly SELECT-only, forcibly scoped by branch_id, and computed in Asia/Jakarta (WIB).",
+      "eyebrow": "STORE ANALYTICS ASSISTANT",
+      "title": "Ask Store Data in Plain Language",
+      "subtitle": "Every answer is backed by a verifiable database query — never guessed by AI. Access is strictly read-only, scoped by branch, and calculated in Asia/Jakarta (WIB).",
       "guardrails": {
         "readOnly": "SELECT-Only (sqlglot)",
         "branchScoped": "Strict branch_id Scope",
@@ -102,7 +102,7 @@
         "sql": "Read-Only SQL",
         "verified": "sqlglot Verified"
       },
-      "sqlLabel": "Verified SQL",
+      "sqlLabel": "Query Proof",
       "insightLabel": "Owner Summary",
       "samples": {
         "revenue": {
@@ -111,7 +111,7 @@
           "branch": "Branch: Kemang (KMG)",
           "sql": "WITH paid_orders AS (\n  SELECT id, grand_total\n  FROM orders\n  WHERE branch_id = 1\n    AND status = 'PAID'\n    AND (paid_at AT TIME ZONE 'Asia/Jakarta')::date >= (NOW() AT TIME ZONE 'Asia/Jakarta')::date - INTERVAL '6 days'\n),\norder_hpp AS (\n  SELECT oi.order_id, SUM(oi.quantity * oi.unit_cost_snapshot) AS total_hpp\n  FROM order_items oi\n  JOIN paid_orders po ON po.id = oi.order_id\n  GROUP BY oi.order_id\n)\nSELECT COALESCE(SUM(po.grand_total), 0) AS revenue,\n       COALESCE(SUM(po.grand_total), 0) - COALESCE(SUM(oh.total_hpp), 0) AS gross_profit\nFROM paid_orders po LEFT JOIN order_hpp oh ON oh.order_id = po.id;",
           "insightTitle": "7-Day Performance · Kemang",
-          "insightBody": "Net revenue reached 1.179.475 (IDR) with 748.975 (IDR) gross profit after HPP (63.5% gross margin). Separate CTEs prevent order_items joins from multiplying grand_total.",
+          "insightBody": "Net revenue reached 1.179.475 (IDR) with 748.975 (IDR) gross profit after COGS (63.5% gross margin). Totals are aggregated per order so multi-item bills are never double-counted.",
           "metric1Label": "7-Day Revenue (IDR)",
           "metric1Value": "1.179.475",
           "metric2Label": "Gross Profit (IDR)",
@@ -123,7 +123,7 @@
           "branch": "Branch: Kemang (KMG)",
           "sql": "SELECT o.order_number,\n       o.payment_method,\n       o.grand_total,\n       o.void_reason,\n       (o.voided_at AT TIME ZONE 'Asia/Jakarta') AS voided_wib\nFROM orders o\nWHERE o.branch_id = 1\n  AND o.status = 'VOIDED'\n  AND EXTRACT(HOUR FROM o.voided_at AT TIME ZONE 'Asia/Jakarta') >= 18\nORDER BY o.voided_at DESC\nLIMIT 5;",
           "insightTitle": "Night-Shift Void Anomaly Detected",
-          "insightBody": "Found 2 VOIDED orders after 18:00 WIB totaling 184.000 (IDR) cited as modifier entry mistakes. All ingredient quantities were atomically restored via VOID_RETURN.",
+          "insightBody": "Found 2 voided orders after 18:00 WIB totaling 184.000 (IDR) due to modifier entry mistakes. All ingredient quantities were automatically restored.",
           "metric1Label": "Night-Shift Voids",
           "metric1Value": "2 Orders",
           "metric2Label": "Voided Total (IDR)",
@@ -146,7 +146,7 @@
     "roles": {
       "eyebrow": "ROLE & BRANCH ISOLATION",
       "title": "Two focused workspaces: counter speed for Cashiers, multi-branch control for Owners.",
-      "subtitle": "Every Spring Security endpoint enforces role permissions and branch_id scoping server-side—never relying on client-only route hiding.",
+      "subtitle": "Role permissions and branch access are enforced on the server—never relying on hiding menu buttons in the browser.",
       "tabs": {
         "cashier": "Cashier / Counter",
         "owner": "Owner / Store Manager"
@@ -181,15 +181,15 @@
         "cta": "Try as Owner",
         "routes": [
           { "path": "/dashboard", "label": "WIB Profit Dashboard & Exports" },
-          { "path": "/ai-copilot", "label": "Read-Only SQL AI Copilot" },
+          { "path": "/ai-copilot", "label": "AI Analytics Assistant" },
           { "path": "/inventory", "label": "Stock Ledger & Opname" },
           { "path": "/master/menus", "label": "Menu Master, Photos & Webhooks" }
         ],
         "capabilities": [
           "Compare revenue, HPP, and gross margin per branch or aggregated across All Branches (ALL).",
           "Export financial reports to Excel (.xlsx) and PDF stamped in Asia/Jakarta (WIB).",
-          "Inspect immutable audit_logs, stock opname variances, and idempotent QRIS webhook payloads.",
-          "Query live branch metrics with sqlglot-verified SQL and trigger one-click restock drafts."
+          "Inspect immutable audit trails, stock opname variances, and duplicate-safe QRIS payment logs.",
+          "Query live branch metrics with verified SQL proof and trigger one-click restock drafts."
         ]
       }
     },

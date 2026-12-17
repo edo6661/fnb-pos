@@ -202,7 +202,7 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
             ]
         )
         raw = _strip_markdown_fences(_extract_text(msg.content))
-        trace.append(f"Read-Only SQL Generator (attempt {attempts}): Gemini SQL")
+        trace.append(f"Read-Only SQL Generator (attempt {attempts}): LLM SQL")
         return {
             "effective_branch_id": branch_id,
             "generated_sql": raw,
@@ -339,7 +339,7 @@ def formatter_node(state: CopilotState) -> CopilotState:
         )
         answer = _extract_text(msg.content)
         chart = _auto_chart_from_rows(rows, "Hasil Analitik" if is_id else "Analytics Result")
-        trace.append("Response & Chart Formatter: Gemini summary")
+        trace.append("Response & Chart Formatter: LLM summary")
         return {
             "answer": answer,
             "trace": trace,

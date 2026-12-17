@@ -40,7 +40,7 @@
       "badge": "Fallback Mode",
       "hint": "AI service is currently in fallback or rate-limited mode. Try a sample prompt or check the reports pages.",
       "sqlRetryBadge": "Query Retry Limit",
-      "sqlRetryHint": "Gemini could not produce a valid SQL query after 3 attempts. Try rephrasing your question or selecting a quick prompt."
+      "sqlRetryHint": "The LLM could not produce a valid SQL query after 3 attempts. Try rephrasing your question or selecting a quick prompt."
     },
     "youLabel": "Owner",
     "assistantLabel": "KopiNusa Copilot"
