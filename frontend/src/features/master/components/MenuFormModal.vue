@@ -5,7 +5,7 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
 import { Plus, Trash2 } from '@lucide/vue'
-import { Button, Dialog, InlineAlert } from '@/components/ui'
+import { Button, CurrencyInput, Dialog, InlineAlert } from '@/components/ui'
 import { getApiErrorMessage } from '@/lib/errorMapper'
 import type {
   Category,
@@ -397,15 +397,14 @@ defineExpose({
           >
             {{ t('master.menus.form.sellingPrice') }}
           </label>
-          <input
+          <CurrencyInput
             id="menu-selling-price"
-            v-model.number="sellingPrice"
+            v-model="sellingPrice"
             v-bind="sellingPriceAttrs"
-            type="number"
-            min="0"
-            step="500"
-            class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none"
-          >
+            prefix="Rp"
+            :error="Boolean(errors.sellingPrice)"
+            class="mt-1"
+          />
           <p
             v-if="errors.sellingPrice"
             class="mt-1 text-xs text-danger-ink"
@@ -421,15 +420,14 @@ defineExpose({
           >
             {{ t('master.menus.form.costPrice') }}
           </label>
-          <input
+          <CurrencyInput
             id="menu-cost-price"
-            v-model.number="costPrice"
+            v-model="costPrice"
             v-bind="costPriceAttrs"
-            type="number"
-            min="0"
-            step="500"
-            class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 font-mono text-sm text-ink tabular-nums focus:border-accent focus:outline-none"
-          >
+            prefix="Rp"
+            :error="Boolean(errors.costPrice)"
+            class="mt-1"
+          />
           <p
             v-if="errors.costPrice"
             class="mt-1 text-xs text-danger-ink"
@@ -564,13 +562,14 @@ defineExpose({
                   :placeholder="t('master.menus.form.optionName')"
                   class="h-8 min-w-[140px] flex-1 rounded-md border border-border-strong bg-surface px-2.5 text-xs text-ink focus:border-accent focus:outline-none"
                 >
-                <input
-                  v-model.number="opt.priceDelta"
-                  type="number"
-                  step="500"
+                <CurrencyInput
+                  v-model="opt.priceDelta"
+                  prefix="Rp"
+                  :allow-negative="true"
                   :placeholder="t('master.menus.form.optionPriceDelta')"
-                  class="h-8 w-28 rounded-md border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink tabular-nums focus:border-accent focus:outline-none"
-                >
+                  class="w-36"
+                  input-class="h-8 rounded-md pl-9 pr-2 text-xs"
+                />
                 <label class="flex items-center gap-1 text-xs text-ink-muted cursor-pointer">
                   <input
                     v-model="opt.isDefault"

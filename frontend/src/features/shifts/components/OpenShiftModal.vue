@@ -5,7 +5,7 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
 import { Wallet } from '@lucide/vue'
-import { Button, Dialog, InlineAlert } from '@/components/ui'
+import { Button, CurrencyInput, Dialog, InlineAlert } from '@/components/ui'
 import { formatIDR } from '@/lib/formatIDR'
 import { getApiErrorMessage } from '@/lib/errorMapper'
 import { shiftApi } from '../api/shiftApi'
@@ -109,16 +109,14 @@ const onSubmit = handleSubmit(async (values) => {
           <span>{{ t('shifts.openModal.openingCashLabel') }}</span>
         </label>
 
-        <input
+        <CurrencyInput
           id="opening-cash-input"
-          v-model.number="openingCash"
+          v-model="openingCash"
           v-bind="openingCashAttrs"
-          type="number"
-          min="0"
-          step="1000"
-          inputmode="numeric"
-          class="h-12 w-full rounded-lg border border-border-strong bg-surface px-3.5 font-mono text-lg font-semibold text-ink tabular-nums focus:border-accent focus:outline-none"
-        >
+          prefix="Rp"
+          :error="Boolean(errors.openingCash)"
+          input-class="h-12 text-lg"
+        />
         <p
           v-if="errors.openingCash"
           class="text-xs font-medium text-danger-ink"

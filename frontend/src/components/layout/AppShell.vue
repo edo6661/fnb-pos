@@ -16,6 +16,8 @@ import {
   Lock,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   ReceiptText,
   ShoppingBag,
   Sparkles,
@@ -37,13 +39,24 @@ const authStore = useAuthStore()
 const queryClient = useQueryClient()
 
 const TOUR_DISMISSED_KEY = 'kopinusa:quick-tour-dismissed'
+const SIDEBAR_COLLAPSED_KEY = 'kopinusa:sidebar-collapsed'
 
 const mobileMenuOpen = ref(false)
+const sidebarCollapsed = ref(
+  typeof window !== 'undefined' && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true',
+)
 const quickTourOpen = ref(false)
 const isLoggingOut = ref(false)
 const quickTourDismissed = ref(
   typeof window !== 'undefined' && localStorage.getItem(TOUR_DISMISSED_KEY) === 'true',
 )
+
+function toggleSidebar(): void {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(sidebarCollapsed.value))
+  }
+}
 
 function dismissQuickTour(): void {
   quickTourOpen.value = false
@@ -122,8 +135,9 @@ function closeMobileMenu(): void {
     <aside
       :class="
         cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-200 lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0',
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full',
+          sidebarCollapsed && 'lg:hidden',
         )
       "
     >
@@ -278,6 +292,24 @@ function closeMobileMenu(): void {
             @click="mobileMenuOpen = true"
           >
             <Menu class="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink lg:flex cursor-pointer"
+            :aria-label="sidebarCollapsed ? t('nav.user.expandSidebar') : t('nav.user.collapseSidebar')"
+            :title="sidebarCollapsed ? t('nav.user.expandSidebar') : t('nav.user.collapseSidebar')"
+            :aria-expanded="!sidebarCollapsed"
+            @click="toggleSidebar"
+          >
+            <PanelLeftOpen
+              v-if="sidebarCollapsed"
+              class="h-4.5 w-4.5"
+            />
+            <PanelLeftClose
+              v-else
+              class="h-4.5 w-4.5"
+            />
           </button>
 
           <!-- Branch Switcher -->

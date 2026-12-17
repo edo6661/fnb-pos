@@ -8,13 +8,13 @@ import {
   ClipboardCheck,
   History,
   PackagePlus,
-  RefreshCw,
   Search,
   X,
 } from '@lucide/vue'
 import {
   Button,
   DataTable,
+  DateInput,
   QueryErrorState,
   StatusBadge,
   type DataTableColumn,
@@ -182,14 +182,6 @@ function clearMutationFilters(): void {
   mutationFilters.fromDate = ''
   mutationFilters.toDate = ''
 }
-
-function refreshActiveTab(): void {
-  if (activeTab.value === 'mutations') {
-    void mutationsQuery.refetch()
-  } else {
-    void stocksQuery.refetch()
-  }
-}
 </script>
 
 <template>
@@ -206,16 +198,6 @@ function refreshActiveTab(): void {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          :loading="stocksQuery.isFetching.value || mutationsQuery.isFetching.value"
-          @click="refreshActiveTab"
-        >
-          <RefreshCw class="h-4 w-4" />
-          {{ t('actions.refresh') }}
-        </Button>
-
         <Button
           variant="primary"
           size="sm"
@@ -425,22 +407,14 @@ function refreshActiveTab(): void {
             <label class="mb-1 block text-xs font-medium text-ink-muted">
               {{ t('inventory.mutations.fromDate') }}
             </label>
-            <input
-              v-model="mutationFilters.fromDate"
-              type="date"
-              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
-            >
+            <DateInput v-model="mutationFilters.fromDate" />
           </div>
 
           <div>
             <label class="mb-1 block text-xs font-medium text-ink-muted">
               {{ t('inventory.mutations.toDate') }}
             </label>
-            <input
-              v-model="mutationFilters.toDate"
-              type="date"
-              class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
-            >
+            <DateInput v-model="mutationFilters.toDate" />
           </div>
 
           <div class="flex items-end gap-2">
@@ -476,6 +450,7 @@ function refreshActiveTab(): void {
         :columns="mutationColumns"
         :rows="mutations"
         :loading="mutationsQuery.isLoading.value"
+        :page-size="15"
         :empty-title="t('inventory.mutations.emptyTitle')"
         :empty-description="t('inventory.mutations.emptyDescription')"
       >

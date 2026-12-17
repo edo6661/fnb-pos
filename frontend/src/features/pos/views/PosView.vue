@@ -283,6 +283,7 @@ function resetToNewOrder(): void {
 }
 
 function loadOpenBillIntoCart(order: Order): void {
+  const menuById = new Map((menusQuery.data.value ?? []).map((m) => [m.id, m]))
   activeOrder.value = order
   orderType.value = order.orderType
   selectedTableId.value = order.tableId
@@ -290,8 +291,8 @@ function loadOpenBillIntoCart(order: Order): void {
     lineKey: item.id,
     productId: item.productId,
     productName: item.productName,
-    sku: '',
-    imagePath: null,
+    sku: menuById.get(item.productId)?.sku ?? '',
+    imagePath: menuById.get(item.productId)?.imagePath ?? null,
     unitSellingPrice: item.unitSellingPrice,
     modifiersTotal: item.modifiersTotal,
     qty: item.qty,

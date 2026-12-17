@@ -2,10 +2,11 @@
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Ban, Printer, RefreshCw, Search, X } from '@lucide/vue'
+import { Ban, Printer, Search, X } from '@lucide/vue'
 import {
   Button,
   DataTable,
+  DateInput,
   QueryErrorState,
   StatusBadge,
   type DataTableColumn,
@@ -67,13 +68,13 @@ const branchNameMap = computed(() => {
 })
 
 const columns = computed<DataTableColumn<TransactionRow>[]>(() => [
-  { key: 'orderNumber', label: t('transactions.table.orderNumber'), mono: true },
-  { key: 'createdAt', label: t('transactions.table.createdAt'), mono: true },
+  { key: 'orderNumber', label: t('transactions.table.orderNumber'), mono: true, widthClass: 'whitespace-nowrap' },
+  { key: 'createdAt', label: t('transactions.table.createdAt'), mono: true, widthClass: 'whitespace-nowrap' },
   { key: 'branchId', label: t('transactions.table.branch') },
   { key: 'paymentMethod', label: t('transactions.table.payment') },
-  { key: 'grandTotal', label: t('transactions.table.total'), align: 'right', mono: true },
+  { key: 'grandTotal', label: t('transactions.table.total'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },
   { key: 'status', label: t('transactions.table.status') },
-  { key: 'actions', label: t('transactions.table.actions'), align: 'right' },
+  { key: 'actions', label: t('transactions.table.actions'), align: 'right', widthClass: 'whitespace-nowrap' },
 ])
 
 const statusOptions: OrderStatus[] = [
@@ -150,19 +151,6 @@ function handleVoided(): void {
           {{ t('transactions.subtitle') }}
         </p>
       </div>
-
-      <Button
-        variant="outline"
-        size="md"
-        :loading="ordersQuery.isFetching.value"
-        @click="ordersQuery.refetch()"
-      >
-        <RefreshCw
-          class="h-4 w-4"
-          aria-hidden="true"
-        />
-        <span>{{ t('actions.refresh') }}</span>
-      </Button>
     </div>
 
     <!-- Filter Bar -->
@@ -215,19 +203,15 @@ function handleVoided(): void {
           </option>
         </select>
 
-        <input
+        <DateInput
           v-model="filters.fromDate"
-          type="date"
           :aria-label="t('transactions.filters.fromDate')"
-          class="h-10 rounded-lg border border-border-strong bg-surface px-3 font-mono text-xs text-ink focus:border-accent focus:outline-none"
-        >
+        />
 
-        <input
+        <DateInput
           v-model="filters.toDate"
-          type="date"
           :aria-label="t('transactions.filters.toDate')"
-          class="h-10 rounded-lg border border-border-strong bg-surface px-3 font-mono text-xs text-ink focus:border-accent focus:outline-none"
-        >
+        />
       </div>
 
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -270,6 +254,7 @@ function handleVoided(): void {
       :columns="columns"
       :rows="orders"
       :loading="ordersQuery.isLoading.value"
+      :page-size="15"
       :empty-title="t('transactions.empty.title')"
       :empty-description="t('transactions.empty.description')"
     >
@@ -303,7 +288,7 @@ function handleVoided(): void {
       </template>
 
       <template #cell-grandTotal="{ row }">
-        <span class="font-mono font-semibold text-ink tabular-nums">
+        <span class="font-mono font-semibold text-ink tabular-nums whitespace-nowrap">
           {{ formatIDR(row.grandTotal) }}
         </span>
       </template>

@@ -86,7 +86,10 @@
   },
   "table": {
     "noData": "Belum ada data untuk ditampilkan",
-    "loading": "Memuat data..."
+    "loading": "Memuat data...",
+    "paginationSummary": "Menampilkan {from}–{to} dari {total} data (Hal {page}/{totalPages})",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya"
   },
   "pinModal": {
     "title": "Verifikasi PIN Supervisor",

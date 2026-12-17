@@ -86,7 +86,10 @@
   },
   "table": {
     "noData": "No records to display",
-    "loading": "Loading data..."
+    "loading": "Loading data...",
+    "paginationSummary": "Showing {from}–{to} of {total} items (Page {page}/{totalPages})",
+    "prev": "Previous",
+    "next": "Next"
   },
   "pinModal": {
     "title": "Supervisor PIN Verification",

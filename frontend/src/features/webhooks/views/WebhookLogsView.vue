@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Code2, RefreshCw, X } from '@lucide/vue'
 import {
   Button,
   DataTable,
+  DateInput,
   QueryErrorState,
   StatusBadge,
   type DataTableColumn,
@@ -178,24 +179,20 @@ function truncateUuid(id: string): string {
           <label class="mb-1 block text-xs font-medium text-ink-muted">
             {{ t('webhooks.filters.fromDate') }}
           </label>
-          <input
+          <DateInput
             v-model="filters.fromDate"
-            type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             @change="filters.page = 0"
-          >
+          />
         </div>
 
         <div>
           <label class="mb-1 block text-xs font-medium text-ink-muted">
             {{ t('webhooks.filters.toDate') }}
           </label>
-          <input
+          <DateInput
             v-model="filters.toDate"
-            type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
             @change="filters.page = 0"
-          >
+          />
         </div>
 
         <div class="flex items-end gap-2">

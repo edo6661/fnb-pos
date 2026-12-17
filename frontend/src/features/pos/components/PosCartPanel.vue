@@ -6,6 +6,7 @@ import {
   BookmarkCheck,
   ChevronDown,
   ChevronUp,
+  Coffee,
   CreditCard,
   Minus,
   Percent,
@@ -123,23 +124,24 @@ function applyCustomDiscount(): void {
     class="flex flex-col rounded-2xl border border-border bg-surface"
   >
     <!-- Cart Header -->
-    <div class="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5">
-      <div class="flex items-center gap-2 min-w-0">
-        <h2 class="text-base font-bold text-ink truncate">
+    <div class="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3.5">
+      <div class="flex min-w-0 items-center gap-2">
+        <h2 class="truncate text-sm font-bold text-ink sm:text-base">
           {{ t('pos.cart.title') }}
         </h2>
         <span
-          class="rounded-full bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-ink-muted tabular-nums"
+          class="shrink-0 whitespace-nowrap rounded-full bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-ink-muted tabular-nums"
         >
           {{ t('pos.cart.itemsCount', { count: totalItemCount }) }}
         </span>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex shrink-0 items-center gap-1">
         <Button
           v-if="activeOrder"
           variant="ghost"
           size="sm"
+          class="whitespace-nowrap px-2.5"
           @click="emit('newOrder')"
         >
           {{ t('pos.newOrder') }}
@@ -148,6 +150,7 @@ function applyCustomDiscount(): void {
           v-else-if="items.length > 0"
           variant="ghost"
           size="sm"
+          class="whitespace-nowrap px-2.5"
           @click="emit('clearCart')"
         >
           {{ t('pos.cart.clearCart') }}
@@ -180,7 +183,7 @@ function applyCustomDiscount(): void {
         <button
           type="button"
           :disabled="Boolean(activeOrder)"
-          class="motion-press flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors"
+          class="motion-press flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-xs font-semibold transition-colors sm:text-sm"
           :class="[
             orderType === 'DINE_IN'
               ? 'border-primary bg-primary text-primary-fg'
@@ -189,14 +192,14 @@ function applyCustomDiscount(): void {
           ]"
           @click="emit('update:orderType', 'DINE_IN')"
         >
-          <UtensilsCrossed class="h-4 w-4" />
-          {{ t('pos.orderType.DINE_IN') }}
+          <UtensilsCrossed class="h-4 w-4 shrink-0" />
+          <span>{{ t('pos.orderType.DINE_IN') }}</span>
         </button>
 
         <button
           type="button"
           :disabled="Boolean(activeOrder)"
-          class="motion-press flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors"
+          class="motion-press flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-xs font-semibold transition-colors sm:text-sm"
           :class="[
             orderType === 'TAKE_AWAY'
               ? 'border-primary bg-primary text-primary-fg'
@@ -205,8 +208,8 @@ function applyCustomDiscount(): void {
           ]"
           @click="emit('update:orderType', 'TAKE_AWAY')"
         >
-          <ShoppingBag class="h-4 w-4" />
-          {{ t('pos.orderType.TAKE_AWAY') }}
+          <ShoppingBag class="h-4 w-4 shrink-0" />
+          <span>{{ t('pos.orderType.TAKE_AWAY') }}</span>
         </button>
       </div>
 
@@ -274,7 +277,21 @@ function applyCustomDiscount(): void {
           :key="item.lineKey"
           class="rounded-xl border border-border bg-surface-muted/40 p-3"
         >
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start justify-between gap-2.5">
+            <img
+              v-if="item.imagePath"
+              :src="item.imagePath"
+              :alt="item.productName"
+              class="h-10 w-10 shrink-0 rounded-lg border border-border object-cover"
+            >
+            <div
+              v-else
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink-subtle"
+              aria-hidden="true"
+            >
+              <Coffee class="h-4 w-4" />
+            </div>
+
             <div class="min-w-0 flex-1">
               <p class="text-sm font-semibold text-ink leading-snug">
                 {{ item.productName }}

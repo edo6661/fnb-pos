@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Clock, Lock, PlusCircle, RefreshCw } from '@lucide/vue'
+import { Clock, Lock, PlusCircle } from '@lucide/vue'
 import {
   Button,
   DataTable,
@@ -84,11 +84,6 @@ function handleShiftClosed(): void {
   void queryClient.invalidateQueries({ queryKey: ['current-shift'] })
   void queryClient.invalidateQueries({ queryKey: ['shifts'] })
 }
-
-function refreshAll(): void {
-  void currentShiftQuery.refetch()
-  void shiftsQuery.refetch()
-}
 </script>
 
 <template>
@@ -105,20 +100,6 @@ function refreshAll(): void {
       </div>
 
       <div class="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="md"
-          :disabled="authStore.isAllBranchesMode"
-          :loading="currentShiftQuery.isFetching.value || shiftsQuery.isFetching.value"
-          @click="refreshAll"
-        >
-          <RefreshCw
-            class="h-4 w-4"
-            aria-hidden="true"
-          />
-          <span>{{ t('actions.refresh') }}</span>
-        </Button>
-
         <Button
           v-if="!authStore.isAllBranchesMode && !currentShift && !currentShiftQuery.isLoading.value"
           variant="primary"

@@ -30,7 +30,9 @@
       "roleOwner": "Owner / Manager",
       "logout": "Sign Out",
       "openMenu": "Open navigation menu",
-      "closeMenu": "Close navigation menu"
+      "closeMenu": "Close navigation menu",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar"
     },
     "comingSoon": {
       "badge": "Scheduled Scope",

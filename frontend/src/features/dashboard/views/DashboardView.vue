@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { Download, FileSpreadsheet, FileText, RefreshCw } from '@lucide/vue'
-import { Button, QueryErrorState, StatusBadge } from '@/components/ui'
+import { Download, FileSpreadsheet, FileText } from '@lucide/vue'
+import { Button, DateInput, QueryErrorState, StatusBadge } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore'
 import { getApiErrorMessage } from '@/lib/errorMapper'
 import { notify } from '@/lib/notify'
@@ -119,18 +119,6 @@ async function handleExport(format: 'excel' | 'pdf'): Promise<void> {
         <Button
           variant="outline"
           size="sm"
-          :disabled="summaryQuery.isFetching.value"
-          @click="summaryQuery.refetch()"
-        >
-          <RefreshCw
-            :class="['h-4 w-4', summaryQuery.isFetching.value ? 'animate-spin' : '']"
-          />
-          <span>{{ t('dashboard.filters.refresh') }}</span>
-        </Button>
-
-        <Button
-          variant="outline"
-          size="sm"
           :disabled="exportingFormat !== null || summaryQuery.isPending.value"
           @click="handleExport('excel')"
         >
@@ -189,23 +177,23 @@ async function handleExport(format: 'excel' | 'pdf'): Promise<void> {
       </div>
 
       <div class="flex flex-wrap items-end gap-2">
-        <label class="flex flex-col gap-1 text-[11px] font-medium text-ink-muted">
+        <div class="flex flex-col gap-1 text-[11px] font-medium text-ink-muted">
           <span>{{ t('dashboard.filters.fromDate') }}</span>
-          <input
+          <DateInput
             v-model="draftFromDate"
-            type="date"
-            class="h-9 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink focus:border-accent focus:outline-none"
-          >
-        </label>
+            class="h-9 px-2.5"
+            :aria-label="t('dashboard.filters.fromDate')"
+          />
+        </div>
 
-        <label class="flex flex-col gap-1 text-[11px] font-medium text-ink-muted">
+        <div class="flex flex-col gap-1 text-[11px] font-medium text-ink-muted">
           <span>{{ t('dashboard.filters.toDate') }}</span>
-          <input
+          <DateInput
             v-model="draftToDate"
-            type="date"
-            class="h-9 rounded-lg border border-border-strong bg-surface px-2.5 font-mono text-xs text-ink focus:border-accent focus:outline-none"
-          >
-        </label>
+            class="h-9 px-2.5"
+            :aria-label="t('dashboard.filters.toDate')"
+          />
+        </div>
 
         <Button
           variant="outline"

@@ -78,8 +78,9 @@
     },
     "qris": {
       "generating": "Generating QRIS code...",
-      "qrAlt": "Simulated QRIS Code",
-      "scanHint": "Scan QRIS or click the simulation button below to test the webhook.",
+      "sandboxBadge": "QRIS Sandbox Simulator",
+      "qrAlt": "Sandbox QRIS Code",
+      "scanHint": "QRIS Gateway Simulator — click the button below to dispatch a PAYMENT_SUCCESS webhook callback (with HMAC signature & idempotencyKey).",
       "retryHint": "QRIS session has not started yet.",
       "cancelOrSwitch": "Cancel / Change Method",
       "simulateSuccess": "Simulate Payment Success",

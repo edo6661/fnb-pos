@@ -50,6 +50,6 @@ const dotMap: Record<StatusBadgeVariant, string> = {
       :class="cn('h-1.5 w-1.5 rounded-full shrink-0', dotMap[resolvedVariant])"
       aria-hidden="true"
     />
-    <span><slot>{{ label }}</slot></span>
+    <span class="inline-flex items-center gap-1 whitespace-nowrap leading-none"><slot>{{ label }}</slot></span>
   </span>
 </template>

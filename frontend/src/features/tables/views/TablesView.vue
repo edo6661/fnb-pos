@@ -3,8 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { RefreshCw } from '@lucide/vue'
-import { Button, QueryErrorState, StatusBadge } from '@/components/ui'
+import { QueryErrorState, StatusBadge } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore'
 import { masterApi } from '@/features/master/api/masterApi'
 import type { DiningTable, TableStatus } from '@/features/master/types/master.types'
@@ -81,16 +80,6 @@ function handleMoveOccupied(table: DiningTable): void {
           tone="danger"
           :label="t('tables.summary.occupied', { count: occupiedTables.length })"
         />
-        <Button
-          variant="outline"
-          size="sm"
-          :disabled="authStore.isAllBranchesMode"
-          :loading="tablesQuery.isFetching.value"
-          @click="tablesQuery.refetch()"
-        >
-          <RefreshCw class="h-3.5 w-3.5" />
-          {{ t('actions.refresh') }}
-        </Button>
       </div>
     </div>
 

@@ -7,7 +7,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
 import axios from 'axios'
 import { AlertTriangle, CheckCircle2, Lock } from '@lucide/vue'
-import { Button, Dialog, InlineAlert, StatusBadge } from '@/components/ui'
+import { Button, CurrencyInput, Dialog, InlineAlert, StatusBadge } from '@/components/ui'
 import { formatIDR } from '@/lib/formatIDR'
 import { getApiErrorMessage } from '@/lib/errorMapper'
 import type { ApiResponse } from '@/lib/apiClient'
@@ -283,25 +283,15 @@ const onSubmit = handleSubmit(async (values) => {
         >
           {{ t('shifts.closeModal.actualCashLabel') }}
         </label>
-        <div class="relative">
-          <span
-            class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm font-semibold text-ink-muted"
-            aria-hidden="true"
-          >
-            Rp
-          </span>
-          <input
-            id="actual-cash-input"
-            v-model.number="actualCash"
-            v-bind="actualCashAttrs"
-            type="number"
-            min="0"
-            step="500"
-            inputmode="numeric"
-            placeholder="0"
-            class="h-12 w-full rounded-lg border border-border-strong bg-surface pl-11 pr-3.5 font-mono text-lg font-semibold text-ink tabular-nums placeholder:text-ink-subtle focus:border-accent focus:outline-none"
-          >
-        </div>
+        <CurrencyInput
+          id="actual-cash-input"
+          v-model="actualCash"
+          v-bind="actualCashAttrs"
+          prefix="Rp"
+          placeholder="0"
+          :error="Boolean(errors.actualCash)"
+          input-class="h-12 pl-11 text-lg"
+        />
         <p
           v-if="errors.actualCash"
           class="text-xs font-medium text-danger-ink"

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import QRCode from 'qrcode'
 import { Banknote, CheckCircle2, Loader2, QrCode, RotateCcw } from '@lucide/vue'
-import { Button, Dialog, InlineAlert, StatusBadge } from '@/components/ui'
+import { Button, CurrencyInput, Dialog, InlineAlert, StatusBadge } from '@/components/ui'
 import { formatIDR } from '@/lib/formatIDR'
 import type { Order, OrderType, QrisInitResponse } from '../types/pos.types'
 
@@ -38,7 +39,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const method = ref<'CASH' | 'QRIS'>('CASH')
-const tenderedInput = ref('')
+const tenderedAmount = ref<number | undefined>(undefined)
 const localError = ref<string | null>(null)
 
 watch(
@@ -46,16 +47,13 @@ watch(
   (isOpen) => {
     if (isOpen) {
       method.value = props.qrisInit ? 'QRIS' : 'CASH'
-      tenderedInput.value = String(props.grandTotal)
+      tenderedAmount.value = props.grandTotal
       localError.value = null
     }
   },
 )
 
-const parsedTendered = computed(() => {
-  const digits = tenderedInput.value.replace(/[^\d]/g, '')
-  return digits ? Number(digits) : 0
-})
+const parsedTendered = computed(() => tenderedAmount.value ?? 0)
 
 const changeAmount = computed(() => parsedTendered.value - props.grandTotal)
 const isTenderedSufficient = computed(() => parsedTendered.value >= props.grandTotal)
@@ -82,7 +80,7 @@ function handleSwitchToCash(): void {
 
 function setDenomination(amount: number): void {
   localError.value = null
-  tenderedInput.value = String(amount)
+  tenderedAmount.value = amount
 }
 
 function submitCash(): void {
@@ -96,48 +94,24 @@ function submitCash(): void {
   emit('payCash', parsedTendered.value)
 }
 
-// deterministic 21x21 QR matrix path for clean vector simulation card
-const qrModulesPath = computed(() => {
-  const seedStr = props.qrisInit?.qrContent || props.activeOrder?.orderNumber || 'KOPINUSA-QRIS'
-  const size = 21
+// real scannable QR matrix generated from qrisInit.qrContent
+const qrSvgData = computed(() => {
+  const content = props.qrisInit?.qrContent || props.activeOrder?.orderNumber || 'KOPINUSA-QRIS'
+  const qr = QRCode.create(content, { errorCorrectionLevel: 'M' })
+  const size = qr.modules.size
   const cells: string[] = []
-
-  const isFinder = (r: number, c: number): boolean => {
-    const inTopLeft = r < 7 && c < 7
-    const inTopRight = r < 7 && c >= size - 7
-    const inBottomLeft = r >= size - 7 && c < 7
-    return inTopLeft || inTopRight || inBottomLeft
-  }
-
-  const isFinderBorderOrCenter = (r: number, c: number): boolean => {
-    const lr = r < 7 ? r : r >= size - 7 ? r - (size - 7) : -1
-    const lc = c < 7 ? c : c >= size - 7 ? c - (size - 7) : -1
-    if (lr === -1 || lc === -1) return false
-    if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true
-    return lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4
-  }
-
-  let hash = 2166136261
-  for (let i = 0; i < seedStr.length; i++) {
-    hash ^= seedStr.charCodeAt(i)
-    hash = Math.imul(hash, 16777619)
-  }
-
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      let filled = false
-      if (isFinder(r, c)) {
-        filled = isFinderBorderOrCenter(r, c)
-      } else {
-        const bitHash = Math.imul(hash ^ (r * 31 + c * 17), 2246822519) >>> 0
-        filled = (bitHash & 1) === 1
-      }
-      if (filled) {
+      if (qr.modules.get(r, c)) {
         cells.push(`M${c},${r}h1v1h-1z`)
       }
     }
   }
-  return cells.join('')
+  return {
+    size: size + 4,
+    viewBox: `-2 -2 ${size + 4} ${size + 4}`,
+    path: cells.join(''),
+  }
 })
 </script>
 
@@ -256,20 +230,14 @@ const qrModulesPath = computed(() => {
           >
             {{ t('pos.checkout.amountTendered') }}
           </label>
-          <div class="relative">
-            <span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-mono text-sm font-semibold text-ink-muted">
-              Rp
-            </span>
-            <input
-              id="pos-cash-tendered"
-              v-model="tenderedInput"
-              type="text"
-              inputmode="numeric"
-              class="h-12 w-full rounded-xl border border-border-strong bg-surface pr-4 pl-10 font-mono text-lg font-bold text-ink tabular-nums focus:border-accent focus:outline-none"
-              @input="localError = null"
-              @keyup.enter="submitCash"
-            >
-          </div>
+          <CurrencyInput
+            id="pos-cash-tendered"
+            v-model="tenderedAmount"
+            prefix="Rp"
+            input-class="h-12 rounded-xl pr-4 text-lg font-bold"
+            @update:model-value="localError = null"
+            @submit-enter="submitCash"
+          />
         </div>
 
         <div
@@ -330,30 +298,37 @@ const qrModulesPath = computed(() => {
           v-else-if="qrisInit"
           class="flex flex-col items-center rounded-xl border border-border-strong bg-surface-muted/30 p-5 text-center"
         >
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-center gap-2">
             <StatusBadge
               tone="warning"
               :label="t('status.PENDING_PAYMENT')"
+            />
+            <StatusBadge
+              tone="neutral"
+              :label="t('pos.qris.sandboxBadge')"
             />
             <span class="font-mono text-xs font-semibold text-ink-muted">
               {{ qrisInit.orderNumber }}
             </span>
           </div>
 
-          <div class="mt-4 rounded-xl border border-border-strong p-3 shadow-xs">
+          <div class="mt-4 overflow-hidden rounded-xl border border-border-strong p-2 shadow-xs">
             <svg
-              viewBox="0 0 21 21"
-              class="h-44 w-44"
+              :viewBox="qrSvgData.viewBox"
+              class="h-44 w-44 rounded-lg"
+              shape-rendering="crispEdges"
               role="img"
               :aria-label="t('pos.qris.qrAlt')"
             >
               <rect
-                width="21"
-                height="21"
+                x="-2"
+                y="-2"
+                :width="qrSvgData.size"
+                :height="qrSvgData.size"
                 fill="#ffffff"
               />
               <path
-                :d="qrModulesPath"
+                :d="qrSvgData.path"
                 fill="#141413"
               />
             </svg>
@@ -362,7 +337,7 @@ const qrModulesPath = computed(() => {
           <p class="mt-3 font-mono text-lg font-bold text-ink tabular-nums">
             {{ formatIDR(qrisInit.grandTotal) }}
           </p>
-          <p class="mt-1 text-xs text-ink-muted">
+          <p class="mt-1 max-w-sm text-xs leading-relaxed text-ink-muted">
             {{ t('pos.qris.scanHint') }}
           </p>
           <p class="mt-2 max-w-full truncate rounded-md bg-surface-muted px-2.5 py-1 font-mono text-[11px] text-ink-subtle">

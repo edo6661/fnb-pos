@@ -2,10 +2,11 @@
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuery } from '@tanstack/vue-query'
-import { Eye, RefreshCw, X } from '@lucide/vue'
+import { Eye, X } from '@lucide/vue'
 import {
   Button,
   DataTable,
+  DateInput,
   QueryErrorState,
   StatusBadge,
   type DataTableColumn,
@@ -111,16 +112,6 @@ function clearFilters(): void {
           {{ t('audit.subtitle') }}
         </p>
       </div>
-
-      <Button
-        variant="outline"
-        size="sm"
-        :loading="auditQuery.isFetching.value"
-        @click="auditQuery.refetch()"
-      >
-        <RefreshCw class="h-4 w-4" />
-        {{ t('actions.refresh') }}
-      </Button>
     </div>
 
     <!-- Filters -->
@@ -151,22 +142,14 @@ function clearFilters(): void {
           <label class="mb-1 block text-xs font-medium text-ink-muted">
             {{ t('audit.filters.fromDate') }}
           </label>
-          <input
-            v-model="filters.fromDate"
-            type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
-          >
+          <DateInput v-model="filters.fromDate" />
         </div>
 
         <div>
           <label class="mb-1 block text-xs font-medium text-ink-muted">
             {{ t('audit.filters.toDate') }}
           </label>
-          <input
-            v-model="filters.toDate"
-            type="date"
-            class="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
-          >
+          <DateInput v-model="filters.toDate" />
         </div>
 
         <div class="flex items-end gap-2">
@@ -202,6 +185,7 @@ function clearFilters(): void {
       :columns="columns"
       :rows="rows"
       :loading="auditQuery.isLoading.value"
+      :page-size="15"
       :empty-title="t('audit.empty.title')"
       :empty-description="t('audit.empty.description')"
     >

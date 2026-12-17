@@ -30,7 +30,9 @@
       "roleOwner": "Owner / Manager",
       "logout": "Keluar",
       "openMenu": "Buka menu navigasi",
-      "closeMenu": "Tutup menu navigasi"
+      "closeMenu": "Tutup menu navigasi",
+      "collapseSidebar": "Sembunyikan sidebar",
+      "expandSidebar": "Tampilkan sidebar"
     },
     "comingSoon": {
       "badge": "Segera Hadir",
