@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { RefreshCw } from '@lucide/vue'
-import OperationalBranchGuardBanner from '@/components/layout/OperationalBranchGuardBanner.vue'
 import { Button, QueryErrorState, StatusBadge } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore'
 import { masterApi } from '@/features/master/api/masterApi'
@@ -59,8 +58,6 @@ function handleMoveOccupied(table: DiningTable): void {
 
 <template>
   <div class="space-y-6">
-    <OperationalBranchGuardBanner />
-
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-ink">

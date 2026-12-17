@@ -246,6 +246,13 @@ function applyCustomDiscount(): void {
           {{ selectedTable ? t('pos.changeTable') : t('pos.selectTable') }}
         </span>
       </button>
+
+      <p
+        v-if="orderType === 'DINE_IN'"
+        class="text-[11px] leading-snug text-ink-muted"
+      >
+        {{ t('pos.tableFlowHint') }}
+      </p>
     </div>
 
     <!-- Cart Line Items -->

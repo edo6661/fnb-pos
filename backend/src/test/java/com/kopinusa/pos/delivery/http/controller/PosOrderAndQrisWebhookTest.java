@@ -276,6 +276,32 @@ class PosOrderAndQrisWebhookTest {
         assertEquals(stockBefore - 2, branchStockRepository.findStockQty(bsd.id(), product.id()).orElseThrow());
     }
 
+    @Test
+    void verifyPinRejectsInvalidPinAndAcceptsValidPin() throws Exception {
+        String cashierToken = demoLogin("CASHIER");
+
+        mockMvc.perform(post("/api/v1/pos/verify-pin")
+                        .header("Authorization", "Bearer " + cashierToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pin\":\"\"}"))
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.error.code").value("SUPERVISOR_PIN_REQUIRED"));
+
+        mockMvc.perform(post("/api/v1/pos/verify-pin")
+                        .header("Authorization", "Bearer " + cashierToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pin\":\"9999\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("INVALID_SUPERVISOR_PIN"));
+
+        mockMvc.perform(post("/api/v1/pos/verify-pin")
+                        .header("Authorization", "Bearer " + cashierToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pin\":\"1234\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
     private String demoLogin(String role) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/v1/auth/demo-login")
                         .contentType(MediaType.APPLICATION_JSON)

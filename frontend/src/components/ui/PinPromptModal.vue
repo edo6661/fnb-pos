@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { KeyRound } from '@lucide/vue'
 import Dialog from './Dialog.vue'
@@ -27,13 +27,16 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const pin = ref('')
 const localError = ref<string | null>(null)
+const pinInputRef = ref<HTMLInputElement | null>(null)
 
 watch(
   () => props.open,
-  (isOpen) => {
+  async (isOpen) => {
     if (isOpen) {
       pin.value = ''
       localError.value = null
+      await nextTick()
+      pinInputRef.value?.focus()
     }
   },
 )
@@ -88,6 +91,7 @@ const keypadDigits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
       />
 
       <input
+        ref="pinInputRef"
         v-model="pin"
         type="password"
         inputmode="numeric"

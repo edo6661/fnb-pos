@@ -24,6 +24,7 @@
     "noTableSelected": "No table selected",
     "tablePickerTitle": "Select Available Table",
     "tablePickerDesc": "Choose an available table for this Dine-In order.",
+    "tableFlowHint": "Hold Bill occupies the table (OCCUPIED), whereas instant Checkout settles and frees the table (AVAILABLE).",
     "activeOpenBill": "Active Open Bill",
     "newOrder": "New Order",
     "openBillsTab": "Open Bills ({count})",

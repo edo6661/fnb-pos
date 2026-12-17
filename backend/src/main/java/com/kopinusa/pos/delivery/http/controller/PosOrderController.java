@@ -3,6 +3,7 @@ package com.kopinusa.pos.delivery.http.controller;
 import com.kopinusa.pos.delivery.http.dto.request.CashCheckoutRequest;
 import com.kopinusa.pos.delivery.http.dto.request.CreateOrderRequest;
 import com.kopinusa.pos.delivery.http.dto.request.MoveTableRequest;
+import com.kopinusa.pos.delivery.http.dto.request.VerifySupervisorPinRequest;
 import com.kopinusa.pos.delivery.http.dto.response.ApiResponse;
 import com.kopinusa.pos.delivery.http.dto.response.CrossSellResponse;
 import com.kopinusa.pos.delivery.http.dto.response.OrderResponse;
@@ -15,6 +16,7 @@ import com.kopinusa.pos.usecase.pos.PosOrderUseCase.CreateOrderCommand;
 import com.kopinusa.pos.usecase.pos.PosOrderUseCase.CreateOrderItemCommand;
 import com.kopinusa.pos.usecase.pos.PosOrderUseCase.QrisInitiationResult;
 import com.kopinusa.pos.usecase.security.BranchGuard;
+import com.kopinusa.pos.usecase.security.SupervisorPinVerifier;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -37,10 +39,16 @@ public class PosOrderController {
 
     private final PosOrderUseCase posOrderUseCase;
     private final BranchGuard branchGuard;
+    private final SupervisorPinVerifier supervisorPinVerifier;
 
-    public PosOrderController(PosOrderUseCase posOrderUseCase, BranchGuard branchGuard) {
+    public PosOrderController(
+            PosOrderUseCase posOrderUseCase,
+            BranchGuard branchGuard,
+            SupervisorPinVerifier supervisorPinVerifier
+    ) {
         this.posOrderUseCase = posOrderUseCase;
         this.branchGuard = branchGuard;
+        this.supervisorPinVerifier = supervisorPinVerifier;
     }
 
     @GetMapping("/orders")
@@ -155,6 +163,13 @@ public class PosOrderController {
                 .map(CrossSellResponse::from)
                 .toList();
         return ApiResponse.ok("Cross-sell suggestions retrieved", suggestions);
+    }
+
+    @PostMapping("/verify-pin")
+    public ApiResponse<Void> verifySupervisorPin(@RequestBody(required = false) VerifySupervisorPinRequest request) {
+        String pin = request == null ? null : request.pin();
+        supervisorPinVerifier.verify(pin, "Supervisor PIN is required");
+        return ApiResponse.ok("Supervisor PIN verified", null);
     }
 
     private UUID resolveOperationalBranch(

@@ -53,6 +53,7 @@ const supervisorPin = ref<string | null>(null)
 const pendingDiscountPercent = ref<number | null>(null)
 const pinModalOpen = ref(false)
 const pinError = ref<string | null>(null)
+const pinLoading = ref(false)
 
 const checkoutModalOpen = ref(false)
 const checkoutError = ref<string | null>(null)
@@ -347,14 +348,23 @@ function handleApplyDiscount(targetPercent: number): void {
   pinModalOpen.value = true
 }
 
-function handlePinSubmit(pin: string): void {
-  supervisorPin.value = pin
-  if (pendingDiscountPercent.value !== null) {
-    discountPercent.value = pendingDiscountPercent.value
-    pendingDiscountPercent.value = null
-  }
+async function handlePinSubmit(pin: string): Promise<void> {
+  if (pinLoading.value) return
+  pinLoading.value = true
   pinError.value = null
-  pinModalOpen.value = false
+  try {
+    await posApi.verifySupervisorPin(pin)
+    supervisorPin.value = pin
+    if (pendingDiscountPercent.value !== null) {
+      discountPercent.value = pendingDiscountPercent.value
+      pendingDiscountPercent.value = null
+    }
+    pinModalOpen.value = false
+  } catch (err) {
+    pinError.value = getApiErrorMessage(err)
+  } finally {
+    pinLoading.value = false
+  }
 }
 
 function buildCreateOrderItems() {
@@ -705,6 +715,9 @@ watch(
       :description="t('pos.tablePickerDesc')"
       max-width-class="max-w-3xl"
     >
+      <p class="mb-3 text-xs text-ink-muted">
+        {{ t('pos.tableFlowHint') }}
+      </p>
       <TableMapGrid
         :tables="tablesQuery.data.value ?? []"
         :loading="tablesQuery.isLoading.value"
@@ -734,6 +747,7 @@ watch(
       v-model:open="pinModalOpen"
       :title="t('pos.discount.pinTitle')"
       :description="t('pos.discount.pinDesc', { percent: pendingDiscountPercent ?? discountPercent })"
+      :loading="pinLoading"
       :error-message="pinError"
       @submit="handlePinSubmit"
     />

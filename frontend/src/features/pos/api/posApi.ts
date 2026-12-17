@@ -70,4 +70,8 @@ export const posApi = {
     }
     return apiGet<CrossSellSuggestion[]>('/pos/cross-sell', { params })
   },
+
+  verifySupervisorPin(pin: string): Promise<void> {
+    return apiPost<void, { pin: string }>('/pos/verify-pin', { pin })
+  },
 }

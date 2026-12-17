@@ -43,13 +43,12 @@ async function handleConfirmReset(): Promise<void> {
   </button>
 
   <ConfirmDialog
-    :open="dialogOpen"
+    v-model:open="dialogOpen"
     :title="t('demo.resetConfirmTitle')"
-    :message="t('demo.resetConfirmMessage')"
+    :description="t('demo.resetConfirmMessage')"
     :confirm-label="t('demo.resetConfirmAction')"
     :loading="resetting"
-    tone="danger"
-    @close="dialogOpen = false"
+    variant="danger"
     @confirm="handleConfirmReset"
   />
 </template>
