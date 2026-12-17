@@ -17,7 +17,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   modelValue: undefined,
   id: undefined,
-  prefix: 'Rp',
+  prefix: '',
   placeholder: '0',
   disabled: false,
   error: false,

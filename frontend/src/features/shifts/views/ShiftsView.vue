@@ -46,13 +46,13 @@ const currentShift = computed(() => currentShiftQuery.data.value ?? null)
 const shifts = computed(() => shiftsQuery.data.value ?? [])
 
 const columns = computed<DataTableColumn<ShiftSummary>[]>(() => [
-  { key: 'openedAt', label: t('shifts.table.openedAt'), mono: true },
+  { key: 'openedAt', label: t('shifts.table.openedAt'), mono: true, widthClass: 'whitespace-nowrap' },
   { key: 'branchName', label: t('shifts.table.branch') },
   { key: 'cashierName', label: t('shifts.table.cashier') },
-  { key: 'openingCash', label: t('shifts.table.openingCash'), align: 'right', mono: true },
-  { key: 'expectedCash', label: t('shifts.table.expectedCash'), align: 'right', mono: true },
-  { key: 'actualCash', label: t('shifts.table.actualCash'), align: 'right', mono: true },
-  { key: 'variance', label: t('shifts.table.variance'), align: 'right', mono: true },
+  { key: 'openingCash', label: t('shifts.table.openingCash'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },
+  { key: 'expectedCash', label: t('shifts.table.expectedCash'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },
+  { key: 'actualCash', label: t('shifts.table.actualCash'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },
+  { key: 'variance', label: t('shifts.table.variance'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },
   { key: 'status', label: t('shifts.table.status') },
 ])
 

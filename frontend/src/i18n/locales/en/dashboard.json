@@ -1,7 +1,7 @@
 {
   "dashboard": {
     "title": "Profit & Margin Dashboard",
-    "subtitle": "Monitor revenue, COGS, gross profit, operational anomalies, and report exports (WIB).",
+    "subtitle": "Monitor revenue, Total Cost of Goods, gross profit, operational anomalies, and report exports (WIB).",
     "timezoneBadge": "WIB (Asia/Jakarta)",
     "allBranches": "All Branches",
     "filters": {
@@ -25,11 +25,11 @@
       "totalRevenue": "Total Revenue",
       "revenueFormula": "Net Sales ({netSales}) + Service & PB1 ({charges})",
       "grossProfit": "Gross Profit",
-      "grossProfitFormula": "Total Revenue ({revenue}) − Total COGS ({hpp})",
+      "grossProfitFormula": "Total Revenue ({revenue}) − Total Cost of Goods ({hpp})",
       "grossMargin": "Gross Margin",
       "grossMarginFormula": "(Gross Profit ÷ Total Revenue) × 100%",
       "totalTransactions": "Transactions",
-      "aovFormula": "AOV = Total Revenue ÷ Transactions ({aov})"
+      "aovFormula": "Average per Order = Total Revenue ÷ Transactions ({aov})"
     },
     "anomaly": {
       "badgeHigh": "Anomaly Detected",
@@ -46,10 +46,10 @@
     },
     "charts": {
       "trendTitle": "Revenue vs Gross Profit Trend (WIB)",
-      "trendSubtitle": "Daily revenue, COGS, and gross profit from {from} to {to}.",
+      "trendSubtitle": "Daily revenue, Total Cost of Goods, and gross profit from {from} to {to}.",
       "revenueSeries": "Revenue",
       "grossProfitSeries": "Gross Profit",
-      "hppSeries": "COGS",
+      "hppSeries": "Total Cost of Goods",
       "transactionsLabel": "Transactions",
       "branchTitle": "Branch Comparison",
       "branchSubtitle": "Revenue and gross profit by branch.",

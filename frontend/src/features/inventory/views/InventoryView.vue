@@ -106,8 +106,8 @@ const stockColumns = computed<DataTableColumn<InventoryStockRow>[]>(() => {
     { key: 'sku', label: t('inventory.stocks.colSku'), mono: true },
     { key: 'productName', label: t('inventory.stocks.colProduct') },
     { key: 'categoryName', label: t('inventory.stocks.colCategory') },
-    { key: 'costPrice', label: t('inventory.stocks.colCostPrice'), align: 'right', mono: true },
-    { key: 'stockQty', label: t('inventory.stocks.colStockQty'), align: 'right', mono: true },
+    { key: 'costPrice', label: t('inventory.stocks.colCostPrice'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },
+    { key: 'stockQty', label: t('inventory.stocks.colStockQty'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },
     { key: 'status', label: t('inventory.stocks.colStatus') },
     { key: 'actions', label: t('inventory.stocks.colActions'), align: 'right' },
   )

@@ -49,7 +49,7 @@
     "openModal": {
       "title": "Buka Shift Kasir",
       "description": "Masukkan jumlah uang tunai modal awal di laci kasir.",
-      "openingCashLabel": "Modal Awal Laci (Rp)",
+      "openingCashLabel": "Modal Awal Laci (IDR)",
       "notesLabel": "Catatan (Opsional)",
       "notesPlaceholder": "Contoh: Shift pagi kasir utama",
       "submit": "Mulai Shift"
@@ -61,7 +61,7 @@
       "resultDescription": "Shift telah ditutup dan selisih kas telah dicatat.",
       "blindHintTitle": "Rekonsiliasi Buta (Blind Count)",
       "blindHintBody": "Masukkan total uang tunai fisik di laci. Angka sistem dan selisih akan ditampilkan setelah shift ditutup.",
-      "actualCashLabel": "Kas Fisik Aktual (Rp)",
+      "actualCashLabel": "Kas Fisik Aktual (IDR)",
       "notesLabel": "Catatan Penutupan (Opsional)",
       "notesPlaceholder": "Contoh: Selisih karena kembalian",
       "submit": "Tutup & Hitung Selisih",

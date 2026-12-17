@@ -233,7 +233,7 @@ function handleConfirm(): void {
                 <span class="truncate">{{ mod.name }}</span>
               </span>
               <span class="shrink-0 font-mono text-xs tabular-nums">
-                {{ mod.priceDelta > 0 ? `+${formatIDR(mod.priceDelta)}` : 'Rp 0' }}
+                {{ mod.priceDelta > 0 ? `+${formatIDR(mod.priceDelta)}` : '0' }}
               </span>
             </button>
           </div>

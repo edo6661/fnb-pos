@@ -56,7 +56,7 @@
       "pinApproved": "PIN Disetujui",
       "pinThresholdHint": ">15% perlu PIN Supervisor (1234)",
       "percentPlaceholder": "Contoh: 10 (%)",
-      "amountPlaceholder": "Contoh: 5000 (Rp)",
+      "amountPlaceholder": "Contoh: 5.000 (IDR)",
       "apply": "Terapkan",
       "pinTitle": "Persetujuan Diskon Besar",
       "pinDesc": "Diskon {percent}% melebihi batas 15%. Masukkan PIN Supervisor untuk melanjutkan."

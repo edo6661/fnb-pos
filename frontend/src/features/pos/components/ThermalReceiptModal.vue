@@ -42,7 +42,20 @@ const timestampLabel = computed(() => {
 })
 
 function handlePrint(): void {
-  window.print()
+  const prevTitle = document.title
+  if (props.order?.orderNumber) {
+    document.title = `Struk-${props.order.orderNumber}`
+  }
+  const restore = (): void => {
+    document.title = prevTitle
+    window.removeEventListener('afterprint', restore)
+  }
+  window.addEventListener('afterprint', restore)
+  try {
+    window.print()
+  } finally {
+    setTimeout(restore, 1500)
+  }
 }
 </script>
 

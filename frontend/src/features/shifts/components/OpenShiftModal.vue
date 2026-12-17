@@ -113,7 +113,6 @@ const onSubmit = handleSubmit(async (values) => {
           id="opening-cash-input"
           v-model="openingCash"
           v-bind="openingCashAttrs"
-          prefix="Rp"
           :error="Boolean(errors.openingCash)"
           input-class="h-12 text-lg"
         />

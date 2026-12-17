@@ -1,7 +1,7 @@
 {
   "dashboard": {
     "title": "Dashboard Profit & Margin",
-    "subtitle": "Pantau omzet, HPP, laba kotor, anomali operasional, dan ekspor laporan (WIB).",
+    "subtitle": "Pantau omzet, Total HPP (Harga Pokok), laba kotor, anomali operasional, dan ekspor laporan (WIB).",
     "timezoneBadge": "WIB (Asia/Jakarta)",
     "allBranches": "Semua Cabang",
     "filters": {
@@ -25,11 +25,11 @@
       "totalRevenue": "Total Omzet",
       "revenueFormula": "Penjualan Bersih ({netSales}) + Servis & PB1 ({charges})",
       "grossProfit": "Laba Kotor",
-      "grossProfitFormula": "Total Omzet ({revenue}) − Total HPP ({hpp})",
+      "grossProfitFormula": "Total Omzet ({revenue}) − Total HPP (Harga Pokok) ({hpp})",
       "grossMargin": "Margin Kotor",
       "grossMarginFormula": "(Laba Kotor ÷ Total Omzet) × 100%",
       "totalTransactions": "Total Transaksi",
-      "aovFormula": "AOV = Total Omzet ÷ Transaksi ({aov})"
+      "aovFormula": "Rata-rata per Transaksi = Total Omzet ÷ Transaksi ({aov})"
     },
     "anomaly": {
       "badgeHigh": "Anomali Terdeteksi",
@@ -46,10 +46,10 @@
     },
     "charts": {
       "trendTitle": "Tren Omzet vs Laba Kotor (WIB)",
-      "trendSubtitle": "Perbandingan omzet harian, HPP, dan laba kotor pada periode {from} s/d {to}.",
+      "trendSubtitle": "Perbandingan omzet harian, Total HPP (Harga Pokok), dan laba kotor pada periode {from} s/d {to}.",
       "revenueSeries": "Omzet",
       "grossProfitSeries": "Laba Kotor",
-      "hppSeries": "HPP",
+      "hppSeries": "Total HPP (Harga Pokok)",
       "transactionsLabel": "Transaksi",
       "branchTitle": "Perbandingan Cabang",
       "branchSubtitle": "Omzet dan laba kotor per cabang.",

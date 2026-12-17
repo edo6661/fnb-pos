@@ -520,7 +520,6 @@ defineExpose({
             id="menu-selling-price"
             v-model="sellingPrice"
             v-bind="sellingPriceAttrs"
-            prefix="Rp"
             :error="Boolean(errors.sellingPrice)"
             class="mt-1"
           />
@@ -543,7 +542,6 @@ defineExpose({
             id="menu-cost-price"
             v-model="costPrice"
             v-bind="costPriceAttrs"
-            prefix="Rp"
             :error="Boolean(errors.costPrice)"
             class="mt-1"
           />
@@ -683,11 +681,10 @@ defineExpose({
                 >
                 <CurrencyInput
                   v-model="opt.priceDelta"
-                  prefix="Rp"
                   :allow-negative="true"
                   :placeholder="t('master.menus.form.optionPriceDelta')"
                   class="w-36"
-                  input-class="h-8 rounded-md pl-9 pr-2 text-xs"
+                  input-class="h-8 rounded-md px-2.5 text-xs"
                 />
                 <label class="flex items-center gap-1 text-xs text-ink-muted cursor-pointer">
                   <input

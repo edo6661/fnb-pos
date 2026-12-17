@@ -287,10 +287,9 @@ const onSubmit = handleSubmit(async (values) => {
           id="actual-cash-input"
           v-model="actualCash"
           v-bind="actualCashAttrs"
-          prefix="Rp"
           placeholder="0"
           :error="Boolean(errors.actualCash)"
-          input-class="h-12 pl-11 text-lg"
+          input-class="h-12 text-lg"
         />
         <p
           v-if="errors.actualCash"

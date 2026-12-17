@@ -19,8 +19,8 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 function normalizeIdrCommas(text: string): string {
-  return text.replace(/Rp\s+(\d{1,3}(?:,\d{3})+)/g, (_match, num: string) => {
-    return `Rp ${num.replace(/,/g, '.')}`
+  return text.replace(/(?:Rp\s+)?(\d{1,3}(?:,\d{3})+)/g, (_match, num: string) => {
+    return num.replace(/,/g, '.')
   })
 }
 

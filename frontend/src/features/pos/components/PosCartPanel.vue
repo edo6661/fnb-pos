@@ -496,7 +496,7 @@ function applyCustomDiscount(): void {
               :class="discountMode === 'amount' ? 'bg-primary text-primary-fg' : 'text-ink-muted'"
               @click="discountMode = 'amount'"
             >
-              Rp
+              IDR
             </button>
           </div>
 

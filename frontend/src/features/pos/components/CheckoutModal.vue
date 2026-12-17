@@ -60,8 +60,8 @@ const isTenderedSufficient = computed(() => parsedTendered.value >= props.grandT
 
 const quickDenominations = computed(() => [
   { label: t('pos.checkout.exactAmount'), amount: props.grandTotal },
-  { label: 'Rp 50.000', amount: 50_000 },
-  { label: 'Rp 100.000', amount: 100_000 },
+  { label: '50.000', amount: 50_000 },
+  { label: '100.000', amount: 100_000 },
 ])
 
 function selectMethod(next: 'CASH' | 'QRIS'): void {
@@ -233,8 +233,7 @@ const qrSvgData = computed(() => {
           <CurrencyInput
             id="pos-cash-tendered"
             v-model="tenderedAmount"
-            prefix="Rp"
-            input-class="h-12 rounded-xl pr-4 text-lg font-bold"
+            input-class="h-12 rounded-xl px-4 text-lg font-bold"
             @update:model-value="localError = null"
             @submit-enter="submitCash"
           />

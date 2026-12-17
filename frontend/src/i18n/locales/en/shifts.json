@@ -49,7 +49,7 @@
     "openModal": {
       "title": "Open Cashier Shift",
       "description": "Enter the starting cash drawer float in whole Rupiah.",
-      "openingCashLabel": "Opening Cash Float (Rp)",
+      "openingCashLabel": "Opening Cash Float (IDR)",
       "notesLabel": "Notes (Optional)",
       "notesPlaceholder": "e.g. Morning counter shift",
       "submit": "Start Shift"
@@ -61,7 +61,7 @@
       "resultDescription": "Shift is now closed and variance has been recorded.",
       "blindHintTitle": "Blind Cash Count",
       "blindHintBody": "Enter the physical cash counted in the drawer. Expected cash and variance appear after closing.",
-      "actualCashLabel": "Actual Physical Cash (Rp)",
+      "actualCashLabel": "Actual Physical Cash (IDR)",
       "notesLabel": "Closing Notes (Optional)",
       "notesPlaceholder": "e.g. Verified by shift lead",
       "submit": "Close & Reconcile",
