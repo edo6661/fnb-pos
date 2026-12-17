@@ -48,7 +48,8 @@
       "holding": "Saving...",
       "cancelOrder": "Cancel Order",
       "cancelling": "Cancelling...",
-      "checkoutCta": "Pay / Checkout"
+      "checkoutCta": "Pay / Checkout",
+      "viewOrder": "View Order"
     },
     "discount": {
       "label": "Manual Discount",

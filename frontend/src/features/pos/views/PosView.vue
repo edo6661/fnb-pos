@@ -4,7 +4,16 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import axios from 'axios'
-import { AlertTriangle, Clock, ReceiptText } from '@lucide/vue'
+import { AlertTriangle, ChevronUp, Clock, ReceiptText, ShoppingBag, X } from '@lucide/vue'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
 import {
   Button,
   ConfirmDialog,
@@ -67,6 +76,7 @@ const modifierModalOpen = ref(false)
 const pendingMenuItem = ref<MenuItem | null>(null)
 const tablePickerOpen = ref(false)
 const cancelConfirmOpen = ref(false)
+const mobileCartOpen = ref(false)
 
 const isOperationalDisabled = computed(() => authStore.isAllBranchesMode)
 
@@ -277,6 +287,7 @@ function resetToNewOrder(): void {
   pendingDiscountPercent.value = null
   qrisInit.value = null
   checkoutError.value = null
+  mobileCartOpen.value = false
   if (route.query.orderId || route.query.tableId) {
     void router.replace({ name: 'pos' })
   }
@@ -327,6 +338,16 @@ const checkoutGrandTotal = computed(() => {
   return calculatePosPricing(cartItems.value, orderType.value, discountPercent.value).grandTotal
 })
 
+const mobileCartItemCount = computed(() =>
+  cartItems.value.reduce((sum, item) => sum + item.qty, 0),
+)
+
+const showMobileCartBar = computed(
+  () =>
+    !isOperationalDisabled.value &&
+    (cartItems.value.length > 0 || activeOrder.value !== null),
+)
+
 const currentBranchName = computed(() => {
   const branch = authStore.branches.find((b) => b.id === authStore.activeBranchId)
   return branch?.name ?? 'KopiNusa'
@@ -346,6 +367,7 @@ function handleApplyDiscount(targetPercent: number): void {
   }
   pendingDiscountPercent.value = clamped
   pinError.value = null
+  mobileCartOpen.value = false
   pinModalOpen.value = true
 }
 
@@ -514,7 +536,18 @@ const qrisWebhookMutation = useMutation({
 function openCheckoutModal(): void {
   checkoutError.value = null
   qrisInit.value = null
+  mobileCartOpen.value = false
   checkoutModalOpen.value = true
+}
+
+function openTablePicker(): void {
+  mobileCartOpen.value = false
+  tablePickerOpen.value = true
+}
+
+function openCancelConfirm(): void {
+  mobileCartOpen.value = false
+  cancelConfirmOpen.value = true
 }
 
 const cancelOrderMutation = useMutation({
@@ -663,7 +696,10 @@ watch(
         v-else
         class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start"
       >
-        <div class="lg:col-span-7 xl:col-span-8">
+        <div
+          class="lg:col-span-7 xl:col-span-8"
+          :class="showMobileCartBar ? 'pb-24 lg:pb-0' : ''"
+        >
           <PosMenuGrid
             :categories="categoriesQuery.data.value ?? []"
             :menus="menusQuery.data.value ?? []"
@@ -672,7 +708,7 @@ watch(
           />
         </div>
 
-        <div class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-6">
+        <div class="hidden lg:block lg:col-span-5 xl:col-span-4 lg:sticky lg:top-6">
           <PosCartPanel
             :order-type="orderType"
             :selected-table="selectedTable"
@@ -686,7 +722,7 @@ watch(
             :cancelling-order="cancelOrderMutation.isPending.value"
             :disabled="isOperationalDisabled"
             @update:order-type="handleUpdateOrderType"
-            @open-table-picker="tablePickerOpen = true"
+            @open-table-picker="openTablePicker"
             @increment-qty="incrementCartQty"
             @decrement-qty="decrementCartQty"
             @remove-item="removeCartItem"
@@ -694,12 +730,101 @@ watch(
             @add-cross-sell="handleAddCrossSell"
             @apply-discount="handleApplyDiscount"
             @hold-bill="holdBillMutation.mutate()"
-            @cancel-order="cancelConfirmOpen = true"
+            @cancel-order="openCancelConfirm"
             @checkout="openCheckoutModal"
             @new-order="resetToNewOrder"
           />
         </div>
       </div>
+
+      <!-- Mobile Sticky Bottom Cart Bar (< lg) -->
+      <div
+        v-if="showMobileCartBar"
+        class="fixed inset-x-3 bottom-3 z-30 lg:hidden"
+      >
+        <button
+          type="button"
+          class="motion-press flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-left text-ink shadow-lg transition-transform cursor-pointer"
+          @click="mobileCartOpen = true"
+        >
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+              <ShoppingBag class="h-4.5 w-4.5" />
+            </span>
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-ink-muted">
+                {{ t('pos.cart.itemsCount', { count: mobileCartItemCount }) }}
+                <template v-if="selectedTable">
+                  · {{ selectedTable.code }}
+                </template>
+              </p>
+              <p class="font-mono text-base font-bold tabular-nums text-ink">
+                {{ formatIDR(checkoutGrandTotal) }}
+              </p>
+            </div>
+          </div>
+
+          <span class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accent-fg">
+            <span>{{ t('pos.cart.viewOrder') }}</span>
+            <ChevronUp class="h-4 w-4" />
+          </span>
+        </button>
+      </div>
+
+      <!-- Mobile Cart Bottom Drawer (< lg) -->
+      <DialogRoot v-model:open="mobileCartOpen">
+        <DialogPortal>
+          <DialogOverlay class="pos-fade-enter-active fixed inset-0 z-40 bg-black/55 lg:hidden" />
+          <DialogContent
+            class="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-2xl border-t border-border-strong bg-surface text-ink shadow-2xl focus:outline-none lg:hidden"
+          >
+            <div class="flex items-center justify-between border-b border-border px-4 py-3">
+              <div>
+                <DialogTitle class="text-base font-semibold text-ink">
+                  {{ t('pos.cart.title') }}
+                </DialogTitle>
+                <DialogDescription class="sr-only">
+                  {{ t('pos.subtitle') }}
+                </DialogDescription>
+              </div>
+              <DialogClose
+                class="flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+                :aria-label="t('actions.close')"
+              >
+                <X class="h-4 w-4" />
+              </DialogClose>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3">
+              <PosCartPanel
+                :order-type="orderType"
+                :selected-table="selectedTable"
+                :active-order="activeOrder"
+                :items="cartItems"
+                :discount-percent="discountPercent"
+                :discount-pin-approved="Boolean(supervisorPin)"
+                :cross-sell-items="crossSellQuery.data.value ?? []"
+                :cross-sell-loading="crossSellQuery.isFetching.value"
+                :holding-order="holdBillMutation.isPending.value"
+                :cancelling-order="cancelOrderMutation.isPending.value"
+                :disabled="isOperationalDisabled"
+                @update:order-type="handleUpdateOrderType"
+                @open-table-picker="openTablePicker"
+                @increment-qty="incrementCartQty"
+                @decrement-qty="decrementCartQty"
+                @remove-item="removeCartItem"
+                @clear-cart="clearCart"
+                @add-cross-sell="handleAddCrossSell"
+                @apply-discount="handleApplyDiscount"
+                @hold-bill="holdBillMutation.mutate()"
+                @cancel-order="openCancelConfirm"
+                @checkout="openCheckoutModal"
+                @new-order="resetToNewOrder"
+              />
+            </div>
+          </DialogContent>
+        </DialogPortal>
+      </DialogRoot>
     </template>
 
     <!-- Modifier Selection Modal -->

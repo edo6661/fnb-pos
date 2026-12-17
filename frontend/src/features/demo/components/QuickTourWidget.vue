@@ -16,6 +16,7 @@ const STORAGE_DONE_KEY = 'kopinusa:quick-tour-done'
 
 interface Props {
   open: boolean
+  avoidBottomBar?: boolean
 }
 
 defineProps<Props>()
@@ -108,7 +109,8 @@ async function goToStep(step: TourStep): Promise<void> {
 <template>
   <div
     v-if="open"
-    class="fixed right-4 bottom-4 z-40 print:hidden sm:right-6 sm:bottom-6"
+    class="fixed right-4 z-40 print:hidden sm:right-6"
+    :class="avoidBottomBar ? 'bottom-20 lg:bottom-6' : 'bottom-4 sm:bottom-6'"
   >
     <!-- Expanded Quick Tour Card -->
     <div class="w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-xl">

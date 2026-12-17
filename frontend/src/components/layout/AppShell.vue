@@ -372,6 +372,7 @@ function closeMobileMenu(): void {
 
     <QuickTourWidget
       v-model:open="quickTourOpen"
+      :avoid-bottom-bar="route.name === 'pos'"
       @dismiss="dismissQuickTour"
     />
   </div>

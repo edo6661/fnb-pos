@@ -48,7 +48,8 @@
       "holding": "Menyimpan...",
       "cancelOrder": "Batalkan Pesanan",
       "cancelling": "Membatalkan...",
-      "checkoutCta": "Bayar / Checkout"
+      "checkoutCta": "Bayar / Checkout",
+      "viewOrder": "Lihat Pesanan"
     },
     "discount": {
       "label": "Diskon Manual",
