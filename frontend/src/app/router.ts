@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import type { UserRole } from '@/features/auth/types/auth.types'
 import AppShell from '@/components/layout/AppShell.vue'
+import LandingView from '@/features/landing/views/LandingView.vue'
 import LoginView from '@/features/auth/views/LoginView.vue'
 import MenuMasterView from '@/features/master/views/MenuMasterView.vue'
 import TableMasterView from '@/features/master/views/TableMasterView.vue'
@@ -17,6 +18,7 @@ import AiCopilotView from '@/features/ai-copilot/views/AiCopilotView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
+    public?: boolean
     guestOnly?: boolean
     requiresAuth?: boolean
     roles?: UserRole[]
@@ -26,6 +28,12 @@ declare module 'vue-router' {
 }
 
 const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    name: 'landing',
+    component: LandingView,
+    meta: { public: true },
+  },
   {
     path: '/login',
     name: 'login',
@@ -37,14 +45,6 @@ const routes: RouteRecordRaw[] = [
     component: AppShell,
     meta: { requiresAuth: true },
     children: [
-      {
-        path: '',
-        name: 'home-redirect',
-        redirect: () => {
-          const authStore = useAuthStore()
-          return authStore.getDefaultHomeRoute()
-        },
-      },
       {
         path: 'pos',
         name: 'pos',
@@ -163,6 +163,12 @@ const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to) {
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    }
+    return { top: 0 }
+  },
 })
 
 router.beforeEach(async (to) => {

@@ -6,6 +6,7 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
 import {
+  ArrowLeft,
   Coffee,
   Eye,
   EyeOff,
@@ -194,9 +195,21 @@ async function handleDemoLogin(role: UserRole, demoUsername: string): Promise<vo
 
       <!-- Right: 1-Click Demo & Login Card -->
       <section class="order-1 flex flex-col justify-between px-6 py-8 sm:px-10 lg:order-2 lg:col-span-5 lg:px-12 lg:py-12">
-        <div class="flex items-center justify-end gap-2">
-          <LanguageSwitcher />
-          <ThemeToggle />
+        <div class="flex items-center justify-between gap-2">
+          <RouterLink
+            to="/"
+            class="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+          >
+            <ArrowLeft
+              class="h-3.5 w-3.5"
+              aria-hidden="true"
+            />
+            <span>{{ t('auth.login.backToHome') }}</span>
+          </RouterLink>
+          <div class="flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </div>
 
         <div class="mx-auto my-8 w-full max-w-md">

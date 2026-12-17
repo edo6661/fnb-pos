@@ -1,0 +1,59 @@
+{
+  "landing": {
+    "nav": {
+      "badge": "POS · AI",
+      "counterFlow": "Alur Kasir",
+      "aiCopilot": "AI Copilot",
+      "roles": "Peran & Akses",
+      "faq": "FAQ",
+      "tryDemo": "Coba Demo",
+      "openWorkspace": "Buka Workspace",
+      "menuOpen": "Buka menu navigasi",
+      "menuClose": "Tutup menu navigasi"
+    },
+    "hero": {
+      "eyebrow": "Kasir Bistro & Back-Office AI",
+      "headline": "Presisi counter kasir, stok HPP atomik, dan kopilot SQL dalam satu layar.",
+      "subtitle": "Kelola POS multi-cabang KopiNusa dengan pembulatan rupiah penuh (Service 5% + PB1 10%), peta meja langsung, deduksi stok saat PAID, dan analitik laba WIB real-time.",
+      "ctaPrimary": "Mulai Demo Langsung",
+      "ctaWorkspace": "Buka Workspace",
+      "ctaSecondary": "Lihat Alur Kasir",
+      "proofBranches": "3 Cabang (Kemang · BSD · Menteng)",
+      "proofTax": "Service 5% + PB1 10%",
+      "proofTimezone": "Asia/Jakarta (WIB)"
+    },
+    "receipt": {
+      "cardEyebrow": "TIKET PESANAN LANGSUNG",
+      "orderNumber": "KN-KMG-20261217-0108",
+      "branchDineIn": "Cabang Kemang · Meja 04",
+      "branchTakeAway": "Cabang Kemang · Take-Away",
+      "orderTypeLabel": "Tipe Pesanan",
+      "dineIn": "Dine-In (+5% Servis)",
+      "takeAway": "Take-Away (0% Servis)",
+      "paperWidthLabel": "Lebar Kertas",
+      "width58": "58mm",
+      "width80": "80mm",
+      "qrisBadge": "QRIS · TERVERIFIKASI",
+      "cashierLine": "Kasir: Raka · 14:22 WIB",
+      "item1Name": "Kopi Susu Gula Aren",
+      "item1Meta": "2x · Large, Oat Milk",
+      "item2Name": "Butter Croissant",
+      "item2Meta": "1x · Hangat",
+      "item3Name": "Matcha Latte",
+      "item3Meta": "1x · Less Sugar",
+      "subtotal": "Subtotal",
+      "serviceCharge": "Servis (5%)",
+      "serviceExempt": "Servis (0%)",
+      "pb1Tax": "PB1 (10%)",
+      "grandTotal": "Grand Total (IDR)",
+      "footerNote": "Pembulatan rupiah penuh · HPP otomatis saat PAID"
+    },
+    "placeholders": {
+      "counterFlowTitle": "Alur Counter Kasir",
+      "aiCopilotTitle": "Kopilot AI Read-Only SQL",
+      "rolesTitle": "Peran Kasir & Owner",
+      "faqTitle": "Pertanyaan Umum",
+      "comingNext": "Detail bagian ini akan hadir pada tahap berikutnya."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "landing": {
+    "nav": {
+      "badge": "POS · AI",
+      "counterFlow": "Counter Flow",
+      "aiCopilot": "AI Copilot",
+      "roles": "Roles",
+      "faq": "FAQ",
+      "tryDemo": "Try Live Demo",
+      "openWorkspace": "Open Workspace",
+      "menuOpen": "Open navigation menu",
+      "menuClose": "Close navigation menu"
+    },
+    "hero": {
+      "eyebrow": "Bistro Counter & AI Back-Office",
+      "headline": "Counter speed, atomic HPP inventory, and an inspectable SQL copilot in one workspace.",
+      "subtitle": "Run KopiNusa multi-branch POS with whole-integer IDR rounding (5% Service + 10% PB1), live table maps, PAID-only stock deduction, and real-time WIB profit analytics.",
+      "ctaPrimary": "Launch Live Demo",
+      "ctaWorkspace": "Open Workspace",
+      "ctaSecondary": "Explore Counter Flow",
+      "proofBranches": "3 Branches (Kemang · BSD · Menteng)",
+      "proofTax": "Service 5% + PB1 10%",
+      "proofTimezone": "Asia/Jakarta (WIB)"
+    },
+    "receipt": {
+      "cardEyebrow": "LIVE ORDER TICKET",
+      "orderNumber": "KN-KMG-20261217-0108",
+      "branchDineIn": "Kemang Branch · Table 04",
+      "branchTakeAway": "Kemang Branch · Take-Away",
+      "orderTypeLabel": "Order Type",
+      "dineIn": "Dine-In (+5% Service)",
+      "takeAway": "Take-Away (0% Service)",
+      "paperWidthLabel": "Paper Width",
+      "width58": "58mm",
+      "width80": "80mm",
+      "qrisBadge": "QRIS · VERIFIED",
+      "cashierLine": "Cashier: Raka · 14:22 WIB",
+      "item1Name": "Kopi Susu Gula Aren",
+      "item1Meta": "2x · Large, Oat Milk",
+      "item2Name": "Butter Croissant",
+      "item2Meta": "1x · Warmed",
+      "item3Name": "Matcha Latte",
+      "item3Meta": "1x · Less Sugar",
+      "subtotal": "Subtotal",
+      "serviceCharge": "Service Charge (5%)",
+      "serviceExempt": "Service (0%)",
+      "pb1Tax": "PB1 Tax (10%)",
+      "grandTotal": "Grand Total (IDR)",
+      "footerNote": "Whole-integer IDR · Atomic HPP on PAID"
+    },
+    "placeholders": {
+      "counterFlowTitle": "Counter Flow",
+      "aiCopilotTitle": "Read-Only SQL AI Copilot",
+      "rolesTitle": "Cashier & Owner Roles",
+      "faqTitle": "Frequently Asked Questions",
+      "comingNext": "Detailed section content arrives in the next scope."
+    }
+  }
+}

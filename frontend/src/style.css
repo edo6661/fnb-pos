@@ -145,6 +145,16 @@
     outline-offset: 2px;
   }
 
+  html {
+    scroll-padding-top: 4.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   /* sleek theme-aware scrollbars for light & dark mode */
   * {
     scrollbar-width: thin;
@@ -226,6 +236,25 @@
 .pos-fade-enter-from,
 .pos-fade-leave-to {
   opacity: 0;
+}
+
+.landing-sticky-container {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  container-type: scroll-state;
+  container-name: landing-header;
+}
+
+.landing-sticky-bar {
+  background-color: var(--pos-surface);
+  border-bottom: 1px solid var(--pos-border);
+}
+
+@container landing-header scroll-state(stuck: top) {
+  .landing-sticky-bar {
+    border-bottom-color: var(--pos-border-strong);
+  }
 }
 
 .pos-dialog-enter-active,
