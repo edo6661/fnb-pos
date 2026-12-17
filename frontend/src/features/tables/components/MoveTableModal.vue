@@ -50,13 +50,14 @@ const moveMutation = useMutation({
     return posApi.moveTable(props.sourceTable.activeOrderId, selectedTargetId.value)
   },
   onSuccess: async () => {
+    const targetTable = selectedTarget.value
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['tables'] }),
       queryClient.invalidateQueries({ queryKey: ['pos-orders'] }),
     ])
-    if (selectedTarget.value) {
-      notify.success(t('tables.moveModal.success', { targetName: selectedTarget.value.name }))
-      emit('moved', selectedTarget.value)
+    if (targetTable) {
+      notify.success(t('tables.moveModal.success', { targetName: targetTable.name }))
+      emit('moved', targetTable)
     }
     emit('update:open', false)
   },

@@ -217,6 +217,7 @@ test.describe('QA-1: Cashier & Counter Flows', () => {
     await page.locator('[role="dialog"] button').filter({ hasText: /Kursi/i }).first().click()
     await page.locator('[role="dialog"]').getByRole('button', { name: 'Pindahkan Meja' }).click()
     await expect(page.getByRole('heading', { name: 'Pindah Meja' })).toBeHidden()
+    await expect(page.getByText(/Pesanan berhasil dipindahkan/i)).toBeVisible()
 
     // Resume Open Bill from Table Map
     await page.getByRole('button', { name: 'Buka Pesanan' }).first().click()
