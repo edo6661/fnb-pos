@@ -43,6 +43,12 @@
         "namePlaceholder": "Kopi Susu Gula Aren",
         "description": "Deskripsi",
         "descriptionPlaceholder": "Catatan singkat menu...",
+        "photoLabel": "Foto Menu",
+        "photoHint": "PNG, JPG, WebP maks. 2 MB",
+        "uploadPhoto": "Unggah Foto",
+        "changePhoto": "Ganti Foto",
+        "uploadingPhoto": "Mengunggah...",
+        "removePhoto": "Hapus Foto",
         "sellingPrice": "Harga Jual (IDR)",
         "costPrice": "HPP / Cost Price (IDR)",
         "lowStockThreshold": "Batas Stok Rendah",
@@ -70,7 +76,9 @@
         "priceMin": "Harga minimal 0.",
         "promoRange": "Promo harus antara 0 hingga 100%.",
         "groupNameRequired": "Nama grup modifier wajib diisi.",
-        "optionNameRequired": "Nama opsi modifier wajib diisi."
+        "optionNameRequired": "Nama opsi modifier wajib diisi.",
+        "photoType": "Format foto harus PNG, JPG, atau WebP.",
+        "photoMaxSize": "Ukuran foto maksimal 2 MB."
       }
     },
     "tables": {

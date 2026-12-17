@@ -2,9 +2,11 @@ package com.kopinusa.pos.delivery.http.controller;
 
 import com.kopinusa.pos.delivery.http.dto.request.MenuRequest;
 import com.kopinusa.pos.delivery.http.dto.response.ApiResponse;
+import com.kopinusa.pos.delivery.http.dto.response.MenuImageUploadResponse;
 import com.kopinusa.pos.delivery.http.dto.response.MenuResponse;
 import com.kopinusa.pos.delivery.http.middleware.security.AuthenticatedUser;
 import com.kopinusa.pos.domain.model.Product;
+import com.kopinusa.pos.usecase.master.MenuImageStorageUseCase;
 import com.kopinusa.pos.usecase.master.MenuUseCase;
 import com.kopinusa.pos.usecase.master.MenuUseCase.MenuCommand;
 import com.kopinusa.pos.usecase.master.MenuUseCase.MenuItemView;
@@ -14,6 +16,7 @@ import com.kopinusa.pos.usecase.security.BranchGuard;
 import com.kopinusa.pos.usecase.security.BranchGuard.BranchContext;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -36,10 +40,16 @@ import java.util.UUID;
 public class MenuController {
 
     private final MenuUseCase menuUseCase;
+    private final MenuImageStorageUseCase menuImageStorageUseCase;
     private final BranchGuard branchGuard;
 
-    public MenuController(MenuUseCase menuUseCase, BranchGuard branchGuard) {
+    public MenuController(
+            MenuUseCase menuUseCase,
+            MenuImageStorageUseCase menuImageStorageUseCase,
+            BranchGuard branchGuard
+    ) {
         this.menuUseCase = menuUseCase;
+        this.menuImageStorageUseCase = menuImageStorageUseCase;
         this.branchGuard = branchGuard;
     }
 
@@ -79,6 +89,13 @@ public class MenuController {
         );
         MenuItemView item = menuUseCase.getMenu(id, branchContext);
         return ApiResponse.ok("Menu retrieved", MenuResponse.from(item.product(), item.stockQty()));
+    }
+
+    @PostMapping(value = "/upload-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('OWNER')")
+    public ApiResponse<MenuImageUploadResponse> uploadMenuImage(@RequestParam("file") MultipartFile file) {
+        String imagePath = menuImageStorageUseCase.storeMenuImage(file);
+        return ApiResponse.ok("Menu image uploaded", new MenuImageUploadResponse(imagePath));
     }
 
     @PostMapping

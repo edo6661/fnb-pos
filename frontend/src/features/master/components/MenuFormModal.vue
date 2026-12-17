@@ -4,9 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
-import { Plus, Trash2 } from '@lucide/vue'
+import { Coffee, Loader2, Plus, Trash2, Upload } from '@lucide/vue'
 import { Button, CurrencyInput, Dialog, InlineAlert } from '@/components/ui'
 import { getApiErrorMessage } from '@/lib/errorMapper'
+import { masterApi } from '../api/masterApi'
 import type {
   Category,
   MenuItem,
@@ -30,9 +31,16 @@ const emit = defineEmits<{
   submit: [payload: MenuPayload]
 }>()
 
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp'])
+
 const { t } = useI18n()
 const formError = ref<string | null>(null)
 const modifierGroups = ref<ModifierGroup[]>([])
+const imagePath = ref<string | null>(null)
+const uploadingImage = ref(false)
+const imageLoadFailed = ref(false)
+const fileInputRef = ref<HTMLInputElement | null>(null)
 
 const isEdit = computed(() => Boolean(props.initialItem))
 
@@ -116,6 +124,8 @@ watch(
         ...g,
         modifiers: g.modifiers.map((m) => ({ ...m })),
       }))
+      imagePath.value = props.initialItem.imagePath ?? null
+      imageLoadFailed.value = false
     } else {
       resetForm({
         values: {
@@ -132,9 +142,48 @@ watch(
         },
       })
       modifierGroups.value = []
+      imagePath.value = null
+      imageLoadFailed.value = false
     }
   },
 )
+
+function triggerFilePicker(): void {
+  fileInputRef.value?.click()
+}
+
+async function handleFileSelected(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  formError.value = null
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    formError.value = t('master.menus.validation.photoType')
+    return
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    formError.value = t('master.menus.validation.photoMaxSize')
+    return
+  }
+
+  uploadingImage.value = true
+  try {
+    const uploaded = await masterApi.uploadMenuImage(file)
+    imagePath.value = uploaded.imagePath
+    imageLoadFailed.value = false
+  } catch (err) {
+    formError.value = getApiErrorMessage(err)
+  } finally {
+    uploadingImage.value = false
+  }
+}
+
+function removePhoto(): void {
+  imagePath.value = null
+  imageLoadFailed.value = false
+}
 
 function handleNameInput(): void {
   if (!isEdit.value && name.value) {
@@ -214,7 +263,7 @@ const onSubmit = handleSubmit(async (values) => {
       sellingPrice: Math.round(values.sellingPrice),
       costPrice: Math.round(values.costPrice),
       lowStockThreshold: Math.round(values.lowStockThreshold),
-      imagePath: props.initialItem?.imagePath ?? null,
+      imagePath: imagePath.value,
       promoDiscountPercent: Math.round(values.promoDiscountPercent),
       active: values.active,
       modifierGroups: modifierGroups.value.map((g, gIdx) => ({
@@ -262,6 +311,76 @@ defineExpose({
         variant="danger"
         :message="formError"
       />
+
+      <div class="rounded-xl border border-border bg-surface-muted/40 p-3">
+        <span class="block text-sm font-medium text-ink">
+          {{ t('master.menus.form.photoLabel') }}
+        </span>
+        <div class="mt-2 flex flex-wrap items-center gap-4">
+          <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
+            <img
+              v-if="imagePath && !imageLoadFailed"
+              :src="imagePath"
+              :alt="name || t('master.menus.form.photoLabel')"
+              class="h-full w-full object-cover"
+              @error="imageLoadFailed = true"
+            >
+            <Coffee
+              v-else
+              class="h-7 w-7 text-ink-muted"
+            />
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-2">
+            <input
+              ref="fileInputRef"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="hidden"
+              @change="handleFileSelected"
+            >
+            <div class="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                :disabled="uploadingImage || saving"
+                @click="triggerFilePicker"
+              >
+                <Loader2
+                  v-if="uploadingImage"
+                  class="mr-1.5 h-3.5 w-3.5 animate-spin"
+                />
+                <Upload
+                  v-else
+                  class="mr-1.5 h-3.5 w-3.5"
+                />
+                {{
+                  uploadingImage
+                    ? t('master.menus.form.uploadingPhoto')
+                    : imagePath
+                      ? t('master.menus.form.changePhoto')
+                      : t('master.menus.form.uploadPhoto')
+                }}
+              </Button>
+              <Button
+                v-if="imagePath"
+                type="button"
+                variant="ghost"
+                size="sm"
+                :disabled="uploadingImage || saving"
+                @click="removePhoto"
+              >
+                <Trash2 class="mr-1.5 h-3.5 w-3.5 text-danger-ink" />
+                {{ t('master.menus.form.removePhoto') }}
+              </Button>
+            </div>
+            <p class="text-xs text-ink-muted">
+              {{ t('master.menus.form.photoHint') }}
+            </p>
+          </div>
+        </div>
+      </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>

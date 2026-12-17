@@ -28,6 +28,14 @@ export const masterApi = {
     return apiDelete<void>(`/menus/${id}`)
   },
 
+  uploadMenuImage(file: File): Promise<{ imagePath: string }> {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiPost<{ imagePath: string }, FormData>('/menus/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+
   listTables(activeOnly = false): Promise<DiningTable[]> {
     return apiGet<DiningTable[]>('/tables', { params: { activeOnly } })
   },

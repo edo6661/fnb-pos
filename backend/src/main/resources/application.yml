@@ -25,6 +25,14 @@ spring:
     baseline-on-migrate: false
   jackson:
     time-zone: Asia/Jakarta
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+kopinusa:
+  media:
+    upload-dir: ${MENU_UPLOAD_DIR:./uploads/menu}
 
 app:
   timezone: Asia/Jakarta

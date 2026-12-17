@@ -43,6 +43,12 @@
         "namePlaceholder": "Kopi Susu Gula Aren",
         "description": "Description",
         "descriptionPlaceholder": "Short menu note...",
+        "photoLabel": "Menu Photo",
+        "photoHint": "PNG, JPG, WebP max. 2 MB",
+        "uploadPhoto": "Upload Photo",
+        "changePhoto": "Change Photo",
+        "uploadingPhoto": "Uploading...",
+        "removePhoto": "Remove Photo",
         "sellingPrice": "Selling Price (IDR)",
         "costPrice": "HPP / Cost Price (IDR)",
         "lowStockThreshold": "Low Stock Threshold",
@@ -70,7 +76,9 @@
         "priceMin": "Price must be at least 0.",
         "promoRange": "Promo must be between 0 and 100%.",
         "groupNameRequired": "Modifier group name is required.",
-        "optionNameRequired": "Modifier option name is required."
+        "optionNameRequired": "Modifier option name is required.",
+        "photoType": "Photo must be PNG, JPG, or WebP.",
+        "photoMaxSize": "Photo size must be at most 2 MB."
       }
     },
     "tables": {
