@@ -66,8 +66,8 @@
       "notesPlaceholder": "e.g. Verified by shift lead",
       "submit": "Close & Reconcile",
       "reconciliationStatus": "Reconciliation Status",
-      "openBillsTitle": "{count} unresolved Open Bill(s) block closing:",
-      "goToTables": "Resolve on Table Map"
+      "openBillsTitle": "{count} unpaid bill(s) block closing:",
+      "openBill": "Open bill"
     },
     "validation": {
       "openingCashRequired": "Opening cash is required.",

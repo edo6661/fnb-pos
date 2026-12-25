@@ -17,7 +17,7 @@ public interface BranchStockJpaRepository extends JpaRepository<BranchStockEntit
     List<BranchStockEntity> findAllByProductIdIn(Collection<UUID> productIds);
     Optional<BranchStockEntity> findByBranchIdAndProductId(UUID branchId, UUID productId);
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             UPDATE BranchStockEntity b
             SET b.stockQty = b.stockQty - :qty,
@@ -33,7 +33,7 @@ public interface BranchStockJpaRepository extends JpaRepository<BranchStockEntit
             @Param("now") java.time.Instant now
     );
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             UPDATE BranchStockEntity b
             SET b.stockQty = b.stockQty + :qty,
@@ -48,7 +48,7 @@ public interface BranchStockJpaRepository extends JpaRepository<BranchStockEntit
             @Param("now") java.time.Instant now
     );
 
-    @Modifying
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             UPDATE BranchStockEntity b
             SET b.stockQty = :qty,

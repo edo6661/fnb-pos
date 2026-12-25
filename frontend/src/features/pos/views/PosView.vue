@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import axios from 'axios'
-import { AlertTriangle, ChevronUp, Clock, ReceiptText, ShoppingBag, X } from '@lucide/vue'
+import { AlertTriangle, ChevronUp, Clock, QrCode, ReceiptText, ShoppingBag, X } from '@lucide/vue'
 import {
   DialogClose,
   DialogContent,
@@ -98,8 +98,15 @@ const tablesQuery = useQuery({
 })
 
 const openBillsQuery = useQuery({
-  queryKey: computed(() => ['pos-orders', authStore.activeBranchId, 'OPEN_BILL']),
-  queryFn: () => posApi.listOrders('OPEN_BILL'),
+  queryKey: computed(() => ['pos-orders', authStore.activeBranchId, 'UNPAID']),
+  // a pending QRIS take away has no table, so this list is the only way back to it
+  queryFn: async () => {
+    const [openBills, pendingQris] = await Promise.all([
+      posApi.listOrders('OPEN_BILL'),
+      posApi.listOrders('PENDING_PAYMENT'),
+    ])
+    return [...openBills, ...pendingQris]
+  },
   enabled: computed(() => !authStore.isAllBranchesMode),
 })
 
@@ -676,7 +683,15 @@ watch(
           "
           @click="loadOpenBillIntoCart(bill)"
         >
-          <ReceiptText class="h-3.5 w-3.5" />
+          <QrCode
+            v-if="bill.status === 'PENDING_PAYMENT'"
+            class="h-3.5 w-3.5"
+            :aria-label="t('status.PENDING_PAYMENT')"
+          />
+          <ReceiptText
+            v-else
+            class="h-3.5 w-3.5"
+          />
           <span class="font-mono">{{ bill.orderNumber }}</span>
           <span class="font-mono font-bold tabular-nums">
             · {{ formatIDR(bill.grandTotal) }}

@@ -40,6 +40,11 @@ public class JpaBranchRepositoryAdapter implements BranchRepository {
     }
 
     @Override
+    public void lockForUpdate(UUID id) {
+        jpaRepository.lockRow(id);
+    }
+
+    @Override
     public Branch save(Branch branch) {
         BranchEntity entity = branch.id() != null
                 ? jpaRepository.findById(branch.id()).orElseGet(BranchEntity::new)

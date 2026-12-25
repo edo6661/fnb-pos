@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,7 @@ public class ShiftUseCase {
         if (openingCash < 0) {
             throw new BusinessRuleException("INVALID_OPENING_CASH", "Opening cash must be zero or positive");
         }
+        branchRepository.lockForUpdate(branchId);
         if (shiftRepository.findOpenByBranchId(branchId).isPresent()) {
             throw new ConflictException("SHIFT_ALREADY_OPEN", "An open shift already exists for this branch");
         }
@@ -118,6 +120,7 @@ public class ShiftUseCase {
         if (actualCash < 0) {
             throw new BusinessRuleException("INVALID_ACTUAL_CASH", "Actual cash must be zero or positive");
         }
+        branchRepository.lockForUpdate(branchId);
         Shift shift = shiftRepository.findById(shiftId)
                 .filter(s -> s.branchId().equals(branchId))
                 .orElseThrow(() -> new ResourceNotFoundException("SHIFT_NOT_FOUND", "Shift not found"));
@@ -126,8 +129,9 @@ public class ShiftUseCase {
             throw new ConflictException("SHIFT_ALREADY_CLOSED", "Shift is already closed");
         }
 
-        // block closing if any OPEN_BILL orders remain on this branch
-        List<Order> openBills = orderRepository.findByBranchIdAndStatusOrdered(branchId, OrderStatus.OPEN_BILL);
+        // block closing while a bill is still unpaid; a QRIS payment may land after the drawer is counted
+        List<Order> openBills = new ArrayList<>(orderRepository.findByBranchIdAndStatusOrdered(branchId, OrderStatus.OPEN_BILL));
+        openBills.addAll(orderRepository.findByBranchIdAndStatusOrdered(branchId, OrderStatus.PENDING_PAYMENT));
         if (!openBills.isEmpty()) {
             Map<UUID, String> tableNames = new HashMap<>();
             for (DiningTable table : diningTableRepository.findByBranchIdOrdered(branchId, true)) {

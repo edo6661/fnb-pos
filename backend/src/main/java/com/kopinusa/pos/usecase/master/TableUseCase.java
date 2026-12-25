@@ -5,6 +5,7 @@ import com.kopinusa.pos.domain.exception.BusinessRuleException;
 import com.kopinusa.pos.domain.exception.ConflictException;
 import com.kopinusa.pos.domain.exception.ResourceNotFoundException;
 import com.kopinusa.pos.domain.model.DiningTable;
+import com.kopinusa.pos.domain.repository.BranchRepository;
 import com.kopinusa.pos.domain.repository.DiningTableRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +16,11 @@ import java.util.UUID;
 @Service
 public class TableUseCase {
 
+    private final BranchRepository branchRepository;
     private final DiningTableRepository diningTableRepository;
 
-    public TableUseCase(DiningTableRepository diningTableRepository) {
+    public TableUseCase(BranchRepository branchRepository, DiningTableRepository diningTableRepository) {
+        this.branchRepository = branchRepository;
         this.diningTableRepository = diningTableRepository;
     }
 
@@ -48,6 +51,8 @@ public class TableUseCase {
 
     @Transactional
     public DiningTable updateTable(UUID branchId, UUID tableId, String code, String name, int capacity, boolean active) {
+        // the saved row carries the occupied status, so read it after any running checkout
+        branchRepository.lockForUpdate(branchId);
         DiningTable existing = diningTableRepository.findById(tableId)
                 .filter(t -> t.branchId().equals(branchId))
                 .orElseThrow(() -> new ResourceNotFoundException("TABLE_NOT_FOUND", "Table not found in selected branch"));
@@ -74,6 +79,8 @@ public class TableUseCase {
 
     @Transactional
     public void deleteTable(UUID branchId, UUID tableId) {
+        // the saved row carries the occupied status, so read it after any running checkout
+        branchRepository.lockForUpdate(branchId);
         DiningTable existing = diningTableRepository.findById(tableId)
                 .filter(t -> t.branchId().equals(branchId))
                 .orElseThrow(() -> new ResourceNotFoundException("TABLE_NOT_FOUND", "Table not found in selected branch"));

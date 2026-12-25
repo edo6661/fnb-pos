@@ -134,6 +134,8 @@ public class PosOrderUseCase {
             throw new BusinessRuleException("EMPTY_ORDER_ITEMS", "Order must contain at least one item");
         }
 
+        // one writer per branch: keeps order numbers, stock, tables and shift cash consistent
+        branchRepository.lockForUpdate(branchId);
         Shift activeShift = shiftRepository.findOpenByBranchId(branchId)
                 .orElseThrow(() -> new BusinessRuleException(
                         "NO_OPEN_SHIFT",
@@ -290,6 +292,7 @@ public class PosOrderUseCase {
 
     @Transactional
     public Order checkoutCash(UUID branchId, UUID actorUserId, UUID orderId, long amountTendered) {
+        branchRepository.lockForUpdate(branchId);
         Order order = getOrder(branchId, orderId);
         if (order.status() != OrderStatus.OPEN_BILL && order.status() != OrderStatus.PENDING_PAYMENT) {
             throw new BusinessRuleException(
@@ -315,6 +318,7 @@ public class PosOrderUseCase {
 
     @Transactional
     public QrisInitiationResult initiateQris(UUID branchId, UUID orderId) {
+        branchRepository.lockForUpdate(branchId);
         Order order = getOrder(branchId, orderId);
         if (order.status() != OrderStatus.OPEN_BILL && order.status() != OrderStatus.PENDING_PAYMENT) {
             throw new BusinessRuleException(
@@ -368,6 +372,7 @@ public class PosOrderUseCase {
 
     @Transactional
     public Order moveTable(UUID branchId, UUID orderId, UUID targetTableId) {
+        branchRepository.lockForUpdate(branchId);
         Order order = getOrder(branchId, orderId);
         if (order.orderType() != OrderType.DINE_IN || order.status() != OrderStatus.OPEN_BILL) {
             throw new BusinessRuleException(
@@ -426,6 +431,7 @@ public class PosOrderUseCase {
 
     @Transactional
     public Order cancelOrder(UUID branchId, UUID orderId) {
+        branchRepository.lockForUpdate(branchId);
         Order order = getOrder(branchId, orderId);
         if (order.status() != OrderStatus.OPEN_BILL && order.status() != OrderStatus.PENDING_PAYMENT) {
             throw new BusinessRuleException(

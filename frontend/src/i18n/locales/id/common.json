@@ -63,7 +63,7 @@
     "SHIFT_NOT_FOUND": "Data shift tidak ditemukan.",
     "INVALID_OPENING_CASH": "Kas awal harus bernilai nol atau positif.",
     "INVALID_ACTUAL_CASH": "Kas aktual harus bernilai nol atau positif.",
-    "OPEN_BILLS_EXIST": "Masih ada Open Bill yang belum diselesaikan di shift ini.",
+    "OPEN_BILLS_EXIST": "Masih ada tagihan yang belum dibayar di shift ini. Selesaikan atau batalkan dulu.",
     "ORDER_NOT_FOUND": "Transaksi tidak ditemukan.",
     "VOID_REASON_REQUIRED": "Alasan void wajib diisi.",
     "VOID_CLOSED_SHIFT_FORBIDDEN": "Kasir hanya dapat melakukan void pada transaksi di shift yang masih aktif.",

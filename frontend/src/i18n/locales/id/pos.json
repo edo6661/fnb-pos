@@ -27,7 +27,7 @@
     "tableFlowHint": "Hold Bill menandai meja terisi (OCCUPIED), sedangkan Checkout langsung melunasi dan mengosongkan meja (AVAILABLE).",
     "activeOpenBill": "Open Bill Aktif",
     "newOrder": "Pesanan Baru",
-    "openBillsTab": "Open Bill ({count})",
+    "openBillsTab": "Belum dibayar ({count})",
     "noOpenBills": "Belum ada Open Bill aktif",
     "cart": {
       "title": "Keranjang Pesanan",

@@ -22,6 +22,9 @@ public interface OrderJpaRepository extends JpaRepository<OrderEntity, UUID> {
             """)
     Optional<OrderEntity> findByIdWithItems(@Param("id") UUID id);
 
+    @Query("SELECT o.branchId FROM OrderEntity o WHERE o.id = :id")
+    Optional<UUID> findBranchIdById(@Param("id") UUID id);
+
     @Query("""
             SELECT DISTINCT o FROM OrderEntity o
             LEFT JOIN FETCH o.items i

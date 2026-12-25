@@ -15,6 +15,7 @@ import com.kopinusa.pos.domain.model.OrderItem;
 import com.kopinusa.pos.domain.model.Shift;
 import com.kopinusa.pos.domain.model.StockMutation;
 import com.kopinusa.pos.domain.repository.AuditLogRepository;
+import com.kopinusa.pos.domain.repository.BranchRepository;
 import com.kopinusa.pos.domain.repository.BranchStockRepository;
 import com.kopinusa.pos.domain.repository.OrderRepository;
 import com.kopinusa.pos.domain.repository.ShiftRepository;
@@ -37,6 +38,7 @@ public class OrderHistoryAndVoidUseCase {
 
     private final OrderRepository orderRepository;
     private final ShiftRepository shiftRepository;
+    private final BranchRepository branchRepository;
     private final BranchStockRepository branchStockRepository;
     private final StockMutationRepository stockMutationRepository;
     private final AuditLogRepository auditLogRepository;
@@ -45,6 +47,7 @@ public class OrderHistoryAndVoidUseCase {
     public OrderHistoryAndVoidUseCase(
             OrderRepository orderRepository,
             ShiftRepository shiftRepository,
+            BranchRepository branchRepository,
             BranchStockRepository branchStockRepository,
             StockMutationRepository stockMutationRepository,
             AuditLogRepository auditLogRepository,
@@ -52,6 +55,7 @@ public class OrderHistoryAndVoidUseCase {
     ) {
         this.orderRepository = orderRepository;
         this.shiftRepository = shiftRepository;
+        this.branchRepository = branchRepository;
         this.branchStockRepository = branchStockRepository;
         this.stockMutationRepository = stockMutationRepository;
         this.auditLogRepository = auditLogRepository;
@@ -101,6 +105,8 @@ public class OrderHistoryAndVoidUseCase {
                 "Supervisor PIN is required to void a transaction"
         );
 
+        // lock before reading, so a second void of the same order sees VOIDED
+        orderRepository.findBranchIdByOrderId(orderId).ifPresent(branchRepository::lockForUpdate);
         Order order = getOrder(branchIdOrNull, orderId);
         if (order.status() != OrderStatus.PAID) {
             throw new BusinessRuleException(

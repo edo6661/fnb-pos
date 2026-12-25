@@ -63,7 +63,7 @@
     "SHIFT_NOT_FOUND": "Shift record not found.",
     "INVALID_OPENING_CASH": "Opening cash must be zero or positive.",
     "INVALID_ACTUAL_CASH": "Actual cash must be zero or positive.",
-    "OPEN_BILLS_EXIST": "There are still unresolved Open Bills in this shift.",
+    "OPEN_BILLS_EXIST": "Some bills in this shift are still unpaid. Settle or cancel them first.",
     "ORDER_NOT_FOUND": "Order record not found.",
     "VOID_REASON_REQUIRED": "Void reason is required.",
     "VOID_CLOSED_SHIFT_FORBIDDEN": "Cashiers can only void transactions within the active open shift.",

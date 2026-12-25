@@ -8,6 +8,7 @@ import com.kopinusa.pos.domain.exception.ResourceNotFoundException;
 import com.kopinusa.pos.domain.exception.UnauthorizedException;
 import com.kopinusa.pos.domain.model.Order;
 import com.kopinusa.pos.domain.model.WebhookLog;
+import com.kopinusa.pos.domain.repository.BranchRepository;
 import com.kopinusa.pos.domain.repository.OrderRepository;
 import com.kopinusa.pos.domain.repository.WebhookLogRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,17 +26,20 @@ import java.util.UUID;
 @Service
 public class QrisWebhookUseCase {
 
+    private final BranchRepository branchRepository;
     private final OrderRepository orderRepository;
     private final WebhookLogRepository webhookLogRepository;
     private final PosSettlementHelper settlementHelper;
     private final String webhookSecret;
 
     public QrisWebhookUseCase(
+            BranchRepository branchRepository,
             OrderRepository orderRepository,
             WebhookLogRepository webhookLogRepository,
             PosSettlementHelper settlementHelper,
             @Value("${app.qris.webhook-secret}") String webhookSecret
     ) {
+        this.branchRepository = branchRepository;
         this.orderRepository = orderRepository;
         this.webhookLogRepository = webhookLogRepository;
         this.settlementHelper = settlementHelper;
@@ -61,6 +65,8 @@ public class QrisWebhookUseCase {
 
     @Transactional
     public QrisWebhookResult processWebhook(QrisWebhookCommand cmd, String signatureHeader, String rawRequestJson) {
+        // lock before reading, so a retried webhook or a parallel cash checkout sees the settled order
+        orderRepository.findBranchIdByOrderId(cmd.orderId()).ifPresent(branchRepository::lockForUpdate);
         Order order = orderRepository.findByIdWithItems(cmd.orderId())
                 .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found"));
 

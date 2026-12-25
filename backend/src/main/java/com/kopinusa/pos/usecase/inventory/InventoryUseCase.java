@@ -240,6 +240,7 @@ public class InventoryUseCase {
         if (qty <= 0) {
             throw new BusinessRuleException("INVALID_RESTOCK_QTY", "Restock quantity must be positive");
         }
+        branchRepository.lockForUpdate(branchId);
         Branch branch = branchRepository.findById(branchId)
                 .orElseThrow(() -> new ResourceNotFoundException("BRANCH_NOT_FOUND", "Branch not found"));
         Product product = productRepository.findByIdWithModifiers(productId)
@@ -282,6 +283,7 @@ public class InventoryUseCase {
         if (items == null || items.isEmpty()) {
             throw new BusinessRuleException("EMPTY_OPNAME_ITEMS", "At least one product is required for stock opname");
         }
+        branchRepository.lockForUpdate(branchId);
         Branch branch = branchRepository.findById(branchId)
                 .orElseThrow(() -> new ResourceNotFoundException("BRANCH_NOT_FOUND", "Branch not found"));
 

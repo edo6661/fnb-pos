@@ -86,9 +86,9 @@ function formatVariance(variance: number | null): string {
   return variance > 0 ? `+${formatIDR(variance)}` : `-${formatIDR(Math.abs(variance))}`
 }
 
-function goToTables(): void {
+function openBill(orderId: string): void {
   emit('update:open', false)
-  void router.push('/tables')
+  void router.push({ name: 'pos', query: { orderId } })
 }
 
 const onSubmit = handleSubmit(async (values) => {
@@ -255,25 +255,25 @@ const onSubmit = handleSubmit(async (values) => {
           />
           <span>{{ t('shifts.closeModal.openBillsTitle', { count: blockers.length }) }}</span>
         </div>
-        <ul class="space-y-1 pl-5 list-disc">
+        <ul class="space-y-1.5">
           <li
             v-for="b in blockers"
             :key="b.orderId"
-            class="font-mono tabular-nums"
+            class="flex items-center justify-between gap-2"
           >
-            {{ b.tableName }} — {{ b.orderNumber }}
+            <span class="min-w-0 font-mono tabular-nums">
+              {{ b.tableId ? b.tableName : t('pos.orderType.TAKE_AWAY') }} · {{ b.orderNumber }}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              @click="openBill(b.orderId)"
+            >
+              {{ t('shifts.closeModal.openBill') }}
+            </Button>
           </li>
         </ul>
-        <div class="pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            @click="goToTables"
-          >
-            {{ t('shifts.closeModal.goToTables') }}
-          </Button>
-        </div>
       </div>
 
       <div class="space-y-2">

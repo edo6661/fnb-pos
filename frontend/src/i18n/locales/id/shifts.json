@@ -66,8 +66,8 @@
       "notesPlaceholder": "Contoh: Selisih karena kembalian",
       "submit": "Tutup & Hitung Selisih",
       "reconciliationStatus": "Status Rekonsiliasi",
-      "openBillsTitle": "Terdapat {count} Open Bill yang belum diselesaikan:",
-      "goToTables": "Selesaikan di Peta Meja"
+      "openBillsTitle": "Ada {count} tagihan yang belum dibayar:",
+      "openBill": "Buka tagihan"
     },
     "validation": {
       "openingCashRequired": "Modal awal wajib diisi.",

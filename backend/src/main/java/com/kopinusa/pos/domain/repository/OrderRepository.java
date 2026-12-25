@@ -13,6 +13,7 @@ import java.util.UUID;
 public interface OrderRepository {
     Order save(Order order);
     Optional<Order> findByIdWithItems(UUID id);
+    Optional<UUID> findBranchIdByOrderId(UUID id);
     Optional<Order> findByIdAndBranchIdWithItems(UUID id, UUID branchId);
     List<Order> findByBranchIdAndStatusOrdered(UUID branchId, OrderStatus status);
     List<Order> findByShiftId(UUID shiftId);

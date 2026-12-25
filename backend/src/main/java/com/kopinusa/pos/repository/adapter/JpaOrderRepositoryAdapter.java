@@ -110,6 +110,11 @@ public class JpaOrderRepositoryAdapter implements OrderRepository {
     }
 
     @Override
+    public Optional<UUID> findBranchIdByOrderId(UUID id) {
+        return jpaRepository.findBranchIdById(id);
+    }
+
+    @Override
     public Optional<Order> findByIdAndBranchIdWithItems(UUID id, UUID branchId) {
         return jpaRepository.findByIdAndBranchIdWithItems(id, branchId).map(this::toDomain);
     }

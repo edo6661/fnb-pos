@@ -84,6 +84,8 @@ function setDenomination(amount: number): void {
 }
 
 function submitCash(): void {
+  // enter in the amount field can fire again while the first payment is running
+  if (props.cashLoading) return
   localError.value = null
   if (!isTenderedSufficient.value) {
     localError.value = t('pos.checkout.insufficientCash', {
