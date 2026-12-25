@@ -1,9 +1,10 @@
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
 
 from app.config import get_settings
+from app.graph import run_copilot
 from app.main import app
 
 
@@ -197,3 +198,30 @@ def test_indonesian_prompt_with_en_locale_returns_indonesian_output() -> None:
     body = res.json()
     assert "omzet" in body["answer"].lower()
     assert body["chart"]["title"] == "Omzet 7 Hari per Cabang"
+
+
+def test_llm_answers_still_offer_a_restock_card_built_from_real_rows() -> None:
+    rows: list[dict[str, Any]] = [
+        {
+            "branch_id": "11111111-1111-1111-1111-111111111111",
+            "branch_name": "Cabang BSD",
+            "product_id": "22222222-2222-2222-2222-222222222222",
+            "product_name": "Butter Croissant",
+            "stock_qty": 2,
+        }
+    ]
+    llm = MagicMock()
+    llm.invoke.return_value.content = "Stok menipis."
+    settings = MagicMock(use_fake_llm=False)
+    with (
+        patch("app.graph.get_settings", return_value=settings),
+        patch("app.graph._get_llm", return_value=llm),
+        patch("app.graph.execute_readonly_sql", return_value=("SELECT 1", rows)),
+    ):
+        reply = run_copilot("Cek stok kritis", "ALL", "id")
+        other = run_copilot("Bandingkan omzet cabang", "ALL", "id")
+
+    assert reply.answer == "Stok menipis."
+    assert reply.action_card is not None
+    assert reply.action_card.payload["productId"] == rows[0]["product_id"]
+    assert other.action_card is None

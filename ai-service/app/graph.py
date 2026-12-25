@@ -14,6 +14,8 @@ from app.schema_context import DB_SCHEMA_SUMMARY
 from app.schemas import ActionCardPayload, ChartPayload, ChartSeries, ChatResponse
 from app.sql_guardrail import SqlGuardrailError, execute_readonly_sql
 
+ACTIONABLE_TOPICS = {"low_stock", "slow_menu"}
+
 
 class CopilotState(TypedDict, total=False):
     prompt: str
@@ -430,6 +432,20 @@ def _auto_chart_from_rows(rows: list[dict[str, Any]], title: str) -> ChartPayloa
     )
 
 
+def _suggest_action_card(
+    prompt: str, branch_id: str, language: Literal["id", "en"]
+) -> ActionCardPayload | None:
+    """Build the restock/promo card from a fixed query, so ids never come from the LLM."""
+    topic, sql = generate_fake_sql(prompt)
+    if topic not in ACTIONABLE_TOPICS:
+        return None
+    try:
+        _, rows = execute_readonly_sql(sql, branch_id=branch_id)
+    except (SqlGuardrailError, SQLAlchemyError):
+        return None
+    return format_fake_response(topic, rows, language)[2]
+
+
 def formatter_node(state: CopilotState) -> CopilotState:
     settings = get_settings()
     language = state.get("effective_language") or state["language"]
@@ -466,6 +482,10 @@ def formatter_node(state: CopilotState) -> CopilotState:
             "action_card": action_card,
             "fallback": False,
         }
+
+    action_card = _suggest_action_card(
+        state["prompt"], state.get("effective_branch_id") or state["branch_id"], language
+    )
 
     # Gemini natural language summary over validated rows
     history_text = _format_history(state.get("history"))
@@ -505,7 +525,7 @@ def formatter_node(state: CopilotState) -> CopilotState:
             "answer": answer,
             "trace": trace,
             "chart": chart,
-            "action_card": None,
+            "action_card": action_card,
             "fallback": False,
         }
     except Exception:
@@ -520,7 +540,7 @@ def formatter_node(state: CopilotState) -> CopilotState:
             "answer": answer,
             "trace": trace,
             "chart": chart,
-            "action_card": None,
+            "action_card": action_card,
             "fallback": False,
         }
 

@@ -18,6 +18,7 @@ BRANCH_SCOPED_TABLES = {
     "dining_tables",
     "stock_mutations",
     "audit_logs",
+    "webhook_logs",
 }
 
 FORBIDDEN_COLUMNS = {
@@ -61,6 +62,36 @@ def _is_valid_uuid(value: str) -> bool:
         return False
 
 
+def _branch_rows(table_name: str, branch_id: str) -> exp.Select:
+    if table_name == "order_items":
+        # order lines carry no branch_id, so they are scoped through their order
+        branch_orders = (
+            exp.select("id").from_("orders").where(exp.column("branch_id").eq(branch_id))
+        )
+        return (
+            exp.select("*")
+            .from_("order_items")
+            .where(exp.column("order_id").isin(query=branch_orders))
+        )
+    return exp.select("*").from_(table_name).where(exp.column("branch_id").eq(branch_id))
+
+
+def _scope_tables_to_branch(ast: exp.Expression, branch_id: str) -> None:
+    """Swap every branch-owned table for its rows of one branch.
+
+    Filtering at the table, not in one WHERE, also covers each UNION half and keeps LEFT JOINs.
+    """
+    scoped = BRANCH_SCOPED_TABLES | {"order_items"}
+    shadowed = scoped & {cte.alias_or_name.lower() for cte in ast.find_all(exp.CTE)}
+    if shadowed:
+        raise SqlGuardrailError(f"CTE must not reuse a table name: {', '.join(sorted(shadowed))}")
+
+    for table in list(ast.find_all(exp.Table)):
+        name = table.name.lower()
+        if name in scoped:
+            table.replace(_branch_rows(name, branch_id).subquery(table.alias_or_name))
+
+
 def validate_and_scope_sql(raw_sql: str, branch_id: str | None = None) -> str:
     """Validate single SELECT/UNION query via sqlglot and enforce branch_id filter when scoped."""
     cleaned = raw_sql.strip()
@@ -93,35 +124,10 @@ def validate_and_scope_sql(raw_sql: str, branch_id: str | None = None) -> str:
         if isinstance(node, exp.Table) and node.name.lower() in FORBIDDEN_TABLES:
             raise SqlGuardrailError(f"Access to system table '{node.name}' is forbidden.")
 
-    # inject branch_id filter on the first branch-scoped table if not already filtered
     if branch_id and branch_id.upper() != "ALL":
         if not _is_valid_uuid(branch_id):
             raise SqlGuardrailError("Invalid branch_id UUID.")
-
-        target_table: exp.Table | None = None
-        for tbl in ast.find_all(exp.Table):
-            if tbl.name.lower() in BRANCH_SCOPED_TABLES:
-                target_table = tbl
-                break
-
-        if target_table and branch_id.lower() not in cleaned.lower():
-            target_qualifier = target_table.alias_or_name
-            branch_filter = exp.EQ(
-                this=exp.Column(
-                    this=exp.to_identifier("branch_id"),
-                    table=exp.to_identifier(target_qualifier),
-                ),
-                expression=exp.Literal.string(branch_id),
-            )
-            owner_select = target_table.find_ancestor(exp.Select)
-            if owner_select is not None:
-                owner_select.where(branch_filter, copy=False)
-            elif isinstance(ast, exp.Select):
-                ast = ast.where(branch_filter, copy=False)
-            else:
-                for sel in ast.find_all(exp.Select):
-                    sel.where(branch_filter, copy=False)
-                    break
+        _scope_tables_to_branch(ast, branch_id)
 
     if ast.args.get("limit") is None:
         ast = ast.limit(100)

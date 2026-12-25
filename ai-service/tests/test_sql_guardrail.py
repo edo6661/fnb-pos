@@ -85,5 +85,35 @@ def test_allows_multi_cte_revenue_and_hpp_with_branch_scoping() -> None:
     validated = validate_and_scope_sql(multi_cte_sql, branch_id=branch_uuid)
     assert "WITH paid_orders" in validated
     assert "order_hpp" in validated
-    assert f"o.branch_id = '{branch_uuid}'" in validated
+    assert f"FROM orders WHERE branch_id = '{branch_uuid}'" in validated
     assert "LIMIT 100" in validated.upper()
+
+
+BRANCH = "33333333-3333-3333-3333-333333333333"
+
+
+def test_scopes_every_union_half_even_when_one_is_already_filtered() -> None:
+    sql = (
+        f"SELECT order_number AS ref FROM orders WHERE branch_id = '{BRANCH}' "
+        "UNION ALL SELECT reference_id FROM audit_logs"
+    )
+    validated = validate_and_scope_sql(sql, branch_id=BRANCH)
+    assert f"FROM audit_logs WHERE branch_id = '{BRANCH}'" in validated
+
+
+def test_scoping_keeps_left_join_and_covers_order_items() -> None:
+    sql = (
+        "SELECT p.name, SUM(oi.qty) FROM products p "
+        "LEFT JOIN order_items oi ON oi.product_id = p.id "
+        "LEFT JOIN orders o ON o.id = oi.order_id GROUP BY p.name"
+    )
+    validated = validate_and_scope_sql(sql, branch_id=BRANCH)
+    outer_query = validated.rsplit("AS o ON", 1)[1]
+    assert "WHERE" not in outer_query
+    assert validated.count(BRANCH) == 2
+
+
+def test_rejects_cte_that_shadows_a_branch_table() -> None:
+    sql = "WITH orders AS (SELECT * FROM orders) SELECT * FROM orders"
+    with pytest.raises(SqlGuardrailError):
+        validate_and_scope_sql(sql, branch_id=BRANCH)
