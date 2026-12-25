@@ -2,15 +2,18 @@ package com.kopinusa.pos.delivery.http.controller;
 
 import com.kopinusa.pos.domain.enums.ShiftStatus;
 import com.kopinusa.pos.domain.enums.StockMutationType;
+import com.kopinusa.pos.domain.enums.WebhookSignatureStatus;
 import com.kopinusa.pos.domain.model.Branch;
 import com.kopinusa.pos.domain.model.Product;
 import com.kopinusa.pos.domain.model.Shift;
 import com.kopinusa.pos.domain.model.StockMutation;
+import com.kopinusa.pos.domain.model.WebhookLog;
 import com.kopinusa.pos.domain.repository.BranchRepository;
 import com.kopinusa.pos.domain.repository.BranchStockRepository;
 import com.kopinusa.pos.domain.repository.ProductRepository;
 import com.kopinusa.pos.domain.repository.ShiftRepository;
 import com.kopinusa.pos.domain.repository.StockMutationRepository;
+import com.kopinusa.pos.domain.repository.WebhookLogRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,6 +66,9 @@ class CheckoutIntegrityTest {
 
     @Autowired
     private StockMutationRepository stockMutationRepository;
+
+    @Autowired
+    private WebhookLogRepository webhookLogRepository;
 
     @Autowired
     private ShiftRepository shiftRepository;
@@ -151,6 +157,47 @@ class CheckoutIntegrityTest {
                 .andExpect(jsonPath("$.error.details.occupiedTables[0].orderNumber")
                         .value(pending.path("orderNumber").asText()));
         assertEquals(ShiftStatus.OPEN, shiftRepository.findById(shift.id()).orElseThrow().status());
+
+        send(authed("/api/v1/pos/orders/" + pending.path("id").asText() + "/cancel"), "");
+    }
+
+    @Test
+    void rejectedWebhookIsLoggedAndDoesNotBurnTheRealPaymentKey() throws Exception {
+        JsonNode pending = createTakeAway("QRIS", 1);
+        String orderId = pending.path("id").asText();
+        UUID key = UUID.randomUUID();
+
+        mockMvc.perform(post("/api/v1/webhooks/qris")
+                        .header("X-QRIS-Signature", "forged")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orderId\":\"" + orderId + "\",\"idempotencyKey\":\"" + key
+                                + "\",\"eventType\":\"PAYMENT_SUCCESS\"}"))
+                .andExpect(status().isUnauthorized());
+        WebhookLog rejected = webhookLogRepository.findByIdempotencyKey(key).orElseThrow();
+        assertEquals(WebhookSignatureStatus.INVALID, rejected.signatureStatus());
+        assertEquals(401, rejected.httpStatus());
+
+        JsonNode paid = send(authed("/api/v1/pos/orders/" + orderId + "/qris/simulate-payment"),
+                "{\"idempotencyKey\":\"" + key + "\"}").path("data");
+        assertEquals("PAID", paid.path("orderStatus").asText());
+        assertEquals(WebhookSignatureStatus.VERIFIED,
+                webhookLogRepository.findByIdempotencyKey(key).orElseThrow().signatureStatus());
+    }
+
+    @Test
+    void simulatedPaymentIsScopedToTheActiveBranch() throws Exception {
+        JsonNode pending = createTakeAway("QRIS", 1);
+        String path = "/api/v1/pos/orders/" + pending.path("id").asText() + "/qris/simulate-payment";
+        String body = "{\"idempotencyKey\":\"" + UUID.randomUUID() + "\"}";
+
+        mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post(path)
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .header("X-Branch-Id", branchRepository.findByCode("KEMANG").orElseThrow().id().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isNotFound());
 
         send(authed("/api/v1/pos/orders/" + pending.path("id").asText() + "/cancel"), "");
     }

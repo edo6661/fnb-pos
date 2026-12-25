@@ -3,11 +3,14 @@ package com.kopinusa.pos.delivery.http.controller;
 import com.kopinusa.pos.delivery.http.dto.request.CashCheckoutRequest;
 import com.kopinusa.pos.delivery.http.dto.request.CreateOrderRequest;
 import com.kopinusa.pos.delivery.http.dto.request.MoveTableRequest;
+import com.kopinusa.pos.delivery.http.dto.request.QrisWebhookRequest;
+import com.kopinusa.pos.delivery.http.dto.request.SimulateQrisPaymentRequest;
 import com.kopinusa.pos.delivery.http.dto.request.VerifySupervisorPinRequest;
 import com.kopinusa.pos.delivery.http.dto.response.ApiResponse;
 import com.kopinusa.pos.delivery.http.dto.response.CrossSellResponse;
 import com.kopinusa.pos.delivery.http.dto.response.OrderResponse;
 import com.kopinusa.pos.delivery.http.dto.response.QrisInitResponse;
+import com.kopinusa.pos.delivery.http.dto.response.QrisWebhookResponse;
 import com.kopinusa.pos.delivery.http.middleware.security.AuthenticatedUser;
 import com.kopinusa.pos.domain.enums.OrderStatus;
 import com.kopinusa.pos.domain.model.Order;
@@ -15,6 +18,9 @@ import com.kopinusa.pos.usecase.pos.PosOrderUseCase;
 import com.kopinusa.pos.usecase.pos.PosOrderUseCase.CreateOrderCommand;
 import com.kopinusa.pos.usecase.pos.PosOrderUseCase.CreateOrderItemCommand;
 import com.kopinusa.pos.usecase.pos.PosOrderUseCase.QrisInitiationResult;
+import com.kopinusa.pos.usecase.pos.QrisWebhookUseCase;
+import com.kopinusa.pos.usecase.pos.QrisWebhookUseCase.QrisWebhookCommand;
+import com.kopinusa.pos.usecase.pos.QrisWebhookUseCase.QrisWebhookResult;
 import com.kopinusa.pos.usecase.security.BranchGuard;
 import com.kopinusa.pos.usecase.security.SupervisorPinVerifier;
 import jakarta.validation.Valid;
@@ -29,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Map;
@@ -38,18 +45,26 @@ import java.util.UUID;
 @RequestMapping("/api/v1/pos")
 public class PosOrderController {
 
+    private static final String SIMULATED_EVENT = "PAYMENT_SUCCESS";
+
     private final PosOrderUseCase posOrderUseCase;
+    private final QrisWebhookUseCase qrisWebhookUseCase;
     private final BranchGuard branchGuard;
     private final SupervisorPinVerifier supervisorPinVerifier;
+    private final ObjectMapper objectMapper;
 
     public PosOrderController(
             PosOrderUseCase posOrderUseCase,
+            QrisWebhookUseCase qrisWebhookUseCase,
             BranchGuard branchGuard,
-            SupervisorPinVerifier supervisorPinVerifier
+            SupervisorPinVerifier supervisorPinVerifier,
+            ObjectMapper objectMapper
     ) {
         this.posOrderUseCase = posOrderUseCase;
+        this.qrisWebhookUseCase = qrisWebhookUseCase;
         this.branchGuard = branchGuard;
         this.supervisorPinVerifier = supervisorPinVerifier;
+        this.objectMapper = objectMapper;
     }
 
     @GetMapping("/orders")
@@ -125,6 +140,25 @@ public class PosOrderController {
         UUID branchId = resolveOperationalBranch(principal, branchHeader, branchParam);
         QrisInitiationResult result = posOrderUseCase.initiateQris(branchId, id);
         return ApiResponse.ok("QRIS payment initiated", QrisInitResponse.from(result));
+    }
+
+    @PostMapping("/orders/{id}/qris/simulate-payment")
+    public ApiResponse<QrisWebhookResponse> simulateQrisPayment(
+            @AuthenticationPrincipal AuthenticatedUser principal,
+            @PathVariable UUID id,
+            @RequestHeader(value = "X-Branch-Id", required = false) String branchHeader,
+            @RequestParam(value = "branchId", required = false) String branchParam,
+            @Valid @RequestBody SimulateQrisPaymentRequest request
+    ) {
+        UUID branchId = resolveOperationalBranch(principal, branchHeader, branchParam);
+        long amount = posOrderUseCase.getOrder(branchId, id).grandTotal();
+        QrisWebhookRequest callback = new QrisWebhookRequest(id, request.idempotencyKey(), SIMULATED_EVENT, amount);
+        QrisWebhookResult result = qrisWebhookUseCase.simulateProviderCallback(
+                branchId,
+                new QrisWebhookCommand(id, request.idempotencyKey(), SIMULATED_EVENT),
+                objectMapper.writeValueAsString(callback)
+        );
+        return ApiResponse.ok(result.message(), QrisWebhookResponse.from(result));
     }
 
     @PostMapping("/orders/{id}/move-table")

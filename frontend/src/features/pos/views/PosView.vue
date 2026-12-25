@@ -526,13 +526,9 @@ const qrisInitMutation = useMutation({
 const qrisWebhookMutation = useMutation({
   mutationFn: async () => {
     if (!qrisInit.value) throw new Error('QRIS session not initialized')
-    await posApi.simulateQrisWebhook({
-      orderId: qrisInit.value.orderId,
-      idempotencyKey: qrisInit.value.idempotencyKey,
-      eventType: 'PAYMENT_SUCCESS',
-      amount: qrisInit.value.grandTotal,
-    })
-    return posApi.getOrder(qrisInit.value.orderId)
+    const { orderId, idempotencyKey } = qrisInit.value
+    await posApi.simulateQrisPayment(orderId, idempotencyKey)
+    return posApi.getOrder(orderId)
   },
   onSuccess: handleOrderSettled,
   onError: (err) => {

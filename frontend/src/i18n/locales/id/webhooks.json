@@ -22,7 +22,12 @@
       "httpStatus": "Status HTTP",
       "actions": "Aksi"
     },
+    "signature": {
+      "INVALID": "Tidak valid",
+      "MISSING": "Tidak ada"
+    },
     "status": {
+      "rejected": "{code} Ditolak",
       "processed": "{code} OK",
       "duplicateIgnored": "{code} Duplikat Idempoten Diabaikan"
     },

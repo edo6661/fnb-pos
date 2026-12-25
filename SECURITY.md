@@ -19,4 +19,4 @@ If you discover a security vulnerability in **KopiNusa POS**, please report it r
 
 - **Secrets & Environment Isolation:** Production credentials (`DB_PASSWORD`, `JWT_SECRET`, `QRIS_WEBHOOK_SECRET`, `AI_SERVICE_SECRET`, `GEMINI_API_KEY`) are supplied via `.env.prod` outside version control and are never baked into container images.
 - **AI SQL Guardrails:** The LangGraph AI Copilot runs behind the Spring Boot `OWNER`-only gateway (`X-AI-Service-Secret` + server-injected `branch_id`), validates generated queries with `sqlglot` AST parsing (`SELECT`-only, single statement, blocked system tables/functions), and executes against PostgreSQL using the least-privilege read-only `kopinusa_ai_ro` role.
-- **Webhook Integrity:** Simulated QRIS settlement webhooks verify `HMAC-SHA256` signatures (`X-Signature`) and enforce UUID `idempotency_key` deduplication inside `@Transactional` boundaries.
+- **Webhook Integrity:** Simulated QRIS settlement webhooks verify `HMAC-SHA256` signatures (`X-QRIS-Signature`) and enforce UUID `idempotency_key` deduplication inside `@Transactional` boundaries.

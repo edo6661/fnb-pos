@@ -112,13 +112,6 @@ export interface QrisInitResponse {
   qrContent: string
 }
 
-export interface QrisWebhookPayload {
-  orderId: string
-  idempotencyKey: string
-  eventType: string
-  amount?: number
-}
-
 export interface QrisWebhookResponse {
   orderId: string
   idempotencyKey: string

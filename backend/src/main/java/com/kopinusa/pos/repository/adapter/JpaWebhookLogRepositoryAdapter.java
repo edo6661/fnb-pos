@@ -37,7 +37,9 @@ public class JpaWebhookLogRepositoryAdapter implements WebhookLogRepository {
 
     @Override
     public WebhookLog save(WebhookLog log) {
-        WebhookLogEntity e = new WebhookLogEntity();
+        WebhookLogEntity e = log.id() != null
+                ? jpaRepository.findById(log.id()).orElseGet(WebhookLogEntity::new)
+                : new WebhookLogEntity();
         e.setOrderId(log.orderId());
         e.setBranchId(log.branchId());
         e.setIdempotencyKey(log.idempotencyKey());

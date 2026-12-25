@@ -66,7 +66,7 @@ sequenceDiagram
 
     Cashier->>POS: Click Simulate Payment Success
     POS->>GW: Trigger simulated QRIS settlement
-    GW->>API: POST /api/v1/webhooks/qris (X-Signature + idempotencyKey)
+    GW->>API: POST /api/v1/webhooks/qris (X-QRIS-Signature + idempotencyKey)
     API->>API: Verify HMAC-SHA256 signature
 
     alt First delivery (new idempotencyKey)

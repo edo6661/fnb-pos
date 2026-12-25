@@ -149,7 +149,10 @@ function truncateUuid(id: string): string {
               {{ t('status.VERIFIED') }}
             </option>
             <option value="INVALID">
-              INVALID
+              {{ t('webhooks.signature.INVALID') }}
+            </option>
+            <option value="MISSING">
+              {{ t('webhooks.signature.MISSING') }}
             </option>
           </select>
         </div>
@@ -228,7 +231,6 @@ function truncateUuid(id: string): string {
         :columns="columns"
         :rows="rows"
         :loading="webhookQuery.isLoading.value"
-        :page-size="15"
         :empty-title="t('webhooks.empty.title')"
         :empty-description="t('webhooks.empty.description')"
       >
@@ -250,17 +252,19 @@ function truncateUuid(id: string): string {
         <template #cell-signatureStatus="{ row }">
           <StatusBadge
             :variant="row.signatureStatus === 'VERIFIED' ? 'success' : 'danger'"
-            :label="row.signatureStatus === 'VERIFIED' ? t('status.VERIFIED') : row.signatureStatus"
+            :label="row.signatureStatus === 'VERIFIED' ? t('status.VERIFIED') : t(`webhooks.signature.${row.signatureStatus}`)"
           />
         </template>
 
         <template #cell-httpStatus="{ row }">
           <StatusBadge
-            :variant="row.duplicate ? 'neutral' : 'success'"
+            :variant="row.httpStatus >= 400 ? 'danger' : row.duplicate ? 'neutral' : 'success'"
             :label="
-              row.duplicate
-                ? t('webhooks.status.duplicateIgnored', { code: row.httpStatus })
-                : t('webhooks.status.processed', { code: row.httpStatus })
+              row.httpStatus >= 400
+                ? t('webhooks.status.rejected', { code: row.httpStatus })
+                : row.duplicate
+                  ? t('webhooks.status.duplicateIgnored', { code: row.httpStatus })
+                  : t('webhooks.status.processed', { code: row.httpStatus })
             "
           />
         </template>

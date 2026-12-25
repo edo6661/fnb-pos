@@ -63,7 +63,8 @@ public class QrisWebhookUseCase {
     ) {
     }
 
-    @Transactional
+    // a rejected signature still commits its log row, otherwise the inspector could never show it
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public QrisWebhookResult processWebhook(QrisWebhookCommand cmd, String signatureHeader, String rawRequestJson) {
         // lock before reading, so a retried webhook or a parallel cash checkout sees the settled order
         orderRepository.findBranchIdByOrderId(cmd.orderId()).ifPresent(branchRepository::lockForUpdate);
@@ -93,7 +94,7 @@ public class QrisWebhookUseCase {
 
         // idempotency guard: duplicate key never re-deducts stock or re-settles order
         Optional<WebhookLog> existing = webhookLogRepository.findByIdempotencyKey(cmd.idempotencyKey());
-        if (existing.isPresent()) {
+        if (existing.isPresent() && existing.get().signatureStatus() == WebhookSignatureStatus.VERIFIED) {
             return new QrisWebhookResult(
                     order.id(),
                     cmd.idempotencyKey(),
@@ -104,10 +105,13 @@ public class QrisWebhookUseCase {
             );
         }
 
+        // a forged call must not burn the key of the real payment, so its row is replaced
+        UUID rejectedLogId = existing.map(WebhookLog::id).orElse(null);
+
         if (order.status() == OrderStatus.PAID) {
             String responseJson = "{\"success\":true,\"duplicate\":true,\"message\":\"Order already PAID\"}";
             webhookLogRepository.save(new WebhookLog(
-                    null,
+                    rejectedLogId,
                     order.id(),
                     order.branchId(),
                     cmd.idempotencyKey(),
@@ -147,7 +151,7 @@ public class QrisWebhookUseCase {
         String responseJson = "{\"success\":true,\"duplicate\":false,\"status\":\"PAID\",\"orderNumber\":\""
                 + paidOrder.orderNumber() + "\"}";
         webhookLogRepository.save(new WebhookLog(
-                null,
+                rejectedLogId,
                 paidOrder.id(),
                 paidOrder.branchId(),
                 cmd.idempotencyKey(),
@@ -168,6 +172,19 @@ public class QrisWebhookUseCase {
                 WebhookSignatureStatus.VERIFIED,
                 "Payment confirmed"
         );
+    }
+
+    /**
+     * sandbox stand-in for the payment provider: signs the callback on the server,
+     * so the webhook secret never reaches the browser.
+     */
+    @Transactional
+    public QrisWebhookResult simulateProviderCallback(UUID branchId, QrisWebhookCommand cmd, String rawRequestJson) {
+        orderRepository.findBranchIdByOrderId(cmd.orderId())
+                .filter(branchId::equals)
+                .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found"));
+        String signature = computeHmacSha256(cmd.orderId() + ":" + cmd.idempotencyKey());
+        return processWebhook(cmd, signature, rawRequestJson);
     }
 
     public WebhookSignatureStatus verifySignature(UUID orderId, UUID idempotencyKey, String signatureHeader) {

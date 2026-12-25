@@ -22,7 +22,12 @@
       "httpStatus": "HTTP Status",
       "actions": "Actions"
     },
+    "signature": {
+      "INVALID": "Invalid",
+      "MISSING": "Missing"
+    },
     "status": {
+      "rejected": "{code} Rejected",
       "processed": "{code} OK",
       "duplicateIgnored": "{code} Idempotent Duplicate Ignored"
     },

@@ -116,7 +116,7 @@ async function copyKey(key: string): Promise<void> {
           <div class="mt-1">
             <StatusBadge
               :variant="log.signatureStatus === 'VERIFIED' ? 'success' : 'danger'"
-              :label="log.signatureStatus === 'VERIFIED' ? t('status.VERIFIED') : log.signatureStatus"
+              :label="log.signatureStatus === 'VERIFIED' ? t('status.VERIFIED') : t(`webhooks.signature.${log.signatureStatus}`)"
             />
           </div>
         </div>

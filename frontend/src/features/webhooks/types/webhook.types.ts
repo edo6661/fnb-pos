@@ -1,4 +1,4 @@
-export type WebhookSignatureStatus = 'VERIFIED' | 'INVALID'
+export type WebhookSignatureStatus = 'VERIFIED' | 'INVALID' | 'MISSING'
 
 export interface WebhookLogItem {
   id: string

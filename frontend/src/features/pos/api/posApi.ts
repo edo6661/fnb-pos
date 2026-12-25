@@ -5,13 +5,8 @@ import type {
   Order,
   OrderStatus,
   QrisInitResponse,
-  QrisWebhookPayload,
   QrisWebhookResponse,
 } from '../types/pos.types'
-
-const QRIS_WEBHOOK_SECRET =
-  (import.meta.env.VITE_QRIS_WEBHOOK_SECRET as string | undefined) ||
-  'dev-qris-webhook-secret'
 
 export const posApi = {
   listOrders(status?: OrderStatus): Promise<Order[]> {
@@ -39,15 +34,11 @@ export const posApi = {
     return apiPost<QrisInitResponse>(`/pos/orders/${orderId}/qris`)
   },
 
-  simulateQrisWebhook(payload: QrisWebhookPayload): Promise<QrisWebhookResponse> {
-    return apiPost<QrisWebhookResponse, QrisWebhookPayload>(
-      '/webhooks/qris',
-      payload,
-      {
-        headers: {
-          'X-QRIS-Signature': QRIS_WEBHOOK_SECRET,
-        },
-      },
+  // the server signs the sandbox callback, so no webhook secret ships to the browser
+  simulateQrisPayment(orderId: string, idempotencyKey: string): Promise<QrisWebhookResponse> {
+    return apiPost<QrisWebhookResponse, { idempotencyKey: string }>(
+      `/pos/orders/${orderId}/qris/simulate-payment`,
+      { idempotencyKey },
     )
   },
 
