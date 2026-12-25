@@ -43,7 +43,8 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
       SUPERVISOR_DEMO_PIN: ${SUPERVISOR_DEMO_PIN:-1234}
       QRIS_WEBHOOK_SECRET: ${QRIS_WEBHOOK_SECRET:-dev-qris-webhook-secret}
-      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai-service:8001}
+      # fixed on purpose: AI_SERVICE_URL in .env is for running the backend outside docker
+      AI_SERVICE_URL: http://ai-service:8001
       AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-dev-ai-service-secret}
       AI_ENABLED: ${AI_ENABLED:-true}
     ports:
