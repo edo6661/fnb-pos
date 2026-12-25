@@ -72,7 +72,7 @@ const filteredMenus = computed(() => {
 
 const columns = computed<DataTableColumn<MenuItem>[]>(() => [
   { key: 'image', label: t('master.menus.columns.image'), align: 'center', widthClass: 'w-14' },
-  { key: 'sku', label: t('master.menus.columns.sku'), mono: true },
+  { key: 'sku', label: t('master.menus.columns.sku'), mono: true, widthClass: 'whitespace-nowrap' },
   { key: 'name', label: t('master.menus.columns.name') },
   { key: 'categoryId', label: t('master.menus.columns.category') },
   { key: 'sellingPrice', label: t('master.menus.columns.sellingPrice'), align: 'right', mono: true, widthClass: 'whitespace-nowrap' },

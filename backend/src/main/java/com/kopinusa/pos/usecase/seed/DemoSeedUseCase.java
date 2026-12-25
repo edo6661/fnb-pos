@@ -40,6 +40,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -435,7 +436,7 @@ public class DemoSeedUseCase {
 
                 OrderDraft draft = computeOrder(
                         ctx.kemang().id(), null, ctx.cashierKemang().id(), tableId,
-                        formatOrderNum("KMG", dateWib, orderSeq++),
+                        formatOrderNum("KEMANG", dateWib, orderSeq++),
                         type, OrderStatus.PAID, pm, items, orderedAt, orderedAt, null, null, null
                 );
                 kemangDayOrders.add(draft.order());
@@ -501,7 +502,9 @@ public class DemoSeedUseCase {
         }
 
         // 3. Planted Scenario 1: Active OPEN shift today at Cabang BSD + 2 today paid orders
-        Instant todayOpen = todayWib.atTime(8, 0).atZone(WIB_ZONE).toInstant();
+        // the daily reset runs at 03:00 WIB, so early times move back to stay in the past
+        Instant now = Instant.now();
+        Instant todayOpen = earlier(todayWib.atTime(8, 0).atZone(WIB_ZONE).toInstant(), now.minus(Duration.ofMinutes(90)));
         Shift openBsdShift = shiftRepository.save(new Shift(
                 null, ctx.bsd().id(), ctx.cashierBsd().id(), ShiftStatus.OPEN,
                 500_000L, 500_000L, null, null,
@@ -511,12 +514,15 @@ public class DemoSeedUseCase {
 
         long todayCash = 0L;
         for (int i = 0; i < 2; i++) {
-            Instant paidAt = todayWib.atTime(9 + i, 15).atZone(WIB_ZONE).toInstant();
+            Instant paidAt = earlier(
+                    todayWib.atTime(9 + i, 15).atZone(WIB_ZONE).toInstant(),
+                    now.minus(Duration.ofMinutes(60 - 40L * i))
+            );
             List<OrderItem> items = List.of(lineItem(kopiAren, 1), lineItem(croissant, 1));
             PaymentMethod pm = (i == 0) ? PaymentMethod.CASH : PaymentMethod.QRIS;
             OrderDraft todayDraft = computeOrder(
                     ctx.bsd().id(), openBsdShift.id(), ctx.cashierBsd().id(), null,
-                    formatOrderNum("BSD", todayWib, orderSeq++),
+                    formatOrderNum("BSD", todayWib, i + 1),
                     OrderType.TAKE_AWAY, OrderStatus.PAID, pm,
                     items, paidAt, paidAt, null, null, null
             );
@@ -528,6 +534,7 @@ public class DemoSeedUseCase {
                 // seed a verified + duplicate-ignored webhook pair for Webhook Inspector demo
                 saveQrisWebhook(savedToday, ctx.bsd().id(), false, paidAt);
                 saveQrisWebhook(savedToday, ctx.bsd().id(), true, paidAt.plusSeconds(4));
+                saveForgedWebhook(savedToday, ctx.bsd().id(), paidAt.minusSeconds(20));
             }
         }
 
@@ -560,6 +567,27 @@ public class DemoSeedUseCase {
         ));
 
         return new HistoryCounts(totalOrders, totalShifts);
+    }
+
+    private static Instant earlier(Instant a, Instant b) {
+        return a.isBefore(b) ? a : b;
+    }
+
+    private void saveForgedWebhook(Order order, UUID branchId, Instant createdAt) {
+        UUID idemKey = UUID.nameUUIDFromBytes(("demo-forged-" + order.orderNumber()).getBytes());
+        webhookLogRepository.save(new WebhookLog(
+                null,
+                order.id(),
+                branchId,
+                idemKey,
+                "QRIS_PAYMENT_SETTLED",
+                WebhookSignatureStatus.INVALID,
+                401,
+                false,
+                "{\"orderId\":\"" + order.id() + "\",\"idempotencyKey\":\"" + idemKey + "\",\"amount\":" + order.grandTotal() + "}",
+                "{\"success\":false,\"code\":\"INVALID_WEBHOOK_SIGNATURE\"}",
+                createdAt
+        ));
     }
 
     private void saveQrisWebhook(Order order, UUID branchId, boolean duplicate, Instant createdAt) {

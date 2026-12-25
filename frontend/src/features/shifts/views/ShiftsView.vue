@@ -45,6 +45,9 @@ const shiftsQuery = useQuery({
 const currentShift = computed(() => currentShiftQuery.data.value ?? null)
 const shifts = computed(() => shiftsQuery.data.value ?? [])
 
+// a cashier counts the drawer first and only then sees what the system expected
+const isBlindCount = computed(() => authStore.user?.role === 'CASHIER')
+
 const columns = computed<DataTableColumn<ShiftSummary>[]>(() => [
   { key: 'openedAt', label: t('shifts.table.openedAt'), mono: true, widthClass: 'whitespace-nowrap' },
   { key: 'branchName', label: t('shifts.table.branch') },
@@ -157,18 +160,6 @@ function handleShiftClosed(): void {
             <span class="font-mono tabular-nums">{{ formatWIB(currentShift.openedAt, 'datetime') }}</span>
           </p>
         </div>
-
-        <Button
-          variant="danger"
-          size="md"
-          @click="closeModalVisible = true"
-        >
-          <Lock
-            class="h-4 w-4"
-            aria-hidden="true"
-          />
-          <span>{{ t('shifts.actions.closeShift') }}</span>
-        </Button>
       </div>
 
       <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -181,7 +172,10 @@ function handleShiftClosed(): void {
           </p>
         </div>
 
-        <div class="rounded-xl border border-border bg-surface-muted/60 p-3.5">
+        <div
+          v-if="!isBlindCount"
+          class="rounded-xl border border-border bg-surface-muted/60 p-3.5"
+        >
           <p class="text-xs font-medium text-ink-muted">
             {{ t('shifts.fields.paidCashSales') }}
           </p>
@@ -208,12 +202,27 @@ function handleShiftClosed(): void {
           </p>
         </div>
 
-        <div class="rounded-xl border border-border-strong bg-surface-muted p-3.5 col-span-2 sm:col-span-1">
+        <div
+          v-if="!isBlindCount"
+          class="rounded-xl border border-border-strong bg-surface-muted p-3.5 col-span-2 sm:col-span-1"
+        >
           <p class="text-xs font-medium text-ink-muted">
             {{ t('shifts.fields.expectedCash') }}
           </p>
           <p class="mt-1 font-mono text-base font-bold text-ink tabular-nums">
             {{ formatIDR(currentShift.expectedCash) }}
+          </p>
+        </div>
+
+        <div
+          v-if="isBlindCount"
+          class="col-span-2 rounded-xl border border-border-strong bg-surface-muted p-3.5"
+        >
+          <p class="text-xs font-medium text-ink-muted">
+            {{ t('shifts.fields.expectedCash') }}
+          </p>
+          <p class="mt-1 text-sm font-medium text-ink">
+            {{ t('shifts.activeCard.blindHint') }}
           </p>
         </div>
       </div>
@@ -289,7 +298,7 @@ function handleShiftClosed(): void {
         </template>
 
         <template #cell-expectedCash="{ row }">
-          {{ formatIDR(row.expectedCash) }}
+          {{ isBlindCount && row.status === 'OPEN' ? '—' : formatIDR(row.expectedCash) }}
         </template>
 
         <template #cell-actualCash="{ row }">

@@ -34,7 +34,7 @@ const activeTab = computed(() => {
 })
 
 const activeImageSrc = computed(() => {
-  return `${activeTab.value.imageBase}-${activeLocaleSuffix.value}-${themeStore.mode}.png`
+  return `${activeTab.value.imageBase}-${activeLocaleSuffix.value}-${themeStore.mode}.webp`
 })
 
 const ctaTarget = computed(() =>

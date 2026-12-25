@@ -217,6 +217,7 @@ function handleConfirm(): void {
               v-for="mod in group.modifiers"
               :key="mod.id"
               type="button"
+              :aria-pressed="Boolean(mod.id && isSelected(group, mod.id))"
               class="motion-press flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors cursor-pointer"
               :class="
                 mod.id && isSelected(group, mod.id)

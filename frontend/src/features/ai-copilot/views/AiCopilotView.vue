@@ -254,7 +254,7 @@ watch(
         <div
           :class="
             messages.length > 0
-              ? 'flex items-center gap-1.5'
+              ? 'flex items-center gap-1.5 *:shrink-0 *:whitespace-nowrap'
               : 'flex flex-wrap gap-1.5'
           "
         >
@@ -263,7 +263,7 @@ watch(
             :key="idx"
             type="button"
             :disabled="chatMutation.isPending.value"
-            class="min-h-[30px] shrink-0 whitespace-nowrap rounded-full border border-border bg-surface-muted/60 px-2.5 py-1 text-left text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+            class="min-h-[30px] rounded-full border border-border bg-surface-muted/60 px-2.5 py-1 text-left text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
             @click="sendPrompt(chip)"
           >
             {{ chip }}

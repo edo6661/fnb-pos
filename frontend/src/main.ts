@@ -6,6 +6,14 @@ import { router } from './app/router'
 import { i18n } from './i18n'
 import './style.css'
 
+// a tab left open during a deploy asks for page chunks that no longer exist; load the new build once
+window.addEventListener('vite:preloadError', () => {
+  const lastReload = Number(sessionStorage.getItem('kopinusa:chunk-reload') ?? 0)
+  if (Date.now() - lastReload < 10_000) return
+  sessionStorage.setItem('kopinusa:chunk-reload', String(Date.now()))
+  window.location.reload()
+})
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

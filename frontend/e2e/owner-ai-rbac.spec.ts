@@ -137,7 +137,8 @@ test.describe('QA-2: Owner Back-Office, RBAC, AI Copilot & Screenshots', () => {
     for (const ownerRoute of [
       '/dashboard',
       '/inventory',
-      '/master/products',
+      '/master/menus',
+      '/master/tables',
       '/audit-logs',
       '/webhooks',
       '/ai-copilot',

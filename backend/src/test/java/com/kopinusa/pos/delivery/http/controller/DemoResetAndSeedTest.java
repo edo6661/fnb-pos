@@ -5,6 +5,7 @@ import com.kopinusa.pos.domain.model.Branch;
 import com.kopinusa.pos.domain.model.Product;
 import com.kopinusa.pos.domain.model.Shift;
 import com.kopinusa.pos.domain.repository.BranchRepository;
+import com.kopinusa.pos.domain.repository.OrderRepository;
 import com.kopinusa.pos.domain.repository.ProductRepository;
 import com.kopinusa.pos.domain.repository.ShiftRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +21,7 @@ import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +47,9 @@ class DemoResetAndSeedTest {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @Autowired
+    private OrderRepository orderRepository;
 
     @Autowired
     private ShiftRepository shiftRepository;
@@ -77,6 +82,9 @@ class DemoResetAndSeedTest {
 
         // Scenario 1: Active OPEN shift at Cabang BSD
         assertTrue(shiftRepository.findOpenByBranchId(bsd.id()).isPresent());
+
+        // the reset runs before opening hours, and nothing seeded may lie in the future
+        assertTrue(orderRepository.findOrdersFiltered(null, null, null, Instant.now(), null, null).isEmpty());
 
         // Scenario 4: Yesterday's closed shift with -Rp 50.000 shortage
         List<Shift> bsdShifts = shiftRepository.findAllOrdered(bsd.id());

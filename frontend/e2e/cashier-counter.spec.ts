@@ -38,7 +38,7 @@ function attachRuntimeGuards(page: Page) {
   return {
     assertClean: (opts?: { ignore409?: boolean }) => {
       const filteredConsole = opts?.ignore409
-        ? consoleErrors.filter((msg) => !msg.includes('status of 409 (Conflict)'))
+        ? consoleErrors.filter((msg) => !msg.includes('status of 409'))
         : consoleErrors
       expect(pageErrors, `Uncaught page errors: ${pageErrors.join('; ')}`).toEqual([])
       expect(filteredConsole, `Console errors: ${filteredConsole.join('; ')}`).toEqual([])
@@ -262,13 +262,9 @@ test.describe('QA-1: Cashier & Counter Flows', () => {
     await page.getByPlaceholder('0').first().fill('500000')
     await page.getByRole('button', { name: 'Tutup & Hitung Selisih' }).click()
 
-    // Verify 409 OPEN_BILLS_EXIST blocker message & occupied tables list
-    await expect(page.getByText(/Terdapat \d+ Open Bill yang belum diselesaikan/i)).toBeVisible()
-    await page.getByRole('button', { name: 'Selesaikan di Peta Meja' }).click()
-    await page.waitForURL('**/tables')
-
-    // Resume and cancel the Open Bill so shift can close later
-    await page.getByRole('button', { name: 'Buka Pesanan' }).first().click()
+    // Verify 409 OPEN_BILLS_EXIST blocker message, then jump straight to the unpaid bill
+    await expect(page.getByText(/Ada \d+ tagihan yang belum dibayar/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Buka tagihan' }).first().click()
     await page.waitForURL('**/pos*')
     await page.getByRole('button', { name: 'Batalkan Pesanan' }).click()
     await page.locator('[role="dialog"]').getByRole('button', { name: 'Batalkan Pesanan' }).click()
@@ -298,7 +294,53 @@ test.describe('QA-1: Cashier & Counter Flows', () => {
     guards.assertClean({ ignore409: true })
   })
 
-  test('5. Mobile (390x844) & Dark Mode / EN hygiene across POS, Tables, Shifts, Transactions', async ({
+  test('5. Pending QRIS take away blocks shift close, can be reopened, and Enter pays a cash bill once', async ({
+    page,
+  }) => {
+    const guards = attachRuntimeGuards(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await loginAsCashier(page)
+    await page.goto('/shifts')
+    await page.getByText(/Buka Shift|Tutup Shift/).first().waitFor()
+    const openShift = page.getByRole('button', { name: 'Buka Shift' }).first()
+    if (await openShift.isVisible()) {
+      await openShift.click()
+      await page.getByPlaceholder('0').first().fill('300000')
+      await page.getByRole('button', { name: 'Mulai Shift' }).click()
+    }
+    await expect(page.getByText('Tampil setelah Anda menghitung laci')).toBeVisible()
+
+    await page.goto('/pos')
+    await page.getByRole('button', { name: /Butter Croissant/i }).first().click()
+    await page.getByRole('button', { name: 'Tambah ke Keranjang' }).click()
+    await page.getByRole('button', { name: 'Bawa Pulang' }).click()
+    await page.getByRole('button', { name: 'Bayar / Checkout' }).click()
+    await page.getByRole('button', { name: 'QRIS' }).click()
+    await expect(page.getByRole('button', { name: 'Simulasikan Pembayaran Sukses' })).toBeEnabled()
+
+    await page.goto('/shifts')
+    await page.getByRole('button', { name: 'Tutup Shift' }).first().click()
+    await page.getByPlaceholder('0').first().fill('300000')
+    await page.getByRole('button', { name: 'Tutup & Hitung Selisih' }).click()
+    await expect(page.getByText(/Ada 1 tagihan yang belum dibayar/i)).toBeVisible()
+    await page.getByRole('button', { name: 'Buka tagihan' }).click()
+    await page.waitForURL('**/pos*')
+
+    const payments: string[] = []
+    page.on('request', (req) => {
+      if (req.url().endsWith('/checkout/cash')) payments.push(req.url())
+    })
+    await page.getByRole('button', { name: 'Bayar / Checkout' }).click()
+    const tendered = page.locator('#pos-cash-tendered')
+    await tendered.press('Enter')
+    await tendered.press('Enter').catch(() => undefined)
+    await expect(page.getByRole('heading', { name: 'Struk Thermal' })).toBeVisible()
+    expect(payments).toHaveLength(1)
+
+    guards.assertClean({ ignore409: true })
+  })
+
+  test('6. Mobile (390x844) & Dark Mode / EN hygiene across POS, Tables, Shifts, Transactions', async ({
     page,
   }) => {
     const guards = attachRuntimeGuards(page)

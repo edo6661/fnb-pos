@@ -1,20 +1,8 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import type { UserRole } from '@/features/auth/types/auth.types'
-import AppShell from '@/components/layout/AppShell.vue'
+import { i18n } from '@/i18n'
 import LandingView from '@/features/landing/views/LandingView.vue'
-import LoginView from '@/features/auth/views/LoginView.vue'
-import MenuMasterView from '@/features/master/views/MenuMasterView.vue'
-import TableMasterView from '@/features/master/views/TableMasterView.vue'
-import PosView from '@/features/pos/views/PosView.vue'
-import TablesView from '@/features/tables/views/TablesView.vue'
-import ShiftsView from '@/features/shifts/views/ShiftsView.vue'
-import TransactionsView from '@/features/transactions/views/TransactionsView.vue'
-import InventoryView from '@/features/inventory/views/InventoryView.vue'
-import AuditLogsView from '@/features/audit/views/AuditLogsView.vue'
-import WebhookLogsView from '@/features/webhooks/views/WebhookLogsView.vue'
-import DashboardView from '@/features/dashboard/views/DashboardView.vue'
-import AiCopilotView from '@/features/ai-copilot/views/AiCopilotView.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -37,18 +25,18 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/login',
     name: 'login',
-    component: LoginView,
-    meta: { guestOnly: true },
+    component: () => import('@/features/auth/views/LoginView.vue'),
+    meta: { guestOnly: true, titleKey: 'auth.login.title' },
   },
   {
     path: '/',
-    component: AppShell,
+    component: () => import('@/components/layout/AppShell.vue'),
     meta: { requiresAuth: true },
     children: [
       {
         path: 'pos',
         name: 'pos',
-        component: PosView,
+        component: () => import('@/features/pos/views/PosView.vue'),
         meta: {
           roles: ['CASHIER', 'OWNER'],
           requiresOperationalBranch: true,
@@ -58,7 +46,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'tables',
         name: 'tables',
-        component: TablesView,
+        component: () => import('@/features/tables/views/TablesView.vue'),
         meta: {
           roles: ['CASHIER', 'OWNER'],
           requiresOperationalBranch: true,
@@ -68,7 +56,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'shifts',
         name: 'shifts',
-        component: ShiftsView,
+        component: () => import('@/features/shifts/views/ShiftsView.vue'),
         meta: {
           roles: ['CASHIER', 'OWNER'],
           requiresOperationalBranch: true,
@@ -78,7 +66,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'transactions',
         name: 'transactions',
-        component: TransactionsView,
+        component: () => import('@/features/transactions/views/TransactionsView.vue'),
         meta: {
           roles: ['CASHIER', 'OWNER'],
           titleKey: 'nav.items.transactions',
@@ -87,7 +75,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'dashboard',
-        component: DashboardView,
+        component: () => import('@/features/dashboard/views/DashboardView.vue'),
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.dashboard',
@@ -100,7 +88,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'master/menus',
         name: 'master-menus',
-        component: MenuMasterView,
+        component: () => import('@/features/master/views/MenuMasterView.vue'),
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.menus',
@@ -109,7 +97,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'master/tables',
         name: 'master-tables',
-        component: TableMasterView,
+        component: () => import('@/features/master/views/TableMasterView.vue'),
         meta: {
           roles: ['OWNER'],
           requiresOperationalBranch: true,
@@ -119,7 +107,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'inventory',
         name: 'inventory',
-        component: InventoryView,
+        component: () => import('@/features/inventory/views/InventoryView.vue'),
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.inventory',
@@ -128,7 +116,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'audit-logs',
         name: 'audit-logs',
-        component: AuditLogsView,
+        component: () => import('@/features/audit/views/AuditLogsView.vue'),
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.auditLogs',
@@ -137,7 +125,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'webhooks',
         name: 'webhooks',
-        component: WebhookLogsView,
+        component: () => import('@/features/webhooks/views/WebhookLogsView.vue'),
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.webhooks',
@@ -146,7 +134,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'ai-copilot',
         name: 'ai-copilot',
-        component: AiCopilotView,
+        component: () => import('@/features/ai-copilot/views/AiCopilotView.vue'),
         meta: {
           roles: ['OWNER'],
           titleKey: 'nav.items.aiCopilot',
@@ -156,7 +144,9 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/',
+    name: 'not-found',
+    component: () => import('./NotFoundView.vue'),
+    meta: { public: true, titleKey: 'app.notFound.title' },
   },
 ]
 
@@ -192,4 +182,12 @@ router.beforeEach(async (to) => {
   }
 
   return true
+})
+
+const defaultTitle = document.title
+
+router.afterEach((to) => {
+  const { titleKey } = to.meta
+  const title = titleKey ? i18n.global.t(titleKey) : defaultTitle
+  document.title = title.includes('KopiNusa') ? title : `${title} · KopiNusa`
 })
