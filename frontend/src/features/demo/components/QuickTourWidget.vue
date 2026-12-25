@@ -24,6 +24,7 @@ defineProps<Props>()
 const emit = defineEmits<{
   'update:open': [value: boolean]
   dismiss: []
+  switchRole: [route: string]
 }>()
 
 const { t } = useI18n()
@@ -99,7 +100,8 @@ async function goToStep(step: TourStep): Promise<void> {
     toggleStepDone(step.id)
   }
   if (step.ownerOnly && !authStore.isOwner) {
-    await router.push('/login')
+    // /login sends signed-in users back home, so the shell has to log out first
+    emit('switchRole', step.route)
     return
   }
   await router.push(step.route)

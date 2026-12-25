@@ -107,14 +107,14 @@ async function handleBranchChange(event: Event): Promise<void> {
   await queryClient.invalidateQueries()
 }
 
-async function handleLogout(): Promise<void> {
+async function handleLogout(redirect?: string): Promise<void> {
   // unmount active views and cancel queries before clearing reactive auth/branch state
   isLoggingOut.value = true
   await nextTick()
   await queryClient.cancelQueries()
   queryClient.clear()
   authStore.logout()
-  await router.replace('/login')
+  await router.replace({ path: '/login', query: redirect ? { redirect } : undefined })
 }
 
 function closeMobileMenu(): void {
@@ -272,7 +272,7 @@ function closeMobileMenu(): void {
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-danger-bg hover:text-danger-ink cursor-pointer"
             :title="t('nav.user.logout')"
             :aria-label="t('nav.user.logout')"
-            @click="handleLogout"
+            @click="handleLogout()"
           >
             <LogOut class="h-4 w-4" />
           </button>
@@ -373,6 +373,7 @@ function closeMobileMenu(): void {
     <QuickTourWidget
       v-model:open="quickTourOpen"
       :avoid-bottom-bar="route.name === 'pos'"
+      @switch-role="handleLogout"
       @dismiss="dismissQuickTour"
     />
   </div>

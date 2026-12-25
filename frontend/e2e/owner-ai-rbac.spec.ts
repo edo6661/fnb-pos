@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const API_BASE = process.env.PLAYWRIGHT_API_BASE || 'http://localhost:18080/api/v1'
-const SCREENSHOT_DIR = path.resolve(process.cwd(), '..', 'docs', 'screenshots')
+const SCREENSHOT_DIR = path.resolve(process.cwd(), 'test-results', 'screenshots')
 
 async function resetDemoDataset(request: APIRequestContext): Promise<string> {
   const loginRes = await request.post(`${API_BASE}/auth/login`, {
@@ -147,6 +147,14 @@ test.describe('QA-2: Owner Back-Office, RBAC, AI Copilot & Screenshots', () => {
       await page.waitForURL('**/pos')
       await expect(page).toHaveURL(/\/pos$/)
     }
+
+    // the tour's owner steps log the cashier out and continue as owner on the right page
+    const webhookStep = page.locator('li').filter({ hasText: 'Inspeksi Log Webhook' })
+    if (!(await webhookStep.isVisible())) await page.getByRole('button', { name: /Coba dalam 2 Menit/ }).first().click()
+    await webhookStep.getByRole('button').last().click()
+    await page.waitForURL('**/login?redirect=/webhooks')
+    await page.getByRole('button', { name: /Owner/i }).click()
+    await page.waitForURL('**/webhooks')
 
     // Logout and login as Owner to verify ALL-branch monitoring vs operational branch guards
     await page.getByRole('button', { name: /Keluar|Sign Out/i }).click()
