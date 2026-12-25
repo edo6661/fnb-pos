@@ -14,7 +14,7 @@
 
 ## Screenshots
 
-> Captured from the application showcase. Demo data seeds 30 days of relative `Asia/Jakarta` (WIB) history and resets daily at `03:00 WIB`. *(Live production screenshots will be refreshed after final deployment.)*
+> Captured from the application showcase. Demo data seeds 30 days of relative `Asia/Jakarta` (WIB) history and resets daily at `03:00 WIB`.
 
 | Landing Page & Interactive Receipt | POS Counter & Modifiers |
 | :---: | :---: |
@@ -35,7 +35,7 @@
 | Layer | Technologies |
 | :--- | :--- |
 | **Backend API** | Java 25 LTS (toolchain 21+), Spring Boot 4.2, Spring Security (Stateless JWT via JJWT 0.13), Spring Data JPA, Flyway, SpringDoc OpenAPI 3.2, Apache POI (`.xlsx`), OpenPDF (`.pdf`), JUnit 5 & Mockito |
-| **Frontend Web** | Node.js 26 LTS, Vite 8, Vue 3.5 (`<script setup lang="ts">`), TypeScript, Pinia 4, Vue Router 5, TanStack Vue Query, Axios, VeeValidate + Zod, `vue-i18n` 11 (`id` / `en`), Tailwind CSS 4, Reka UI / shadcn-vue, `@lucide/vue`, ECharts 6, Vitest & Playwright |
+| **Frontend Web** | Node.js 26 LTS, Vite 8, Vue 3.5 (`<script setup lang="ts">`), TypeScript, Pinia 4, Vue Router 5, TanStack Vue Query, Axios, VeeValidate + Zod, `vue-i18n` 11 (`id` / `en`), Tailwind CSS 4, Reka UI / shadcn-vue, `@lucide/vue`, ECharts 6, Playwright |
 | **Database** | PostgreSQL 19 (`Asia/Jakarta` / WIB timezone enforced, Flyway versioned migrations, read-only AI role `kopinusa_ai_ro`) |
 | **AI Service** | Python 3.14 (`uv`), FastAPI, Pydantic v2, LangGraph, LangChain, Google Gemini (`langchain-google-genai`), SQLAlchemy 2.0, `sqlglot`, Ruff, Mypy, pytest |
 | **Infrastructure** | Docker & Docker Compose, Nginx reverse proxy (SPA fallback, `/api/*` & `/swagger-ui` proxy, gzip, immutable asset cache), GitHub Actions CI/CD |
@@ -102,6 +102,7 @@ flowchart LR
 ## Key Engineering Highlights
 
 - **Whole-Integer Rupiah & Tax Engine (`Asia/Jakarta` WIB):** Tax-exclusive F&B pricing with step-by-step `Math.round` integer arithmetic (manual discount, 5% Dine-In Service Charge, 10% PB1 Tax) and strict `Asia/Jakarta` (UTC+7) shift/report cutoffs to prevent rounding drift and midnight rollover bugs.
+- **Concurrency-Safe Money Flows:** Checkout, void, webhook, shift and stock writes take a per-branch row lock first, so parallel requests settle a bill once and every `stock_before` continues from the previous `stock_after` (`CheckoutIntegrityTest`).
 - **Shift Reconciliation & Anti-Fraud Controls:** Enforces an `OPEN` shift before checkout, blocks shift closing with `409 OPEN_BILLS_EXIST` when unpaid table bills remain, computes blind cash variance (`actual_cash - expected_cash`), and requires Supervisor PIN (`1234`) for manual discounts `> 15%` or atomic `PAID -> VOIDED` reversals (`@Transactional` stock restoration + `audit_logs` diff).
 - **QRIS Webhook Signature & Idempotency Inspector:** Simulates asynchronous QRIS settlement via `HMAC-SHA256`-signed webhooks (`X-QRIS-Signature`) with UUID `idempotency_key` deduplication (`200 OK (Idempotent Duplicate Ignored)`), preventing double stock deduction and persisting raw request/response payloads for developer inspection.
 - **Immutable Stock Mutation Ledger & Opname:** Tracks every inventory change (`INITIAL`, `STOCK_IN`, `SALE`, `VOID_RETURN`, `OPNAME_ADJUSTMENT`) with `stock_before` / `stock_after` snapshots and computes Stock Opname financial variance (`variance * cost_price`).
@@ -111,7 +112,18 @@ flowchart LR
 
 ---
 
-## Demo Accounts & Quick Tour
+## Try It in 2 Minutes
+
+1. Open the app, choose **Cashier** on the login page (no sign-up), add **Kopi Susu Gula Aren**, pick **Bawa Pulang** (take away) and pay with **QRIS**. The simulated payment goes through the same signed webhook path a provider would use.
+2. Go to **Shift & Rekonsiliasi** and close the shift. The cashier must count the drawer before the expected cash is shown, and unpaid bills block the close with a direct link to each one.
+3. Log out and choose **Owner**. On the dashboard, open **Investigasi dengan AI** on the night-shift void alert: the copilot answers with a chart and shows the exact read-only SQL it ran.
+4. Open **Log Webhook QRIS** to see verified, duplicate and rejected (`401`) callbacks side by side.
+
+Press **Reset Data Demo** at any time to start over.
+
+---
+
+## Demo Accounts
 
 The application seeds **30 days of realistic WIB transaction history** across **Cabang BSD** and **Cabang Kemang**, including an active `OPEN` shift, planted night-shift void anomalies, low-stock items, a shift cash variance, and co-occurrence patterns for Smart Cross-Sell.
 
@@ -135,7 +147,7 @@ Use the **1-Click Quick-Login** buttons on `/login` or sign in manually:
    ```bash
    cp .env.example .env
    ```
-   *(Optional: set `GEMINI_API_KEY` and `AI_FAKE_LLM=false` in `.env` to enable live Gemini SQL generation; otherwise `AI_FAKE_LLM=true` provides deterministic fallback.)*
+   *(Works without any API key: the copilot then answers from built-in queries. Set `GEMINI_API_KEY` to enable live Gemini SQL generation.)*
 
 2. **Start PostgreSQL 19, Spring Boot Backend, Python AI Service, and Nginx Frontend:**
    ```bash
@@ -192,7 +204,11 @@ uv run mypy app tests
 uv run pytest -v
 
 # Validate production Docker Compose configuration
-docker compose -f docker-compose.prod.yml config
+docker compose -f docker-compose.prod.yml --env-file .env.prod.example config -q
+
+# Browser tests, one worker, against a running local stack (they reset the demo data)
+cd frontend
+PLAYWRIGHT_BASE_URL=http://localhost:3000 PLAYWRIGHT_API_BASE=http://localhost:8080/api/v1 npm run test:e2e
 ```
 
 ---
