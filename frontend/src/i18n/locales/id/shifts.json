@@ -26,6 +26,7 @@
       "variance": "Selisih"
     },
     "activeCard": {
+      "blindHint": "Tampil setelah Anda menghitung laci dan menutup shift.",
       "cashierLabel": "Kasir"
     },
     "emptyActive": {

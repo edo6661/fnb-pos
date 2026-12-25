@@ -26,6 +26,7 @@
       "variance": "Variance"
     },
     "activeCard": {
+      "blindHint": "Shown after you count the drawer and close the shift.",
       "cashierLabel": "Cashier"
     },
     "emptyActive": {

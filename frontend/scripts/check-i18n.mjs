@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -65,6 +65,25 @@ for (const file of allFiles) {
   }
   if (missingInId.length > 0) {
     console.error(`[i18n:check] Keys in en/${file} missing from id/${file}:`, missingInId)
+    hasErrors = true
+  }
+}
+
+// every error code the backend throws needs a text, or users see the raw english message
+// (skipped when only the frontend folder is present, as in the docker build)
+const backendRoot = resolve(__dirname, '../../backend/src/main/java')
+if (existsSync(backendRoot)) {
+  const errorKeys = new Set(idMap.get('common.json').filter((k) => k.startsWith('errors.')))
+  const missing = new Set()
+  for (const file of readdirSync(backendRoot, { recursive: true })) {
+    if (!String(file).endsWith('.java')) continue
+    const source = readFileSync(join(backendRoot, String(file)), 'utf-8')
+    for (const [, code] of source.matchAll(/new \w+Exception\(\s*"([A-Z]+(?:_[A-Z]+)*)"/g)) {
+      if (!errorKeys.has(`errors.${code}`)) missing.add(code)
+    }
+  }
+  if (missing.size > 0) {
+    console.error('[i18n:check] Backend error codes without a translation:', [...missing])
     hasErrors = true
   }
 }
