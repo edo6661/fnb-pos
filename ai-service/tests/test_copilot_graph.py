@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
 
 from app.config import get_settings
+from app.fake_llm import format_fake_response, match_backup_query
 from app.graph import run_copilot
 from app.main import app
 
@@ -225,3 +226,97 @@ def test_llm_answers_still_offer_a_restock_card_built_from_real_rows() -> None:
     assert reply.action_card is not None
     assert reply.action_card.payload["productId"] == rows[0]["product_id"]
     assert other.action_card is None
+
+
+def _run_with_broken_llm(prompt: str, language: Any = "id", failing_call: int = 1) -> Any:
+    """Run with an LLM that works until `failing_call`, then raises like Gemini without credit."""
+    replies = [MagicMock(content="ANALYTICS"), MagicMock(content="SELECT 1")]
+    llm = MagicMock()
+    llm.invoke.side_effect = [*replies[: failing_call - 1], RuntimeError("402 RESOURCE_EXHAUSTED")]
+    rows: list[dict[str, Any]] = [
+        {
+            "branch_id": "11111111-1111-1111-1111-111111111111",
+            "branch_name": "Cabang BSD",
+            "product_id": "22222222-2222-2222-2222-222222222222",
+            "product_name": "Butter Croissant",
+            "stock_qty": 2,
+        }
+    ]
+    with (
+        patch("app.graph.get_settings", return_value=MagicMock(use_fake_llm=False)),
+        patch("app.graph._get_llm", return_value=llm),
+        patch("app.graph.execute_readonly_sql", return_value=("SELECT 1", rows)) as execute,
+    ):
+        reply = run_copilot(prompt, "ALL", language)
+    return reply, llm.invoke.call_count, execute.call_count
+
+
+def test_backup_assistant_answers_from_real_rows_when_llm_is_down() -> None:
+    for failing_call in (1, 2):
+        reply, llm_calls, _ = _run_with_broken_llm(
+            "Produk apa yang stoknya menipis atau habis?", failing_call=failing_call
+        )
+        assert reply.backup is True
+        assert reply.fallback is False
+        assert "Butter Croissant" in reply.answer
+        assert reply.action_card is not None
+        assert llm_calls == failing_call  # no pointless retries
+
+
+def test_backup_assistant_admits_what_it_cannot_answer() -> None:
+    for prompt in ("Siapa kasir terbaik bulan ini?", "Bagaimana cuaca hari ini?"):
+        reply, _, queries = _run_with_broken_llm(prompt)
+        assert reply.backup is True
+        assert "AI utama" in reply.answer
+        assert reply.chart is None
+        assert reply.sql is None
+        assert queries == 0
+
+    reply, _, _ = _run_with_broken_llm("Who is the best cashier?", "en")
+    assert "main AI" in reply.answer
+
+
+def test_failed_llm_summary_keeps_the_rows_and_is_marked_as_backup() -> None:
+    reply, _, _ = _run_with_broken_llm("Stok croissant berapa?", failing_call=3)
+    assert reply.backup is True
+    assert reply.chart is not None
+
+
+def test_quick_prompts_all_work_on_the_backup_assistant() -> None:
+    prompts = {
+        "Analisa anomali void shift malam 7 hari terakhir": "void_anomaly",
+        "Produk apa yang stoknya menipis atau habis?": "low_stock",
+        "Top 5 menu dengan gross profit tertinggi 30 hari terakhir": "top_menu",
+        "Bandingkan omzet dan profit Cabang BSD vs Cabang Kemang": "branch_revenue",
+        "Analyze night-shift void anomalies over the last 7 days": "void_anomaly",
+        "Which products are low on stock or out of stock?": "low_stock",
+        "Top 5 menu items by gross profit in the last 30 days": "top_menu",
+        "Compare revenue and profit between Cabang BSD and Cabang Kemang": "branch_revenue",
+    }
+    for prompt, topic in prompts.items():
+        matched = match_backup_query(prompt)
+        assert matched is not None, prompt
+        assert matched[0] == topic
+
+
+def test_offline_answers_name_every_branch_and_count_voids_not_rows() -> None:
+    revenue, _, _ = format_fake_response(
+        "branch_revenue",
+        [
+            {"branch_name": "BSD", "total_revenue": 1922470, "total_orders": 26},
+            {"branch_name": "Kemang", "total_revenue": 900000, "total_orders": 12},
+        ],
+        "id",
+    )
+    assert "**BSD**: 1.922.470 (26 transaksi)" in revenue
+    assert "**Kemang**: 900.000 (12 transaksi)" in revenue
+
+    voids, _, _ = format_fake_response(
+        "void_anomaly",
+        [
+            {"branch_name": "BSD", "cashier_name": "A", "void_count": 6, "voided_amount": 541200},
+            {"branch_name": "Kemang", "cashier_name": "B", "void_count": 1, "voided_amount": 1000},
+        ],
+        "id",
+    )
+    assert "7 transaksi VOID" in voids

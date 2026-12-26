@@ -9,7 +9,8 @@ public record AiChatResponse(
         String sql,
         ChartPayload chart,
         ActionCardPayload actionCard,
-        boolean fallback
+        boolean fallback,
+        boolean backup
 ) {
     public record ChartSeries(
             String name,

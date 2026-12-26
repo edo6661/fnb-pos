@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useMutation } from '@tanstack/vue-query'
 import { Bot, Loader2, RotateCcw, Send, Sparkles } from '@lucide/vue'
-import { Button, StatusBadge } from '@/components/ui'
+import { Button, InlineAlert, StatusBadge } from '@/components/ui'
 import { useAuthStore } from '@/stores/authStore'
 import { getApiErrorMessage } from '@/lib/errorMapper'
 import { aiCopilotApi } from '../api/aiCopilotApi'
@@ -29,6 +29,11 @@ const activeScopeLabel = computed(() => {
   const branchName = authStore.activeBranch?.name ?? authStore.activeBranchId
   return t('aiCopilot.scopeBranch', { branch: branchName })
 })
+
+// follows the latest answer, so it disappears by itself once the main AI is back
+const isBackupMode = computed(
+  () => messages.value.findLast((m) => m.role === 'assistant')?.backup === true,
+)
 
 const quickPrompts = computed(() => [
   t('aiCopilot.quickPrompts[0]'),
@@ -69,6 +74,7 @@ const chatMutation = useMutation({
       chart: response.chart,
       actionCard: response.actionCard,
       fallback: response.fallback,
+      backup: response.backup,
     })
     void scrollToBottom()
   },
@@ -200,9 +206,16 @@ watch(
       </Button>
     </header>
 
+    <InlineAlert
+      v-if="isBackupMode"
+      variant="warning"
+      :title="t('aiCopilot.backup.title')"
+      :message="t('aiCopilot.backup.message')"
+    />
+
     <section
       ref="threadContainer"
-      class="min-h-[440px] flex-1 space-y-4 overflow-y-auto rounded-xl border border-border bg-surface-muted/25 p-4"
+      class="min-h-[260px] flex-1 space-y-4 overflow-y-auto rounded-xl border border-border bg-surface-muted/25 p-4"
     >
       <div
         v-if="messages.length === 0"

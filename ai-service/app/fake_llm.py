@@ -1,3 +1,4 @@
+import re
 from typing import Any, Literal
 
 from app.schemas import ActionCardPayload, ChartPayload, ChartSeries
@@ -201,6 +202,39 @@ def generate_fake_sql(prompt: str) -> tuple[str, str]:
     )
 
 
+# generate_fake_sql guesses from loose substrings and defaults to revenue. When it stands in for
+# the real LLM, a topic only counts if the question clearly names it.
+_BACKUP_TOPIC_PATTERNS = {
+    "void_anomaly": r"\b(void|anomali|anomaly|anomalies)\b",
+    "low_stock": r"\b(stok|stoknya|stock|restock)\b",
+    "slow_menu": r"\b(sepi|slow|promo)\b",
+    "top_menu": r"\b(laris|terlaris|gross profit)\b|\btop\s+(\d+\s+)?(menu|produk|product|item)",
+    "shift_variance": r"\b(selisih|variance)\b",
+    "branch_revenue": r"\b(omzet|omset|revenue|penjualan|sales)\b",
+}
+
+
+def match_backup_query(prompt: str) -> tuple[str, str] | None:
+    """Return (topic, sql) only for questions the built-in assistant can really answer."""
+    topic, sql = generate_fake_sql(prompt)
+    return (topic, sql) if re.search(_BACKUP_TOPIC_PATTERNS[topic], prompt.lower()) else None
+
+
+def backup_unsupported_answer(language: Literal["id", "en"]) -> str:
+    if language == "id":
+        return (
+            "Pertanyaan ini butuh AI utama, yang sedang tidak tersedia. "
+            "Untuk sementara saya bisa menjawab tentang **omzet cabang**, **anomali void**, "
+            "**stok menipis**, **menu terlaris**, **menu sepi**, dan **selisih kas shift**."
+        )
+    return (
+        "This question needs the main AI, which is unavailable right now. "
+        "For now I can answer about **branch revenue**, **void anomalies**, **low stock**, "
+        "**top menu items**, **slow menu items**, "
+        "and **shift cash variance**."
+    )
+
+
 def format_fake_response(
     topic: str,
     rows: list[dict[str, Any]],
@@ -222,14 +256,15 @@ def format_fake_response(
         c_name = str(top.get("cashier_name", "-"))
         v_count = int(top.get("void_count", 0))
         v_amt = int(top.get("voided_amount", 0))
+        total_voids = sum(int(r.get("void_count", 0)) for r in rows)
         answer = (
-            f"Ditemukan {len(rows)} catatan void dalam 7 hari terakhir. "
-            f"Tertinggi di **{b_name}** oleh kasir **{c_name}** "
-            f"sebanyak **{v_count} transaksi VOID** (total {_idr(v_amt)})."
+            f"Ada **{total_voids} transaksi VOID** dalam 7 hari terakhir. "
+            f"Terbanyak di **{b_name}** oleh kasir **{c_name}** "
+            f"sebanyak **{v_count} transaksi** (total {_idr(v_amt)})."
             if is_id
-            else f"Found {len(rows)} void records in the last 7 days. "
+            else f"There were **{total_voids} VOID transactions** in the last 7 days. "
             f"Highest at **{b_name}** by cashier **{c_name}** "
-            f"with **{v_count} VOID transactions** (total {_idr(v_amt)})."
+            f"with **{v_count} transactions** (total {_idr(v_amt)})."
         )
         chart = ChartPayload(
             type="bar",
@@ -249,6 +284,7 @@ def format_fake_response(
         p_name = str(top.get("product_name", "-"))
         b_name = str(top.get("branch_name", "-"))
         qty = int(top.get("stock_qty", 0))
+        many_branches = len({r.get("branch_name") for r in rows}) > 1
         answer = (
             f"Terdeteksi **{len(rows)} item stok kritis**. "
             f"Prioritas utama: **{p_name}** di **{b_name}** tersisa **{qty} pcs**. "
@@ -261,7 +297,12 @@ def format_fake_response(
         chart = ChartPayload(
             type="bar",
             title="Stok Kritis" if is_id else "Low Stock Items",
-            labels=[f"{r.get('product_name')} ({r.get('branch_name')})" for r in rows],
+            labels=[
+                f"{r.get('product_name')} ({r.get('branch_name')})"
+                if many_branches
+                else str(r.get("product_name", "-"))
+                for r in rows
+            ],
             series=[
                 ChartSeries(
                     name="Sisa Stok" if is_id else "Remaining Stock",
@@ -388,16 +429,13 @@ def format_fake_response(
         return answer, chart, None
 
     # branch_revenue
-    top = rows[0]
-    answer = (
-        f"Ringkasan omzet 7 hari terakhir: **{top.get('branch_name')}** memimpin dengan "
-        f"**{_idr(top.get('total_revenue', 0))}** dari "
-        f"**{int(top.get('total_orders', 0))}** transaksi."
-        if is_id
-        else f"7-day revenue summary: **{top.get('branch_name')}** leads with "
-        f"**{_idr(top.get('total_revenue', 0))}** across "
-        f"**{int(top.get('total_orders', 0))}** orders."
+    orders_word = "transaksi" if is_id else "orders"
+    lines = "\n".join(
+        f"- **{r.get('branch_name')}**: {_idr(r.get('total_revenue', 0))} "
+        f"({int(r.get('total_orders', 0))} {orders_word})"
+        for r in rows
     )
+    answer = f"{'Omzet 7 hari terakhir' if is_id else 'Revenue, last 7 days'}:\n{lines}"
     chart = ChartPayload(
         type="bar",
         title="Omzet 7 Hari per Cabang" if is_id else "7-Day Revenue by Branch",

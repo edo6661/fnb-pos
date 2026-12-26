@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from typing import Any, Literal, TypedDict
 
@@ -9,15 +10,26 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.branch_scope import resolve_branch_scope
 from app.config import get_settings
-from app.fake_llm import classify_intent_heuristic, format_fake_response, generate_fake_sql
+from app.fake_llm import (
+    backup_unsupported_answer,
+    classify_intent_heuristic,
+    format_fake_response,
+    generate_fake_sql,
+    match_backup_query,
+)
 from app.schema_context import DB_SCHEMA_SUMMARY
 from app.schemas import ActionCardPayload, ChartPayload, ChartSeries, ChatResponse
 from app.sql_guardrail import SqlGuardrailError, execute_readonly_sql
 
+logger = logging.getLogger(__name__)
+
 ACTIONABLE_TOPICS = {"low_stock", "slow_menu"}
+BACKUP_TRACE = "Main AI unavailable: switched to backup assistant"
+MAX_SQL_ATTEMPTS = 3
 
 
 class CopilotState(TypedDict, total=False):
+    backup: bool
     prompt: str
     branch_id: str
     effective_branch_id: str
@@ -218,7 +230,8 @@ def _get_llm() -> ChatGoogleGenerativeAI:
         google_api_key=settings.gemini_api_key,
         temperature=0,
         max_retries=1,
-        timeout=20,
+        # leaves room for the backup answer inside the gateway's 25 s limit
+        timeout=10,
     )
 
 
@@ -272,8 +285,16 @@ def intent_router_node(state: CopilotState) -> CopilotState:
             )
             text = _extract_text(msg.content).upper()
             intent = "out_of_scope" if "OUT_OF_SCOPE" in text else "analytics"
-        except Exception:
-            intent = classify_intent_heuristic(prompt, has_history=bool(history))
+        except Exception as exc:
+            _log_llm_failure(exc)
+            trace.append(BACKUP_TRACE)
+            return {
+                "intent": "analytics",
+                "effective_language": effective_language,
+                "trace": trace,
+                "attempts": 0,
+                "backup": True,
+            }
 
     trace.append(f"Intent Router: {intent}")
     return {
@@ -306,6 +327,34 @@ def out_of_scope_node(state: CopilotState) -> CopilotState:
     }
 
 
+def _log_llm_failure(exc: Exception) -> None:
+    logger.warning("LLM call failed, using backup assistant: %s", str(exc)[:300])
+
+
+def _backup_sql(prompt: str, branch_id: str, trace: list[str]) -> CopilotState:
+    """Pick a fixed query for the question. One attempt: retrying cannot change it."""
+    matched = match_backup_query(prompt)
+    if matched is None:
+        trace.append("Backup Assistant: question not supported")
+        return {
+            "effective_branch_id": branch_id,
+            "topic": "unsupported",
+            "backup": True,
+            "trace": trace,
+        }
+    topic, sql = matched
+    trace.append(f"Backup Assistant: fixed query for {topic}")
+    return {
+        "effective_branch_id": branch_id,
+        "generated_sql": sql,
+        "topic": topic,
+        "attempts": MAX_SQL_ATTEMPTS,
+        "sql_error": None,
+        "backup": True,
+        "trace": trace,
+    }
+
+
 def sql_generator_node(state: CopilotState) -> CopilotState:
     settings = get_settings()
     prompt = state["prompt"]
@@ -324,6 +373,9 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
 
     attempts = state.get("attempts", 0) + 1
     sql_error = state.get("sql_error")
+
+    if state.get("backup"):
+        return _backup_sql(prompt, branch_id, trace)
 
     if settings.use_fake_llm:
         topic, sql = generate_fake_sql(prompt)
@@ -373,14 +425,9 @@ def sql_generator_node(state: CopilotState) -> CopilotState:
             "trace": trace,
         }
     except Exception as exc:
-        trace.append(f"Read-Only SQL Generator error: {type(exc).__name__}")
-        return {
-            "effective_branch_id": branch_id,
-            "generated_sql": "",
-            "sql_error": str(exc),
-            "attempts": attempts,
-            "trace": trace,
-        }
+        _log_llm_failure(exc)
+        trace.append(BACKUP_TRACE)
+        return _backup_sql(prompt, branch_id, trace)
 
 
 def sql_guardrail_exec_node(state: CopilotState) -> CopilotState:
@@ -451,6 +498,16 @@ def formatter_node(state: CopilotState) -> CopilotState:
     language = state.get("effective_language") or state["language"]
     is_id = language == "id"
     trace = list(state.get("trace", []))
+
+    if state.get("topic") == "unsupported":
+        return {
+            "answer": backup_unsupported_answer(language),
+            "trace": trace,
+            "validated_sql": None,
+            "chart": None,
+            "action_card": None,
+            "fallback": False,
+        }
 
     if state.get("sql_error"):
         trace.append("Formatter: graceful fallback after max retries")
@@ -528,7 +585,8 @@ def formatter_node(state: CopilotState) -> CopilotState:
             "action_card": action_card,
             "fallback": False,
         }
-    except Exception:
+    except Exception as exc:
+        _log_llm_failure(exc)
         answer = (
             f"Ditemukan {len(rows)} baris data untuk pertanyaan Anda."
             if is_id
@@ -537,6 +595,7 @@ def formatter_node(state: CopilotState) -> CopilotState:
         chart = _auto_chart_from_rows(rows, "Hasil Analitik" if is_id else "Analytics Result")
         trace.append("Response & Chart Formatter: fallback summary")
         return {
+            "backup": True,
             "answer": answer,
             "trace": trace,
             "chart": chart,
@@ -549,9 +608,13 @@ def _route_after_intent(state: CopilotState) -> str:
     return "out_of_scope" if state.get("intent") == "out_of_scope" else "sql_generator"
 
 
+def _route_after_generator(state: CopilotState) -> str:
+    return "formatter" if state.get("topic") == "unsupported" else "sql_guardrail"
+
+
 def _route_after_guardrail(state: CopilotState) -> str:
     # max 2 self-correction retries => up to 3 total attempts
-    if state.get("sql_error") and state.get("attempts", 0) < 3:
+    if state.get("sql_error") and state.get("attempts", 0) < MAX_SQL_ATTEMPTS:
         return "sql_generator"
     return "formatter"
 
@@ -571,7 +634,11 @@ def build_copilot_graph() -> Any:
         {"out_of_scope": "out_of_scope", "sql_generator": "sql_generator"},
     )
     workflow.add_edge("out_of_scope", END)
-    workflow.add_edge("sql_generator", "sql_guardrail")
+    workflow.add_conditional_edges(
+        "sql_generator",
+        _route_after_generator,
+        {"sql_guardrail": "sql_guardrail", "formatter": "formatter"},
+    )
     workflow.add_conditional_edges(
         "sql_guardrail",
         _route_after_guardrail,
@@ -608,4 +675,5 @@ def run_copilot(
         chart=result.get("chart"),
         action_card=result.get("action_card"),
         fallback=result.get("fallback", False),
+        backup=result.get("backup", False),
     )

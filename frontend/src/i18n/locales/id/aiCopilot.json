@@ -42,6 +42,11 @@
       "sqlRetryBadge": "Batas Coba SQL",
       "sqlRetryHint": "LLM belum berhasil menyusun query SQL valid setelah 3 percobaan. Coba perjelas pertanyaan atau pilih prompt cepat."
     },
+    "backup": {
+      "badge": "Dijawab asisten cadangan",
+      "title": "AI utama sedang tidak tersedia",
+      "message": "Asisten cadangan menjawab dulu dari data toko Anda. Topik dan periodenya terbatas."
+    },
     "youLabel": "Owner",
     "assistantLabel": "KopiNusa Copilot"
   }

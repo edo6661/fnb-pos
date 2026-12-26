@@ -27,6 +27,8 @@ export interface AiChatResponse {
   chart: AiChartPayload | null
   actionCard: AiActionCardPayload | null
   fallback: boolean
+  /** answered by the built-in assistant because the main AI failed */
+  backup: boolean
 }
 
 export interface AiChatHistoryItem {
@@ -73,6 +75,7 @@ export interface CopilotMessage {
   chart?: AiChartPayload | null
   actionCard?: AiActionCardPayload | null
   fallback?: boolean
+  backup?: boolean
   errorMessage?: string
   actionApplied?: boolean
   actionResultMessage?: string | null

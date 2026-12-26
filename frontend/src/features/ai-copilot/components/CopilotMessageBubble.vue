@@ -99,6 +99,12 @@ function onActionApplied(payload: { message: string; referenceId: string | null 
           <AlertTriangle class="h-3 w-3" />
           <span>{{ fallbackBadgeLabel }}</span>
         </StatusBadge>
+        <StatusBadge
+          v-else-if="message.backup"
+          tone="warning"
+        >
+          {{ t('aiCopilot.backup.badge') }}
+        </StatusBadge>
       </div>
 
       <InlineAlert

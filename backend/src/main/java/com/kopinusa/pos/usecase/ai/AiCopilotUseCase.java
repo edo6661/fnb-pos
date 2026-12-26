@@ -120,7 +120,8 @@ public class AiCopilotUseCase {
                     response.sql(),
                     response.chart(),
                     response.action_card(),
-                    response.fallback()
+                    response.fallback(),
+                    response.backup()
             );
         } catch (Exception ex) {
             log.warn("AI service call failed: {}", ex.getMessage());
@@ -156,7 +157,8 @@ public class AiCopilotUseCase {
                 null,
                 null,
                 null,
-                true
+                true,
+                false
         );
     }
 
@@ -198,7 +200,8 @@ public class AiCopilotUseCase {
             String sql,
             ChartPayload chart,
             ActionCardPayload action_card,
-            boolean fallback
+            boolean fallback,
+            boolean backup
     ) {
     }
 }

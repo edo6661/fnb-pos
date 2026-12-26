@@ -44,3 +44,5 @@ class ChatResponse(BaseModel):
     chart: ChartPayload | None = None
     action_card: ActionCardPayload | None = None
     fallback: bool = False
+    # answered by the built-in assistant because the LLM provider failed
+    backup: bool = False
